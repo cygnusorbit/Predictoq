@@ -6,7 +6,9 @@ import { prepareTestDb, resetTestDb } from "@/test/db";
 import {
   InvalidSourceUrl,
   UnknownSource,
+  UnknownSeries,
   asOf,
+  bulkAddObservations,
   registerSource,
   upsertObservation,
   type SourceInput,
@@ -105,5 +107,42 @@ describe("registerSource", () => {
     const rows = await getDb().select().from(sources).where(eq(sources.code, "eia"));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.name).toBe("EIA renamed");
+  });
+});
+
+describe("bulkAddObservations", () => {
+  beforeEach(async () => {
+    await upsertObservation(obs(1, { obsDate: "2020-01-01" })); // creates series X
+  });
+
+  it("adds new rows, skips ones already stored and never changes stored values", async () => {
+    const added = await bulkAddObservations([
+      obs(999, { obsDate: "2020-01-01" }),
+      obs(2, { obsDate: "2020-01-02" }),
+      obs(3, { obsDate: "2020-01-03" }),
+    ]);
+    expect(added).toBe(2);
+    const all = await getDb().select().from(observations);
+    expect(all).toHaveLength(3);
+    expect(all.find((o) => o.obsDate === "2020-01-01")?.value).toBe("1.000000");
+    expect(await getDb().select().from(dataFlags)).toHaveLength(0);
+  });
+
+  it("is safe to run twice and works across chunk boundaries", async () => {
+    const rows = Array.from({ length: 25 }, (_, i) =>
+      obs(i, { obsDate: new Date(Date.UTC(2019, 0, 1 + i)).toISOString().slice(0, 10) }),
+    );
+    expect(await bulkAddObservations(rows, 10)).toBe(25);
+    expect(await bulkAddObservations(rows, 10)).toBe(0);
+  });
+
+  it("writes nothing when a source or series is not registered", async () => {
+    await expect(bulkAddObservations([obs(1, { obsDate: "2020-02-01", sourceCode: "nope" })])).rejects.toBeInstanceOf(UnknownSource);
+    await expect(bulkAddObservations([obs(1, { obsDate: "2020-02-01", seriesCode: "NOPE" })])).rejects.toBeInstanceOf(UnknownSeries);
+    expect(await getDb().select().from(observations)).toHaveLength(1);
+  });
+
+  it("returns 0 for an empty list", async () => {
+    expect(await bulkAddObservations([])).toBe(0);
   });
 });

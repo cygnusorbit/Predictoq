@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.6
+Stable tag: 0.0.7
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,12 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.7 =
+* Added the one-time history import: npm run backfill [years] (default 10) fetches EIA, USDA NASS and CFTC history and stores it with a fast chunked insert that skips rows already stored and never changes stored values
+* Added bulkAddObservations to the store (with tests) and .patch-backups/backfill-live.sh to run it against the live database
+* Data checks (gaps and big jumps) now only look at the last 21 days, so imported history does not flood the daily note with old holidays and real market shocks (COVID 2020, winter storm 2021); the window is the recentDays option of recordFlags
+* Note: backfilled history gets today's collection time, so it is used by date (obsDate), not by "as known on" date
 
 = 0.0.6 =
 * Added the CFTC Commitments of Traders collector (legacy, futures only, no key needed): WTI crude, natural gas and corn, each as non-commercial net position and open interest (6 series); date is the Tuesday the positions describe

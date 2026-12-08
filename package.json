@@ -1,6 +1,6 @@
 {
   "name": "predictoq",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "daily": "tsx scripts/daily.ts",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start -p ${PORT:-3000}"
+    "start": "next start -p ${PORT:-3000}",
+    "backfill": "tsx scripts/backfill.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

@@ -109,3 +109,33 @@ describe("recordFlags", () => {
     expect(await recordFlags("X")).toBe(0);
   });
 });
+
+const weekdays = (from: string, to: string, skip: string[] = []) => {
+  const out: string[] = [];
+  for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`); t += 86_400_000) {
+    const d = new Date(t).toISOString().slice(0, 10);
+    if (isExpectedDay("X", d, []) && !skip.includes(d)) out.push(d);
+  }
+  return out;
+};
+
+describe("recordFlags only looks at recent days", () => {
+  it("ignores old gaps and old jumps (imported history) but flags new ones", async () => {
+    // Old history: a missing weekday (2020-01-02) and a huge jump (2020-04-20).
+    for (const d of ["2020-01-01", "2020-01-03", "2020-04-17"]) await put(d, 50);
+    await put("2020-04-20", 5);
+    // Recent: every weekday present at 60, except Tue 2026-12-01 missing and a big jump on Wed 12-02.
+    for (const d of weekdays("2026-11-10", "2026-12-01", ["2026-12-01"])) await put(d, 60);
+    await put("2026-12-02", 100);
+    const added = await recordFlags("X");
+    const flags = await getDb().select().from(dataFlags);
+    expect(flags.map((f) => `${f.kind}:${f.obsDate}`).sort()).toEqual(["gap:2026-12-01", "jump:2026-12-02"]);
+    expect(added).toBe(2);
+  });
+
+  it("a wider window finds older problems", async () => {
+    for (const d of weekdays("2026-10-05", "2026-12-02", ["2026-11-04"])) await put(d, 60);
+    expect(await recordFlags("X", { recentDays: 7 })).toBe(0);
+    expect(await recordFlags("X", { recentDays: 60 })).toBe(1);
+  });
+});

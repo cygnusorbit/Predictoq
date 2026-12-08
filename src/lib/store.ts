@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lte } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import {
   dataFlags,
@@ -159,4 +159,47 @@ export async function asOf(seriesCode: string, asOfTime: string): Promise<Observ
     sourceCode: r.sourceCode,
     collectedAt: fromDbTime(r.collectedAt),
   }));
+}
+
+/** Class for a history import that names a series or source that is not registered. */
+export class UnknownSeries extends Error {
+  constructor(code: string) {
+    super(`Unknown series: ${code}`);
+    this.name = "UnknownSeries";
+  }
+}
+
+/**
+ * Fast path for a one-time history import: inserts in chunks and silently skips any
+ * (series, date, source) that is already stored, so existing values are never changed
+ * and nothing is flagged as a revision. Series and sources must already be registered.
+ * Returns how many rows were actually added.
+ */
+export async function bulkAddObservations(rows: ObservationInput[], chunkSize = 500): Promise<number> {
+  if (rows.length === 0) return 0;
+  const db = getDb();
+
+  const sourceCodes = [...new Set(rows.map((r) => r.sourceCode))];
+  const seriesCodes = [...new Set(rows.map((r) => r.seriesCode))];
+  const sourceRows = await db.select().from(sources).where(inArray(sources.code, sourceCodes));
+  const seriesRows = await db.select().from(series).where(inArray(series.code, seriesCodes));
+  const sourceId = new Map(sourceRows.map((r) => [r.code, r.id]));
+  const seriesId = new Map(seriesRows.map((r) => [r.code, r.id]));
+  for (const code of sourceCodes) if (!sourceId.has(code)) throw new UnknownSource(code);
+  for (const code of seriesCodes) if (!seriesId.has(code)) throw new UnknownSeries(code);
+
+  const values = rows.map((r) => ({
+    seriesId: seriesId.get(r.seriesCode)!,
+    obsDate: r.obsDate,
+    value: six(r.value),
+    sourceId: sourceId.get(r.sourceCode)!,
+    collectedAt: toDbTime(r.collectedAt),
+  }));
+
+  let added = 0;
+  for (let i = 0; i < values.length; i += chunkSize) {
+    const [result] = await db.insert(observations).ignore().values(values.slice(i, i + chunkSize));
+    added += result.affectedRows;
+  }
+  return added;
 }

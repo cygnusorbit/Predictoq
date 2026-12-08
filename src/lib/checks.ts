@@ -81,8 +81,16 @@ async function addFlagOnce(flag: NewFlag): Promise<boolean> {
   return true;
 }
 
-/** Writes gap, jump and badlink flags once each. Returns how many new flags were added. */
-export async function recordFlags(seriesCode: string, opts: { maxJumpPct?: number } = {}): Promise<number> {
+/**
+ * Writes gap, jump and badlink flags once each. Returns how many new flags were added.
+ * Gaps and jumps are only looked at in the most recent `recentDays` days (default 21):
+ * the checks exist to catch new collection problems, and imported history has real
+ * holidays and real market shocks that are not errors.
+ */
+export async function recordFlags(
+  seriesCode: string,
+  opts: { maxJumpPct?: number; recentDays?: number } = {},
+): Promise<number> {
   const [serie] = await getDb().select().from(series).where(eq(series.code, seriesCode)).limit(1);
   let added = 0;
 
@@ -90,12 +98,13 @@ export async function recordFlags(seriesCode: string, opts: { maxJumpPct?: numbe
     const rows = await observedDates(seriesCode);
     const first = rows[0]?.obsDate;
     const last = rows[rows.length - 1]?.obsDate;
-    if (first && last) {
-      for (const d of await findGaps(seriesCode, first, last)) {
+    const from = first && last ? (addDays(last, -(opts.recentDays ?? 21)) > first ? addDays(last, -(opts.recentDays ?? 21)) : first) : undefined;
+    if (first && last && from) {
+      for (const d of await findGaps(seriesCode, from, last)) {
         if (await addFlagOnce({ seriesId: serie.id, obsDate: d, kind: "gap", detail: "missing expected day" })) added++;
       }
     }
-    for (const d of await findJumps(seriesCode, opts.maxJumpPct ?? DEFAULT_JUMP_PCT)) {
+    for (const d of (await findJumps(seriesCode, opts.maxJumpPct ?? DEFAULT_JUMP_PCT)).filter((j) => !from || j >= from)) {
       if (await addFlagOnce({ seriesId: serie.id, obsDate: d, kind: "jump", detail: "large move from previous day" })) added++;
     }
   }
