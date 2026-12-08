@@ -7,7 +7,14 @@ import { t } from "@/lib/t";
 
 type Props = { children: ReactNode; ticker: MarketRow[] };
 
-const TICKER_CODES = ["WTI_SPOT", "HENRY_HUB_SPOT", "ILLINOIS_CORN_CASH_CHICAGO", "CRUDE_STOCKS_US", "NATGAS_STORAGE_L48"];
+const TICKER_LABELS: Record<string, string> = {
+  WTI_SPOT: "WTI crude",
+  HENRY_HUB_SPOT: "Henry Hub gas",
+  ILLINOIS_CORN_CASH_CHICAGO: "Illinois corn",
+  CRUDE_STOCKS_US: "US crude stocks",
+  NATGAS_STORAGE_L48: "Gas storage",
+};
+const TICKER_CODES = Object.keys(TICKER_LABELS);
 
 export function Shell({ children, ticker }: Props) {
   const items = TICKER_CODES.map((c) => ticker.find((r) => r.code === c)).filter((r): r is MarketRow => r !== undefined && r.last !== null);
@@ -30,7 +37,7 @@ export function Shell({ children, ticker }: Props) {
             const ch = formatChange(r.changePct);
             return (
               <span key={r.code}>
-                <span className="muted">{r.name.split(" (")[0]?.split(",")[0]}</span>
+                <span className="muted">{TICKER_LABELS[r.code] ?? r.code}</span>
                 <span className="num">{formatValue(r.last ?? 0)}</span>
                 <span className={`num ${ch.dir === "flat" ? "muted" : ch.dir}`}>{ch.text}</span>
               </span>

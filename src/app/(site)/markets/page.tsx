@@ -35,7 +35,6 @@ export default async function MarketsPage({ searchParams }: Props) {
         </nav>
         <MarketTable rows={shown} sparklines={s["site.sparklines"] === "1"} />
       </section>
-      <p className="disclaimer">{t("app.disclaimer")}</p>
     </div>
   );
 }

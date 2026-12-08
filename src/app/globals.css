@@ -19,6 +19,8 @@ h3 { font-size: var(--fs-lg); }
 p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .muted { color: var(--text-muted); }
+.nowrap { white-space: nowrap; }
+.minw { min-width: 180px; }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .stack { display: flex; flex-direction: column; gap: var(--sp-4); }

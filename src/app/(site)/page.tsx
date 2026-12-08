@@ -38,7 +38,6 @@ export default async function HomePage() {
           <p>{t("app.home.research")}</p>
         </section>
       </div>
-      <p className="disclaimer">{t("app.disclaimer")}</p>
     </div>
   );
 }

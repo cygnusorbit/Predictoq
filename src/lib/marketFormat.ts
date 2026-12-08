@@ -46,6 +46,14 @@ export function formatChange(pct: number | null): { text: string; dir: "up" | "d
   return { text: `${arrow} ${sign}${nf2.format(Math.abs(pct))}%`, dir: pct > 0 ? "up" : "down" };
 }
 
+/** "▲ +1,234" for series where a percent move is not meaningful (net positions can cross zero). */
+export function formatDelta(change: number | null): { text: string; dir: "up" | "down" | "flat" } {
+  if (change === null) return { text: "-", dir: "flat" };
+  if (change === 0) return { text: "0", dir: "flat" };
+  const sign = change > 0 ? "+" : "-";
+  return { text: `${change > 0 ? "▲" : "▼"} ${sign}${nf0.format(Math.abs(change))}`, dir: change > 0 ? "up" : "down" };
+}
+
 /** Keeps one point per date (the later one wins). Input must be ordered by date. */
 export function dedupeByDate(points: Point[]): Point[] {
   const out: Point[] = [];

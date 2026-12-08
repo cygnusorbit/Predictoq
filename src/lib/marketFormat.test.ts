@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedupeByDate, formatChange, formatValue, groupOf, summarize } from "@/lib/marketFormat";
+import { dedupeByDate, formatChange, formatDelta, formatValue, groupOf, summarize } from "@/lib/marketFormat";
 
 describe("groupOf", () => {
   it("puts each series in its tab", () => {
@@ -58,5 +58,14 @@ describe("formatting", () => {
       { date: "a", value: 2 },
       { date: "b", value: 3 },
     ]);
+  });
+});
+
+describe("formatDelta", () => {
+  it("shows contracts with arrow and sign", () => {
+    expect(formatDelta(1234)).toEqual({ text: "▲ +1,234", dir: "up" });
+    expect(formatDelta(-50)).toEqual({ text: "▼ -50", dir: "down" });
+    expect(formatDelta(0)).toEqual({ text: "0", dir: "flat" });
+    expect(formatDelta(null)).toEqual({ text: "-", dir: "flat" });
   });
 });

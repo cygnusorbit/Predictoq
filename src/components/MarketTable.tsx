@@ -1,6 +1,6 @@
 import { Sparkline } from "@/components/Sparkline";
 import { SourceIcon } from "@/components/SourceIcon";
-import { formatChange, formatValue } from "@/lib/marketFormat";
+import { formatChange, formatDelta, formatValue } from "@/lib/marketFormat";
 import type { MarketRow } from "@/lib/marketData";
 import { t } from "@/lib/t";
 
@@ -23,7 +23,7 @@ export function MarketTable({ rows, sparklines }: Props) {
         </thead>
         <tbody>
           {rows.map((r) => {
-            const ch = formatChange(r.changePct);
+            const ch = r.group === "Positioning" ? formatDelta(r.change) : formatChange(r.changePct);
             return (
               <tr key={r.code}>
                 <td>
@@ -34,10 +34,10 @@ export function MarketTable({ rows, sparklines }: Props) {
                 <td className={`num ${ch.dir === "flat" ? "muted" : ch.dir}`}>{ch.text}</td>
                 {sparklines ? (
                   <td>
-                    <Sparkline values={r.spark} label={`${r.name} recent values`} />
+                    <Sparkline values={r.spark} tone={ch.dir} label={`${r.name} recent values`} />
                   </td>
                 ) : null}
-                <td className="muted">{r.latestDate ?? "-"}</td>
+                <td className="muted nowrap">{r.latestDate ?? "-"}</td>
                 <td>
                   <SourceIcon sourceName={r.sourceName} pageUrl={r.pageUrl} schedule={r.schedule} latestDate={r.latestDate} />
                 </td>

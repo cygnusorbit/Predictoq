@@ -54,17 +54,17 @@ export default async function LibraryPage() {
                       <div>{e.seriesName}</div>
                       <div className="muted">{e.seriesCode} · {e.unit}</div>
                     </td>
-                    <td>
+                    <td className="minw">
                       <span className="row">
                         <a href={e.pageUrl} target="_blank" rel="noopener noreferrer">{e.sourceName}</a>
                         <SourceIcon sourceName={e.sourceName} pageUrl={e.pageUrl} schedule={e.schedule} latestDate={e.latestObsDate} />
                       </span>
                     </td>
-                    <td className="muted">{e.schedule}</td>
+                    <td className="muted minw">{e.schedule}</td>
                     <td className="muted">{e.timezone}</td>
                     <td className="muted">{e.license}</td>
-                    <td className="muted">{e.latestObsDate ?? "-"}</td>
-                    <td className="muted">{e.lastCollectedAt ? e.lastCollectedAt.slice(0, 16).replace("T", " ") + " UTC" : "-"}</td>
+                    <td className="muted nowrap">{e.latestObsDate ?? "-"}</td>
+                    <td className="muted nowrap">{e.lastCollectedAt ? e.lastCollectedAt.slice(0, 16).replace("T", " ") + " UTC" : "-"}</td>
                   </tr>
                 ))}
               </tbody>

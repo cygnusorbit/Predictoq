@@ -15,6 +15,7 @@ export type MarketRow = {
   latestDate: string | null;
   last: number | null;
   changePct: number | null;
+  change: number | null;
   spark: number[];
 };
 
@@ -59,6 +60,7 @@ export const getMarketRows = cache(async (): Promise<MarketRow[]> => {
         latestDate: s?.latestDate ?? entry.latestObsDate,
         last: s?.last ?? null,
         changePct: s?.changePct ?? null,
+        change: s?.change ?? null,
         spark: pts.map((p) => p.value),
       };
     });
