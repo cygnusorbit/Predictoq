@@ -14,7 +14,7 @@ import { bulkAddObservations } from "../src/lib/store";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const years = Number(process.argv[2] ?? 10);
-if (!Number.isInteger(years) || years < 1 || years > 30) throw new Error("years must be a whole number from 1 to 30");
+if (!Number.isInteger(years) || years < 1 || years > 50) throw new Error("years must be a whole number from 1 to 50");
 
 const now = new Date();
 const startDate = `${now.getUTCFullYear() - years}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
@@ -22,7 +22,7 @@ const startDate = `${now.getUTCFullYear() - years}-${String(now.getUTCMonth() + 
 const collectors = [
   ...(process.env.EIA_API_KEY ? [createEiaCollector({ apiKey: process.env.EIA_API_KEY, seriesMap: EIA_SERIES, startDate })] : []),
   ...(process.env.NASS_API_KEY ? [createNassCollector({ apiKey: process.env.NASS_API_KEY, seriesMap: NASS_SERIES, years: years + 1 })] : []),
-  ...(process.env.MARS_API_KEY ? [createMarsCollector({ apiKey: process.env.MARS_API_KEY, seriesMap: MARS_SERIES, lookbackDays: years * 366 })] : []),
+  ...(process.env.MARS_API_KEY ? [createMarsCollector({ apiKey: process.env.MARS_API_KEY, seriesMap: MARS_SERIES, lookbackDays: Math.min(years, 7) * 366 })] : []), // this report only holds about 6 years
   createCftcCollector({ seriesMap: CFTC_SERIES, lookbackDays: years * 366 }),
 ];
 

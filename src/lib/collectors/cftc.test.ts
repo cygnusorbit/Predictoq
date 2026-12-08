@@ -54,6 +54,20 @@ describe("CFTC collector (real saved rows, captured 2026-12-08)", () => {
     expect(url).toContain("2026-10-09T00:00:00.000");
   });
 
+  it("reads every page when the history is longer than one page of 5000 rows", async () => {
+    const full = Array.from({ length: 5000 }, (_, i) => ({
+      cftc_contract_market_code: "067651",
+      report_date_as_yyyy_mm_dd: new Date(Date.UTC(1900, 0, 2 + 7 * i)).toISOString(),
+      open_interest_all: String(i), noncomm_positions_long_all: "2", noncomm_positions_short_all: "1",
+    }));
+    const last = [{ cftc_contract_market_code: "067651", report_date_as_yyyy_mm_dd: "2026-12-01T00:00:00.000", open_interest_all: "7", noncomm_positions_long_all: "5", noncomm_positions_short_all: "2" }];
+    const fetchImpl = vi.fn(async (url: string) => new Response(JSON.stringify(decodeURIComponent(url).includes("$offset=5000") ? last : full)));
+    const rows = await make(fetchImpl).collect(NOW);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(rows.filter((r) => r.seriesCode === "CFTC_WTI_OPEN_INTEREST")).toHaveLength(5001);
+    expect(rows.find((r) => r.obsDate === "2026-12-01" && r.seriesCode === "CFTC_WTI_OPEN_INTEREST")?.value).toBe(7);
+  });
+
   it("fails clearly on errors or junk", async () => {
     await expect(make(respond("nope", 500)).collect(NOW)).rejects.toBeInstanceOf(SourceUnavailable);
     await expect(make(respond("<html>")).collect(NOW)).rejects.toThrow(/not JSON/);

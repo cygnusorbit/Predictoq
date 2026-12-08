@@ -16,12 +16,15 @@ type CftcRow = Record<string, unknown>;
 /** Legacy Commitments of Traders, futures only, on the CFTC Public Reporting Environment (no key needed). */
 const ENDPOINT = "https://publicreporting.cftc.gov/resource/6dca-aqww.json";
 
-function buildUrl(marketCodes: string[], start: string): string {
+const PAGE_SIZE = 5000;
+
+function buildUrl(marketCodes: string[], start: string, offset: number): string {
   const codes = marketCodes.map((c) => `'${c}'`).join(",");
   const q = new URLSearchParams({
     $where: `cftc_contract_market_code in(${codes}) AND report_date_as_yyyy_mm_dd >= '${start}T00:00:00.000'`,
     $order: "report_date_as_yyyy_mm_dd",
-    $limit: "5000",
+    $limit: String(PAGE_SIZE),
+    $offset: String(offset),
   });
   return `${ENDPOINT}?${q.toString()}`;
 }
@@ -56,8 +59,14 @@ export function createCftcCollector(opts: CftcCollectorOptions): Collector {
     async collect(now: Date): Promise<ObservationInput[]> {
       const start = new Date(now.getTime() - (opts.lookbackDays ?? 60) * 86_400_000).toISOString().slice(0, 10);
       const marketCodes = [...new Set(Object.values(opts.seriesMap).map((c) => c.marketCode))];
-      const text = await httpGet(buildUrl(marketCodes, start), { fetchImpl: opts.fetchImpl, waitMs: opts.retryWaitMs });
-      const rows = parseBody(text);
+      // Oldest first, in pages, so a long history is never cut off at the newest end.
+      const rows: CftcRow[] = [];
+      for (let offset = 0; ; offset += PAGE_SIZE) {
+        const text = await httpGet(buildUrl(marketCodes, start, offset), { fetchImpl: opts.fetchImpl, waitMs: opts.retryWaitMs });
+        const page = parseBody(text);
+        rows.push(...page);
+        if (page.length < PAGE_SIZE) break;
+      }
 
       const out: ObservationInput[] = [];
       const collectedAt = now.toISOString();

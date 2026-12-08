@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.9
+Stable tag: 0.0.10
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -53,7 +53,7 @@ Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Adm
 * src/lib/checks.ts  gaps, large jumps and bad-link checks
 * src/lib/health.ts, notify.ts, i18n.ts  health note, Telegram, translations
 * src/app/           Next.js pages and /api/health
-* src/scanner/       planned, created with Plan 2 (pure functions, no database or web code)
+* src/scanner/       Plan 2 scanner and backtester (pure functions, no database or web code)
 * scripts/           daily.ts, migrate.ts, seed-library.ts
 * tools/             hosting-check.ts
 * messages/          en.json, th.json
@@ -112,6 +112,17 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.10 =
+* Plan 2 scanner and backtester (src/scanner/, pure functions, no database or web code): similar-day matching on price momentum, inventory or storage versus the same week in past years, and CFTC positioning versus its range
+* Every number is used only after its release lag (EIA crude stocks 5 days, gas storage 6, CFTC 3, others 1); entry is the next trading day; the lags are defaults to check against the official release calendars
+* Walk-forward test on unseen days: accuracy with case count (minimum 30), 95% lower bound, base-rate guard (a claim must beat the base rate by 20 points), overlapping days count once, near misses logged
+* Seasonal calendar benchmark (MRCI-style) is run beside it; a pass needs the scanner to beat it
+* First honest result: npm run scan-report (or bash .patch-backups/scan-report-live.sh) writes .patch-backups/scanner-report-DATE.md and .csv and sends a short Telegram summary; history windows 5, 10, 15, 20, 30 and all years are compared
+* Prices are EIA and USDA spot values used as a proxy for futures; corn has under 10 years of price history and is labeled short history
+* History import can now go back up to 50 years: bash .patch-backups/backfill-live.sh 40 (each source returns as far back as it really goes)
+* CFTC collector now reads every page of results (5000 rows per page, oldest first), so a long history is never cut off at the newest end; test added
+* Corn cash price import is capped at 7 years (the Illinois report holds about 6)
 
 = 0.0.9 =
 * Added the USDA AMS Market News (MARS API) collector with the first corn price: Illinois Grain Bids (report 3192), Chicago mills and processors, yellow US #2, current delivery, average price in USD per bushel. This is a cash bid price, not a futures price (CME stays deferred)
