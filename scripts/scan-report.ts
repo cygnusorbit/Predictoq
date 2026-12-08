@@ -27,7 +27,8 @@ const testYears = Number(arg("test-years") ?? DEFAULT_CONFIG.testYears);
 if (!Number.isInteger(testYears) || testYears < 1 || testYears > 40) throw new Error("--test-years must be a whole number from 1 to 40");
 const selectionArg = arg("selection") ?? "same";
 if (selectionArg !== "same" && selectionArg !== "split") throw new Error("--selection must be same or split");
-const cfg = { ...DEFAULT_CONFIG, testYears, selection: selectionArg };
+const selection: "same" | "split" = selectionArg;
+const cfg = { ...DEFAULT_CONFIG, testYears, selection };
 const WINDOWS: (number | "all")[] = (arg("windows") ?? "5,10,15,20,30,all")
   .split(",")
   .map((w) => (w === "all" ? "all" : Number(w)));
