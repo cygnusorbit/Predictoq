@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.19
+Stable tag: 0.0.20
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,9 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.20 =
+* Fix test type error that broke the Hostinger build
 
 = 0.0.19 =
 * Alert range: new setting Alerts and accuracy > "Maximum accuracy" (default 100, no limit). An alert fires only when past accuracy is between the minimum and the maximum; saving is refused if the maximum is below the minimum. The scanner honours it (scan-report --min 85 --max 95)

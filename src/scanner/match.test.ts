@@ -16,7 +16,7 @@ describe("findSimilar", () => {
     const past = dates.map((d, i) => vec(d, i));
     const got = findSimilar(past, vec("2030-01-01", 50), cfg, 0);
     expect(got).toHaveLength(5);
-    expect(got.every((g) => Math.abs(g.values[0] - 50) <= 3)).toBe(true);
+    expect(got.every((g) => Math.abs((g.values[0] ?? Number.NaN) - 50) <= 3)).toBe(true);
   });
   it("days closer than the hold limit count once", () => {
     const dates = weekdays("2020-01-01", 100);
