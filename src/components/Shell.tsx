@@ -5,6 +5,7 @@ import { BookIcon, ChartIcon, HomeIcon, UserIcon } from "@/components/Icons";
 import { formatChange, formatValue } from "@/lib/marketFormat";
 import type { MarketRow } from "@/lib/marketData";
 import type { Brand } from "@/lib/brand";
+import { APP_VERSION } from "@/lib/version";
 import type { Locale } from "@/lib/locale";
 import type { T } from "@/lib/t";
 
@@ -24,13 +25,16 @@ export function Shell({ children, ticker, brand, t, locale, showLang }: Props) {
   return (
     <>
       <header className="topbar">
-        <NavLink href="/" exact>
-          {brand.logoId !== null ? (
-            <img className="logo" src={`/brand/logo?v=${brand.logoId}`} alt={brand.appName} />
-          ) : (
-            <span className="wordmark">{brand.appName}</span>
-          )}
-        </NavLink>
+        <div className="brandstack">
+          <NavLink href="/" exact>
+            {brand.logoId !== null ? (
+              <img className="logo" src={`/brand/logo?v=${brand.logoId}`} alt={brand.appName} />
+            ) : (
+              <span className="wordmark">{brand.appName}</span>
+            )}
+          </NavLink>
+          <span className="appver">v{APP_VERSION}</span>
+        </div>
         <nav className="topnav" aria-label="Main">
           <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
           <NavLink href="/library">{t("app.nav.library")}</NavLink>

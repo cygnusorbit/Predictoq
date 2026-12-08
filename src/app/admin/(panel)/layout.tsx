@@ -3,6 +3,7 @@ import Link from "next/link";
 import { NavLink } from "@/components/NavLink";
 import { requirePermission } from "@/lib/auth/current";
 import { can } from "@/lib/auth/roles";
+import { APP_VERSION } from "@/lib/version";
 import { signOut } from "../login/actions";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,10 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   return (
     <>
       <header className="topbar">
-        <Link href="/admin"><span className="wordmark">Predict<b>oq</b> admin</span></Link>
+        <div className="brandstack">
+          <Link href="/admin"><span className="wordmark">Predict<b>oq</b> admin</span></Link>
+          <span className="appver">v{APP_VERSION}</span>
+        </div>
         <nav className="topnav" aria-label="Admin" style={{ display: "flex", overflowX: "auto" }}>
           <NavLink href="/admin" exact>Overview</NavLink>
           {can(user.role, "users.view") ? <NavLink href="/admin/users">Users</NavLink> : null}

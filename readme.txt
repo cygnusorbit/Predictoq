@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.21
+Stable tag: 0.0.22
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,9 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.22 =
+* The version number now shows in small text under the logo, on the public pages and in the admin header (read from package.json)
 
 = 0.0.21 =
 * Settings: new "History window" (Alerts and accuracy, default 15 years). The scan report now reads the saved Settings (unseen test years, history window, accuracy range, minimum cases) as its defaults; command-line options such as --test-years and --windows still override them
