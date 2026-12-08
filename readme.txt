@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.2
+Stable tag: 0.0.3
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -63,10 +63,12 @@ Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Adm
 == Setup ==
 
 1. Install packages (one time): bash .patch-backups/setup.sh
-2. Copy .env.example to .env and fill in: database settings, EIA_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEALTH_TOKEN. Never commit .env.
+2. Copy .env.example to .env and fill in: database settings, EIA_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEALTH_TOKEN, CRON_TOKEN. Never commit .env.
 3. Create the database tables: npm run migrate
 4. Register the sources and series: npx tsx scripts/seed-library.ts
-5. Run the daily job: npm run daily (on the hosting, once a day from cron, after the source's usual release time)
+5. Run the daily job. Either npm run daily, or call the protected address from a Hostinger cron job once a day, after the source's usual release time:
+   curl -fsS -X POST -H "x-cron-token: YOUR_CRON_TOKEN" https://YOUR-SITE/api/cron/daily
+   (answers 200 ok, 500 if a collector failed, 409 if a run is already going, 403 for a wrong token)
 
 == Running tests ==
 
@@ -112,6 +114,13 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.3 =
+* Daily job address: POST /api/cron/daily runs the collectors, the data checks and the Telegram health note, protected by the secret header x-cron-token (CRON_TOKEN)
+* One run at a time: a second call while a run is going answers 409 busy
+* Daily job and npm run daily now share one function (runDaily); a Telegram failure no longer hides the data result
+* Translations are loaded as bundled files so they also work inside the website
+* Fixed TypeScript 7 config (removed baseUrl) and set the Turbopack root
 
 = 0.0.2 =
 * Fix build config
