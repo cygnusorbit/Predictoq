@@ -4,6 +4,7 @@ import { createEiaCollector } from "@/lib/collectors/eia";
 import { SourceUnavailable } from "@/lib/http";
 import { EIA_SERIES, EIA_SOURCE } from "@/lib/seriesConfig";
 import { assertSafePageUrl } from "@/lib/store";
+import { isExpectedDay } from "@/lib/tradingCalendar";
 
 const fixture = (name: string) => readFileSync(`src/lib/collectors/fixtures/${name}`, "utf8");
 const respond = (body: string, status = 200) => async () => new Response(body, { status });
@@ -133,4 +134,30 @@ describe("EIA source seed", () => {
     expect(EIA_SOURCE.pageUrl.startsWith("https://")).toBe(true);
     expect(EIA_SOURCE.pageUrl.toLowerCase()).not.toContain("key");
   });
+});
+
+describe("EIA collector with real saved responses (captured 2026-12-08)", () => {
+  const cases = [
+    ["WTI_SPOT", "eia-wti-real.json"],
+    ["HENRY_HUB_SPOT", "eia-henry-hub-real.json"],
+  ] as const;
+
+  for (const [code, file] of cases) {
+    it(`${code}: parses every row, and every weekday without data is a listed holiday`, async () => {
+      const c = createEiaCollector({
+        apiKey: "TESTKEY",
+        seriesMap: { [code]: EIA_SERIES[code]! },
+        fetchImpl: respond(fixture(file)) as unknown as typeof fetch,
+        retryWaitMs: 0,
+      });
+      const rows = await c.collect(NOW);
+      expect(rows).toHaveLength(37);
+      expect(rows[0]).toMatchObject({ seriesCode: code, obsDate: "2026-12-01" });
+      const have = new Set(rows.map((r) => r.obsDate));
+      for (let t = Date.UTC(2026, 9, 9); t <= Date.UTC(2026, 11, 1); t += 86_400_000) {
+        const day = new Date(t).toISOString().slice(0, 10);
+        if (isExpectedDay(code, day)) expect(have.has(day), day).toBe(true);
+      }
+    });
+  }
 });

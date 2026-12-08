@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.3
+Stable tag: 0.0.4
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -114,6 +114,9 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.4 =
+* Add USDA NASS collector
 
 = 0.0.3 =
 * Daily job address: POST /api/cron/daily runs the collectors, the data checks and the Telegram health note, protected by the secret header x-cron-token (CRON_TOKEN)
