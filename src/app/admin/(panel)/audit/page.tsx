@@ -22,11 +22,11 @@ export default async function AuditPage() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td className="muted">{r.at}</td>
+                    <td className="muted nowrap">{r.at}</td>
                     <td>{r.actor}</td>
                     <td><span className="badge">{r.action}</span></td>
                     <td>{r.target}</td>
-                    <td className="muted">{r.detail ?? ""}</td>
+                    <td className="muted nowrap">{r.detail ?? ""}</td>
                   </tr>
                 ))}
               </tbody>

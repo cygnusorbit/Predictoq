@@ -30,8 +30,8 @@ p { margin: 0; }
 /* Shell */
 .topbar {
   position: sticky; top: 0; z-index: 30;
-  height: var(--topbar-h);
-  display: flex; align-items: center; gap: var(--sp-4);
+  min-height: var(--topbar-h);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4);
   padding: 0 var(--sp-4);
   background: var(--surface);
   border-bottom: var(--border-width) solid var(--border);
