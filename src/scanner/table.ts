@@ -1,4 +1,5 @@
 import { outcome } from "@/scanner/outcome";
+import { effectiveTargetPct, targetGrid, volSeries } from "@/scanner/targets";
 import type { Direction, Point, ScannerConfig } from "@/scanner/types";
 
 export type OutcomeTable = {
@@ -22,14 +23,16 @@ const key = (dir: Direction, target: number, hold: number) => `${dir}|${target}|
 export function buildOutcomeTable(prices: Point[], cfg: ScannerConfig): OutcomeTable {
   const n = prices.length;
   const cells = new Map<string, Cell>();
+  const vol = cfg.targetMode === "vol" ? volSeries(prices, cfg.volWindow) : [];
   for (const dir of ["long", "short"] as Direction[]) {
-    for (const target of cfg.targets) {
+    for (const target of targetGrid(cfg)) {
       for (const hold of cfg.holds) {
         const out = new Int8Array(n);
         const knownPre = new Int32Array(n + 1);
         const hitPre = new Int32Array(n + 1);
         for (let i = 0; i < n; i++) {
-          const r = outcome(prices, i, dir, target + cfg.costPct, hold);
+          const goal = effectiveTargetPct(cfg, vol, i, target, hold);
+          const r = goal === null ? null : outcome(prices, i, dir, goal, hold);
           out[i] = r === null ? -1 : r ? 1 : 0;
           knownPre[i + 1] = knownPre[i]! + (r === null ? 0 : 1);
           hitPre[i + 1] = hitPre[i]! + (r ? 1 : 0);

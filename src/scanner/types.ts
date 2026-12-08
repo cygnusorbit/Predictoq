@@ -21,6 +21,8 @@ export type ScannerConfig = {
   /** Alert bar (0.9 = 90%) and which figure it applies to. */
   threshold: number;
   thresholdOn: "raw" | "lowerBound";
+  /** Upper end of the alert range (1 = no upper limit). A claim above it is logged but not alerted. */
+  thresholdMax: number;
   /** Years of price history a market needs before it may fire signals. */
   minHistoryYears: number;
   momentumShort: number;
@@ -38,4 +40,16 @@ export type ScannerConfig = {
    * "split": pick on the older half of the similar days, report accuracy from the newer half.
    */
   selection: "same" | "split";
+  /** "base": momentum, seasonal storage, positioning level. "extended" adds basis, spread, positioning change, storage surprise. */
+  featureSet: "base" | "extended";
+  /** "pct": targets are percent of price. "vol": targets are multiples of trailing volatility times sqrt(hold). */
+  targetMode: "pct" | "vol";
+  /** Target grid for "vol" mode (multiples). */
+  volTargets: number[];
+  /** Daily changes used for trailing volatility. */
+  volWindow: number;
+  /** Weeks used for the positioning change feature. */
+  positioningChangeWeeks: number;
+  /** One line telling readers what the price series is. Printed in the report. */
+  priceNote: string;
 };

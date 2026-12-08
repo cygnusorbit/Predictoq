@@ -143,3 +143,33 @@ export const MARS_SOURCE: SourceInput = {
   schedule: "Daily, business days (Illinois Grain Bids, report 3192)",
   timezone: "America/Chicago",
 };
+
+
+/**
+ * RESEARCH ONLY. EIA futures prices (NYMEX contracts 1 and 2, daily). EIA stopped publishing them after 2024-04-05,
+ * and the underlying NYMEX data is licensed to EIA by a third party, so these are used for private scanner tests,
+ * never shown in the Data Library or to users, and never part of the daily run.
+ * Kept out of EIA_SERIES and SERIES_LABELS on purpose.
+ */
+export const EIA_FUTURES_SERIES: Record<string, EiaSeriesConfig> = {
+  FUT_WTI_C1: { route: "petroleum/pri/fut", series: "RCLC1", frequency: "daily" },
+  FUT_WTI_C2: { route: "petroleum/pri/fut", series: "RCLC2", frequency: "daily" },
+  FUT_HH_C1: { route: "natural-gas/pri/fut", series: "RNGC1", frequency: "daily" },
+  FUT_HH_C2: { route: "natural-gas/pri/fut", series: "RNGC2", frequency: "daily" },
+};
+
+export const EIA_FUTURES_SOURCE: SourceInput = {
+  code: "eia_futures",
+  name: "EIA, NYMEX futures prices (research only, ends 2024-04-05)",
+  pageUrl: "https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm",
+  license: "Research use only. EIA data is public domain, but the NYMEX prices come from a third party. Not shown to users.",
+  schedule: "None. EIA no longer publishes new values.",
+  timezone: "America/New_York",
+};
+
+export const EIA_FUTURES_LABELS: Record<string, { name: string; unit: string; marketTimezone: string }> = {
+  FUT_WTI_C1: { name: "NYMEX WTI crude, contract 1 (research only)", unit: "USD per barrel", marketTimezone: "America/New_York" },
+  FUT_WTI_C2: { name: "NYMEX WTI crude, contract 2 (research only)", unit: "USD per barrel", marketTimezone: "America/New_York" },
+  FUT_HH_C1: { name: "NYMEX natural gas, contract 1 (research only)", unit: "USD per MMBtu", marketTimezone: "America/New_York" },
+  FUT_HH_C2: { name: "NYMEX natural gas, contract 2 (research only)", unit: "USD per MMBtu", marketTimezone: "America/New_York" },
+};

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings, saveSetting } from "@/lib/settings";
-import { HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+import { checkAccuracyRange, HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
 
 export async function saveSettings(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
@@ -31,6 +31,15 @@ export async function saveSettings(formData: FormData): Promise<void> {
       next = result.value;
     }
     changes.push({ key: def.key, value: next, before, asDefault: intent === "default" });
+  }
+
+  if (errors.length === 0) {
+    const finalValue = (key: string, factory: string) => changes.find((c) => c.key === key)?.value ?? stored.get(key)?.value ?? factory;
+    const rangeError = checkAccuracyRange(
+      Number(finalValue("alerts.threshold", "90")),
+      Number(finalValue("alerts.maxAccuracy", "100")),
+    );
+    if (rangeError) errors.push(rangeError);
   }
 
   if (errors.length > 0) redirect(`/admin/settings?error=${encodeURIComponent(errors.join(" | "))}`);

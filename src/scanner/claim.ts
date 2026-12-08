@@ -1,4 +1,5 @@
 import { wilsonLower } from "@/scanner/stats";
+import { targetGrid } from "@/scanner/targets";
 import type { FeatureVector } from "@/scanner/markets";
 import type { OutcomeTable } from "@/scanner/table";
 import type { Direction, ScannerConfig } from "@/scanner/types";
@@ -68,7 +69,7 @@ export function makeClaim(
     if (confirmSet.length < cfg.minCases) continue;
 
     for (const dir of ["long", "short"] as Direction[]) {
-      for (const target of cfg.targets) {
+      for (const target of targetGrid(cfg)) {
         const picked = count(table, pickSet, dir, target, hold);
         if (picked.cases < minPick) continue;
         const baseRate = table.baseRate(dir, target, hold, decisionIndex);

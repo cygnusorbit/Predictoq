@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.18
+Stable tag: 0.0.19
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,14 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.19 =
+* Alert range: new setting Alerts and accuracy > "Maximum accuracy" (default 100, no limit). An alert fires only when past accuracy is between the minimum and the maximum; saving is refused if the maximum is below the minimum. The scanner honours it (scan-report --min 85 --max 95)
+* Settings page: the minimum and maximum accuracy now show as one row, "Accuracy range: From [ ] % to [ ] %", with the factory and admin defaults shown as a range
+* Scanner v2 test (research only, nothing public changes): EIA futures history (WTI crude and natural gas, contracts 1 and 2) imported into private series; roll-adjusted front-month index; new inputs basis, calendar spread, 4-week positioning change, storage surprise; volatility-scaled targets
+* New scripts: npm run backfill-futures, npm run check-futures; scan-report gains --futures, --features extended, --targets vol; helpers bash .patch-backups/backfill-futures-live.sh and run-scan-futures.sh
+* Finding: EIA stopped publishing futures prices after 2024-04-05 and lists no natural gas futures page, so there is no storable live futures feed. History is for private tests only and is never shown in the Data Library or the daily run
+* No database migration (new series and source rows are created by the import script)
 
 = 0.0.18 =
 * Two-step sign-in for the team: after the password, a 6-digit code from an authenticator app (RFC 6238, no outside library). New page /admin/security to set it up (setup key plus link), turn it off, and make new recovery codes

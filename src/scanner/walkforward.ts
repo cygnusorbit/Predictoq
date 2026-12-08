@@ -87,7 +87,7 @@ export function walkForward(
       continue;
     }
     const measure = cfg.thresholdOn === "raw" ? claim.accuracy : claim.lowerBound;
-    const signal = measure >= cfg.threshold;
+    const signal = measure >= cfg.threshold && measure <= cfg.thresholdMax;
     const nearMiss = !signal && claim.accuracy >= cfg.nearMissLow && claim.accuracy <= cfg.nearMissHigh;
     records.push({ market: market.code, date: v.date, claim, actualHit: hit, signal, nearMiss });
   }

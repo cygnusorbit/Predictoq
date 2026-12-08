@@ -22,7 +22,8 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "site.sparklines", group: "Site", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
   { key: "modules.markets", group: "Modules", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
   { key: "modules.library", group: "Modules", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
-  { key: "alerts.threshold", group: "Alerts and accuracy", label: "Accuracy threshold", description: "Past accuracy a pattern must reach before an alert is considered.", kind: "number", factory: "90", min: 50, max: 99, unit: "%", note: "Used when alerts are built" },
+  { key: "alerts.threshold", group: "Alerts and accuracy", label: "Minimum accuracy", description: "Past accuracy a pattern must reach before an alert is considered.", kind: "number", factory: "90", min: 50, max: 99, unit: "%", note: "Used when alerts are built" },
+  { key: "alerts.maxAccuracy", group: "Alerts and accuracy", label: "Maximum accuracy", description: "An alert fires only when past accuracy is between the minimum and this value. Leave at 100 for no upper limit.", kind: "number", factory: "100", min: 51, max: 100, unit: "%", note: "Used when alerts are built" },
   { key: "alerts.minCases", group: "Alerts and accuracy", label: "Minimum past cases", description: "A pattern needs at least this many past cases.", kind: "number", factory: "30", min: 10, max: 1000, note: "Used when alerts are built" },
   { key: "scanner.testYears", group: "Alerts and accuracy", label: "Unseen test years", description: "Years of history kept unseen when testing a pattern.", kind: "number", factory: "5", min: 1, max: 40, unit: "years", note: "Used by the scan report" },
   { key: "admin.sessionMinutes", group: "Team sign-in", label: "Admin session length", description: "Minutes before a team member must sign in again.", kind: "number", factory: "480", min: 15, max: 1440, unit: "minutes" },
@@ -67,6 +68,13 @@ export function validateSetting(def: SettingDef, raw: string): Validation {
   if (def.min !== undefined && n < def.min) return { ok: false, error: `${def.label}: must be at least ${def.min}` };
   if (def.max !== undefined && n > def.max) return { ok: false, error: `${def.label}: must be at most ${def.max}` };
   return { ok: true, value: String(n) };
+}
+
+/** The alert range must be a real range: the maximum cannot be below the minimum. Returns an error text or null. */
+export function checkAccuracyRange(min: number, max: number): string | null {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return "Accuracy range: minimum and maximum must be numbers";
+  if (max < min) return `Maximum accuracy (${max}%) cannot be lower than minimum accuracy (${min}%)`;
+  return null;
 }
 
 /** Groups edited on their own page, not on the general Settings page. */

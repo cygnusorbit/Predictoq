@@ -1,4 +1,5 @@
 import { outcome } from "@/scanner/outcome";
+import { effectiveTargetPct, volSeries } from "@/scanner/targets";
 import type { Direction, Point, ScannerConfig } from "@/scanner/types";
 
 function sameDateYearsAgo(date: string, years: number): string {
@@ -34,6 +35,7 @@ export function seasonalBenchmark(
   holdDays: number,
 ): { cases: number; hits: number; accuracy: number } {
   const years = cfg.windowYears === "all" ? 40 : cfg.windowYears;
+  const vol = cfg.targetMode === "vol" ? volSeries(prices, cfg.volWindow) : [];
   let cases = 0;
   let hits = 0;
   for (const day of testDays) {
@@ -43,7 +45,9 @@ export function seasonalBenchmark(
       if (idx < 0) continue;
       const gap = (Date.parse(`${target}T00:00:00Z`) - Date.parse(`${prices[idx]!.date}T00:00:00Z`)) / 86_400_000;
       if (gap > 4) continue;
-      const r = outcome(prices, idx, dir, targetPct + cfg.costPct, holdDays);
+      const goal = effectiveTargetPct(cfg, vol, idx, targetPct, holdDays);
+      if (goal === null) continue;
+      const r = outcome(prices, idx, dir, goal, holdDays);
       if (r === null) continue;
       cases++;
       if (r) hits++;

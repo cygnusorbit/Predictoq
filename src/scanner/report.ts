@@ -89,8 +89,9 @@ export function buildReport(
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows,
     "",
-    `Alert bar ${pct(cfg.threshold)} on ${cfg.thresholdOn === "raw" ? "raw accuracy" : "lower bound"}; at least ${cfg.minCases} cases; the claim must beat the base rate by ${pct(cfg.baseRateMargin)}.`,
-    "Test: the last " + cfg.testYears + " years, using only days whose outcomes were already known. Prices are EIA and USDA spot values used as a proxy for futures, so results are not trading results.",
+    `Alert range ${pct(cfg.threshold)}${cfg.thresholdMax < 1 ? ` to ${pct(cfg.thresholdMax)}` : " and up"} on ${cfg.thresholdOn === "raw" ? "raw accuracy" : "lower bound"}; at least ${cfg.minCases} cases; the claim must beat the base rate by ${pct(cfg.baseRateMargin)}.`,
+    "Test: the last " + cfg.testYears + " years, using only days whose outcomes were already known. " + cfg.priceNote,
+    `Inputs: ${cfg.featureSet === "extended" ? "momentum, storage, positioning level plus basis, calendar spread, positioning change and storage surprise" : "momentum, storage and positioning level"}. Targets: ${cfg.targetMode === "vol" ? "multiples of recent volatility times the square root of the hold" : "fixed percent moves"}.`,
     ...(cfg.selection === "split"
       ? ["Target and hold were picked on the older half of the similar days; the accuracy shown is from the newer half."]
       : []),
@@ -115,7 +116,7 @@ export function buildReport(
     best
       ? `Best: ${best.market}, ${best.window}: ${best.signals} signals, ${pct(best.actualSignals)} actual vs ${pct(best.claimedRaw)} claimed (base ${pct(best.baseRate)}).`
       : "No signals met the bar.",
-    "Spot prices used as a proxy. Forecast, not financial advice.",
+    `${cfg.priceNote} Forecast, not financial advice.`,
   ];
   const telegram = lines.join("\n").slice(0, 590);
   return { markdown, csv, telegram, verdict };

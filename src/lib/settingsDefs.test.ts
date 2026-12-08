@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { findDef, groupedDefs, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+import { checkAccuracyRange, findDef, groupedDefs, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
 
 const def = (key: string) => {
   const d = findDef(key);
   if (!d) throw new Error(`missing ${key}`);
   return d;
 };
+
+describe("accuracy range", () => {
+  it("has a maximum of 100 by default and refuses values outside 51 to 100", () => {
+    expect(def("alerts.maxAccuracy").factory).toBe("100");
+    expect(validateSetting(def("alerts.maxAccuracy"), "95")).toEqual({ ok: true, value: "95" });
+    expect(validateSetting(def("alerts.maxAccuracy"), "101").ok).toBe(false);
+    expect(validateSetting(def("alerts.maxAccuracy"), "50").ok).toBe(false);
+  });
+  it("refuses a maximum below the minimum and accepts equal or wider", () => {
+    expect(checkAccuracyRange(90, 85)).not.toBeNull();
+    expect(checkAccuracyRange(90, 90)).toBeNull();
+    expect(checkAccuracyRange(85, 100)).toBeNull();
+    expect(checkAccuracyRange(Number.NaN, 100)).not.toBeNull();
+  });
+});
 
 describe("settings", () => {
   it("has unique keys and every factory default is valid", () => {

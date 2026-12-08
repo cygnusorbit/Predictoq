@@ -73,6 +73,13 @@ describe("walkForward", () => {
     expect(res.shortHistory).toBe(true);
     expect(res.records).toHaveLength(0);
   });
+  it("a claim above the maximum accuracy is logged but is not a signal", () => {
+    const low = { ...cfg, threshold: 0.5, thresholdMax: 0.6 };
+    const res = walkForward(wti, makeData(), low, "all");
+    expect(res.records.length).toBeGreaterThan(20);
+    expect(res.records.every((r) => r.signal === (r.claim.accuracy >= 0.5 && r.claim.accuracy <= 0.6))).toBe(true);
+    expect(res.records.some((r) => r.claim.accuracy > 0.6 && !r.signal)).toBe(true);
+  });
   it("near misses are flagged and are never signals", () => {
     const nm = base.records.filter((r) => r.nearMiss);
     expect(nm.length).toBeGreaterThan(0);
