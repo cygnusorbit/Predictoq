@@ -1,5 +1,6 @@
 import { existsSync, writeFileSync } from "node:fs";
-import { closeDb } from "../src/lib/db/client";
+import { closeDb, getDb } from "../src/lib/db/client";
+import { settings } from "../src/lib/db/schema";
 import { sendTelegram } from "../src/lib/notify";
 import { asOf } from "../src/lib/store";
 import { DEFAULT_CONFIG } from "../src/scanner/config";
@@ -22,18 +23,30 @@ import { walkForward, type WalkForwardResult } from "../src/scanner/walkforward"
  */
 if (existsSync(".env")) process.loadEnvFile(".env");
 
+// Values saved on the admin Settings page are the defaults; command-line options override them.
+const saved = new Map<string, string>();
+try {
+  for (const r of await getDb().select().from(settings)) saved.set(r.settingKey, r.value);
+} catch {
+  console.log("Saved settings not reachable: using built-in defaults.");
+}
+const savedNumber = (key: string, fallback: number): number => {
+  const n = Number(saved.get(key));
+  return saved.has(key) && Number.isFinite(n) ? n : fallback;
+};
+
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-const testYears = Number(arg("test-years") ?? DEFAULT_CONFIG.testYears);
+const testYears = Number(arg("test-years") ?? savedNumber("scanner.testYears", DEFAULT_CONFIG.testYears));
 if (!Number.isInteger(testYears) || testYears < 1 || testYears > 40) throw new Error("--test-years must be a whole number from 1 to 40");
 const selectionArg = arg("selection") ?? "same";
 if (selectionArg !== "same" && selectionArg !== "split") throw new Error("--selection must be same or split");
 const selection: "same" | "split" = selectionArg;
-const minPct = Number(arg("min") ?? DEFAULT_CONFIG.threshold * 100);
-const maxPct = Number(arg("max") ?? DEFAULT_CONFIG.thresholdMax * 100);
+const minPct = Number(arg("min") ?? savedNumber("alerts.threshold", DEFAULT_CONFIG.threshold * 100));
+const maxPct = Number(arg("max") ?? savedNumber("alerts.maxAccuracy", DEFAULT_CONFIG.thresholdMax * 100));
 if (!(minPct >= 50 && minPct <= 99) || !(maxPct > minPct && maxPct <= 100)) throw new Error("--min must be 50 to 99 and --max must be above it, up to 100");
 const futures = process.argv.includes("--futures");
 const featuresArg = arg("features") ?? "base";
@@ -45,6 +58,7 @@ const targetMode: "pct" | "vol" = targetsArg;
 if (featuresArg === "extended" && !futures) throw new Error("--features extended needs --futures");
 const cfg = {
   ...DEFAULT_CONFIG,
+  minCases: savedNumber("alerts.minCases", DEFAULT_CONFIG.minCases),
   testYears,
   selection,
   threshold: minPct / 100,
@@ -55,13 +69,15 @@ const cfg = {
     ? "Prices are a roll-adjusted index of EIA front-month NYMEX futures (research data, history ends 2024-04-05), so results are not trading results."
     : DEFAULT_CONFIG.priceNote,
 };
-const WINDOWS: (number | "all")[] = (arg("windows") ?? "5,10,15,20,30,all")
+const WINDOWS: (number | "all")[] = (arg("windows") ?? saved.get("scanner.windowYears") ?? "5,10,15,20,30,all")
   .split(",")
   .map((w) => (w === "all" ? "all" : Number(w)));
 if (WINDOWS.some((w) => w !== "all" && (!Number.isInteger(w) || w < 1))) throw new Error("--windows must be whole numbers or all, separated by commas");
 const wantedMarkets = arg("markets")?.split(",");
 const markets = (futures ? FUTURES_MARKETS : MARKETS).filter((m) => !wantedMarkets || wantedMarkets.includes(m.code));
-const custom = process.argv.slice(2).some((a) => a.startsWith("--"));
+const savedKeys = ["scanner.testYears", "scanner.windowYears", "alerts.threshold", "alerts.maxAccuracy", "alerts.minCases"];
+const custom = process.argv.slice(2).some((a) => a.startsWith("--")) || savedKeys.some((k) => saved.has(k));
+console.log(`Options: test years ${testYears}, alert range ${minPct}-${maxPct}%, minimum cases ${cfg.minCases}, windows ${WINDOWS.join(",")}`);
 const suffix = custom ? `-ty${testYears}-${selectionArg}${minPct !== 90 || maxPct !== 100 ? `-r${minPct}-${maxPct}` : ""}${futures ? `-fut-${featuresArg}-${targetsArg}` : targetsArg === "vol" ? "-vol" : ""}` : "";
 const today = new Date().toISOString().slice(0, 10);
 

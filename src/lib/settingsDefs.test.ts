@@ -22,6 +22,15 @@ describe("accuracy range", () => {
   });
 });
 
+describe("scan years", () => {
+  it("history window defaults to 15 years and must be 1 to 40", () => {
+    expect(def("scanner.windowYears").factory).toBe("15");
+    expect(validateSetting(def("scanner.windowYears"), "20")).toEqual({ ok: true, value: "20" });
+    expect(validateSetting(def("scanner.windowYears"), "0").ok).toBe(false);
+    expect(validateSetting(def("scanner.windowYears"), "41").ok).toBe(false);
+  });
+});
+
 describe("settings", () => {
   it("has unique keys and every factory default is valid", () => {
     expect(new Set(SETTING_DEFS.map((d) => d.key)).size).toBe(SETTING_DEFS.length);
