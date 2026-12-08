@@ -33,4 +33,9 @@ export type ScannerConfig = {
   costPct: number;
   /** z for the Wilson bound (1.96 = 95%). */
   z: number;
+  /**
+   * "same": pick the target and hold and report accuracy on the same similar days.
+   * "split": pick on the older half of the similar days, report accuracy from the newer half.
+   */
+  selection: "same" | "split";
 };

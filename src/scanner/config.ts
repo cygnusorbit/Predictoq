@@ -31,4 +31,5 @@ export const DEFAULT_CONFIG: ScannerConfig = {
   },
   costPct: 0,
   z: 1.96,
+  selection: "same",
 };

@@ -52,3 +52,30 @@ describe("makeClaim", () => {
     expect(claim!.cases).toBe(35);
   });
 });
+
+describe("makeClaim with split selection", () => {
+  const one = { ...cfg, targets: [3], holds: [3] };
+  const split = { ...one, selection: "split" as const };
+  const days80 = Array.from({ length: 80 }, (_, k) => 50 + 12 * k);
+  // older 40 days all rise 4 percent, newer 40 days only every other one does
+  const bumped = days80.filter((_, k) => k < 40 || k % 2 === 0);
+
+  it("same mode reports the accuracy over all similar days", () => {
+    const prices = spiked(bumped, 104);
+    const claim = makeClaim(buildOutcomeTable(prices, one), { 3: vectors(days80) }, decision, one);
+    expect(claim!.cases).toBe(80);
+    expect(claim!.accuracy).toBeCloseTo(60 / 80, 6);
+  });
+  it("split mode picks on the older half and reports the newer half's accuracy", () => {
+    const prices = spiked(bumped, 104);
+    const claim = makeClaim(buildOutcomeTable(prices, split), { 3: vectors(days80) }, decision, split);
+    expect(claim).not.toBeNull();
+    expect(claim!.cases).toBe(40);
+    expect(claim!.accuracy).toBeCloseTo(0.5, 6);
+  });
+  it("split mode needs enough cases in the newer half", () => {
+    const prices = spiked(spikeDays(40), 104);
+    expect(makeClaim(buildOutcomeTable(prices, one), { 3: vectors(spikeDays(40)) }, decision, one)).not.toBeNull();
+    expect(makeClaim(buildOutcomeTable(prices, split), { 3: vectors(spikeDays(40)) }, decision, split)).toBeNull();
+  });
+});

@@ -35,3 +35,40 @@ describe("findSimilar", () => {
     expect(findSimilar([], vec("2030-01-01", 1), cfg, 5)).toEqual([]);
   });
 });
+
+describe("findSimilar speed-up keeps the same answer", () => {
+  it("matches a plain full sort on random data", () => {
+    let s = 11;
+    const rnd = () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+    const dates = weekdays("2010-01-01", 600);
+    const past: FeatureVector[] = dates.map((d) => ({ date: d, values: [rnd(), rnd() * 5, rnd() * 20, rnd() * 100] }));
+    const query: FeatureVector = { date: "2030-01-01", values: [0.5, 2, 10, 50] };
+    for (const hold of [0, 9]) {
+      const got = findSimilar(past, query, cfg, hold).map((v) => v.date);
+      expect(got).toEqual(reference(past, query, cfg.similarShare, hold));
+    }
+  });
+});
+
+function reference(past: FeatureVector[], q: FeatureVector, share: number, hold: number): string[] {
+  const mu = [0, 1, 2, 3].map((k) => past.reduce((a, p) => a + p.values[k]!, 0) / past.length);
+  const sd = [0, 1, 2, 3].map((k) => {
+    const v = Math.sqrt(past.reduce((a, p) => a + (p.values[k]! - mu[k]!) ** 2, 0) / past.length);
+    return v === 0 ? 1 : v;
+  });
+  const scored = past.map((p) => ({
+    p,
+    d: Math.sqrt([0, 1, 2, 3].reduce((a, k) => a + ((p.values[k]! - q.values[k]!) / sd[k]!) ** 2, 0)),
+  }));
+  scored.sort((a, b) => a.d - b.d || a.p.date.localeCompare(b.p.date));
+  const n = Math.max(1, Math.ceil(past.length * share - 1e-9));
+  const gap = hold === 0 ? 0 : Math.ceil((hold + 1) * 1.4);
+  const kept: FeatureVector[] = [];
+  for (const { p } of scored.slice(0, n)) {
+    if (kept.every((k) => Math.abs(Date.parse(k.date) - Date.parse(p.date)) / 86_400_000 >= gap)) kept.push(p);
+  }
+  return kept.map((k) => k.date);
+}

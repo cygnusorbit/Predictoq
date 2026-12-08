@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.10
+Stable tag: 0.0.11
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,11 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.11 =
+* Scanner diagnostic options: --test-years (up to 40), --selection split (pick the target and hold on the older half of the similar days, report the newer half), --windows and --markets; report files get a suffix such as -ty20-split
+* Faster similar-day search (quickselect, same answers)
+* Run: bash .patch-backups/scan-report-live.sh --test-years 20 --selection split --windows 10,15 --markets WTI,HENRY_HUB
 
 = 0.0.10 =
 * Plan 2 scanner and backtester (src/scanner/, pure functions, no database or web code): similar-day matching on price momentum, inventory or storage versus the same week in past years, and CFTC positioning versus its range

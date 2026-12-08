@@ -91,6 +91,9 @@ export function buildReport(
     "",
     `Alert bar ${pct(cfg.threshold)} on ${cfg.thresholdOn === "raw" ? "raw accuracy" : "lower bound"}; at least ${cfg.minCases} cases; the claim must beat the base rate by ${pct(cfg.baseRateMargin)}.`,
     "Test: the last " + cfg.testYears + " years, using only days whose outcomes were already known. Prices are EIA and USDA spot values used as a proxy for futures, so results are not trading results.",
+    ...(cfg.selection === "split"
+      ? ["Target and hold were picked on the older half of the similar days; the accuracy shown is from the newer half."]
+      : []),
     "Forecast, not financial advice.",
     "",
   ].join("\n");
