@@ -23,6 +23,37 @@ export const SERIES_LABELS: Record<string, { name: string; unit: string; marketT
   HENRY_HUB_SPOT: { name: "Henry Hub natural gas spot price", unit: "USD per MMBtu", marketTimezone: "America/New_York", sourceCode: "eia" },
   CORN_CONDITION_EXCELLENT: { name: "Corn crop condition, percent rated Excellent (US, weekly)", unit: "percent", marketTimezone: "America/Chicago", sourceCode: "usda_nass" },
   CORN_CONDITION_GOOD: { name: "Corn crop condition, percent rated Good (US, weekly)", unit: "percent", marketTimezone: "America/Chicago", sourceCode: "usda_nass" },
+  CFTC_WTI_NONCOMM_NET: { name: "WTI crude oil (NYMEX): non-commercial net position (long minus short)", unit: "contracts", marketTimezone: "America/New_York", sourceCode: "cftc" },
+  CFTC_WTI_OPEN_INTEREST: { name: "WTI crude oil (NYMEX): open interest", unit: "contracts", marketTimezone: "America/New_York", sourceCode: "cftc" },
+  CFTC_NATGAS_NONCOMM_NET: { name: "Natural gas (NYMEX): non-commercial net position (long minus short)", unit: "contracts", marketTimezone: "America/New_York", sourceCode: "cftc" },
+  CFTC_NATGAS_OPEN_INTEREST: { name: "Natural gas (NYMEX): open interest", unit: "contracts", marketTimezone: "America/New_York", sourceCode: "cftc" },
+  CFTC_CORN_NONCOMM_NET: { name: "Corn (CBOT): non-commercial net position (long minus short)", unit: "contracts", marketTimezone: "America/Chicago", sourceCode: "cftc" },
+  CFTC_CORN_OPEN_INTEREST: { name: "Corn (CBOT): open interest", unit: "contracts", marketTimezone: "America/Chicago", sourceCode: "cftc" },
+};
+
+export type CftcSeriesConfig = {
+  /** CFTC contract market code, as text (keeps leading zeros). */
+  marketCode: string;
+  metric: "noncomm_net" | "open_interest";
+};
+
+/** CFTC Commitments of Traders (legacy, futures only). Weekly: positions as of Tuesday, released Friday. */
+export const CFTC_SERIES: Record<string, CftcSeriesConfig> = {
+  CFTC_WTI_NONCOMM_NET: { marketCode: "067651", metric: "noncomm_net" },
+  CFTC_WTI_OPEN_INTEREST: { marketCode: "067651", metric: "open_interest" },
+  CFTC_NATGAS_NONCOMM_NET: { marketCode: "023651", metric: "noncomm_net" },
+  CFTC_NATGAS_OPEN_INTEREST: { marketCode: "023651", metric: "open_interest" },
+  CFTC_CORN_NONCOMM_NET: { marketCode: "002602", metric: "noncomm_net" },
+  CFTC_CORN_OPEN_INTEREST: { marketCode: "002602", metric: "open_interest" },
+};
+
+export const CFTC_SOURCE: SourceInput = {
+  code: "cftc",
+  name: "U.S. Commodity Futures Trading Commission (CFTC), Commitments of Traders",
+  pageUrl: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+  license: "CFTC public data. Cite the CFTC as the source.",
+  schedule: "Weekly (positions as of Tuesday, released Friday)",
+  timezone: "America/New_York",
 };
 
 export type NassSeriesConfig = {

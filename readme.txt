@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.5
+Stable tag: 0.0.6
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -49,7 +49,7 @@ Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Adm
 * src/lib/library.ts Data Library query (every series with its official source link)
 * src/lib/http.ts    httpGet with retries, SourceUnavailable
 * src/lib/runner.ts  runs collectors, logs every run
-* src/lib/collectors/ collector plug-ins (EIA done; USDA and CFTC next)
+* src/lib/collectors/ collector plug-ins (EIA, USDA NASS and CFTC done)
 * src/lib/checks.ts  gaps, large jumps and bad-link checks
 * src/lib/health.ts, notify.ts, i18n.ts  health note, Telegram, translations
 * src/app/           Next.js pages and /api/health
@@ -88,21 +88,19 @@ Tests use a separate database (predictor_test) in a MySQL 8 Docker container on 
 Wave 1 (free and official):
 * EIA: WTI spot and Henry Hub spot prices (collector built; routes and key confirmed by a live run on 2026-12-08)
 * USDA NASS Quick Stats: weekly corn crop condition (collector built, needs NASS_API_KEY)
-* CFTC Commitments of Traders: weekly positioning, Tuesday data released Friday (collector next)
+* CFTC Commitments of Traders: weekly positioning, Tuesday data released Friday (collector built, no key needed)
 
 Deferred: CME Group and gold (data use is licensed), weather agencies (terms to check).
 Lottery order: Singapore, Malaysia and Thailand first, then the rest of Asia. Malaysia needs a legal check first.
 
 == Status (Plan 1: data foundation) ==
 
-Built and passing (66 tests): schema and migrations, point-in-time store, Data Library query, collector runner, EIA collector, data checks, Telegram health note (English and Thai), daily script.
+Built and passing (about 100 tests): schema and migrations, point-in-time store, Data Library query, collector runner, EIA, USDA NASS and CFTC collectors, data checks, Telegram health note (English and Thai), daily script.
 
 Still open:
 * Run tools/hosting-check.ts on the Hostinger plan (cron, Node version, memory, MySQL, outbound access to api.eia.gov).
-* Verify the EIA routes with a real API key and replace the shape fixtures with saved real responses.
 * Run the type check: npx tsc --noEmit
-* Fill market holiday lists from each source's calendar (until then a holiday shows as a gap flag).
-* USDA and CFTC collectors.
+* Extend the market holiday list beyond 2026 and re-check each date against real data.
 * Per-series official page links in the Data Library.
 
 == Frequently asked questions ==
@@ -114,6 +112,12 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.6 =
+* Added the CFTC Commitments of Traders collector (legacy, futures only, no key needed): WTI crude, natural gas and corn, each as non-commercial net position and open interest (6 series); date is the Tuesday the positions describe
+* Added the CFTC source and 6 series to the Data Library seed (re-run .patch-backups/migrate-live.sh on the live database)
+* Daily job now always runs CFTC; confirmed market codes against real data (067651 WTI, 023651 natural gas, 002602 corn)
+* Added real saved CFTC rows as test fixtures
 
 = 0.0.5 =
 * Fixed a type error in the NASS test file that stopped the Hostinger build (the mock fetch now declares its argument)

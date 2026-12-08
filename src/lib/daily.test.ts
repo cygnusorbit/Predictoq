@@ -77,18 +77,19 @@ describe("runDaily", () => {
 });
 
 describe("dailyOptionsFromEnv", () => {
-  it("skips EIA without a key and Telegram without a token", () => {
+  it("skips keyed collectors without keys and Telegram without a token; CFTC needs no key", () => {
     const o = dailyOptionsFromEnv({} as NodeJS.ProcessEnv);
-    expect(o.collectors).toHaveLength(0);
+    expect(o.collectors.map((c) => c.code)).toEqual(["cftc"]);
     expect(o.telegram).toBeUndefined();
   });
-  it("adds EIA and Telegram when configured", () => {
+  it("adds EIA, NASS and Telegram when configured", () => {
     const o = dailyOptionsFromEnv({
       EIA_API_KEY: "k",
+      NASS_API_KEY: "n",
       TELEGRAM_BOT_TOKEN: "t",
       TELEGRAM_CHAT_ID: "1",
     } as unknown as NodeJS.ProcessEnv);
-    expect(o.collectors.map((c) => c.code)).toEqual(["eia"]);
+    expect(o.collectors.map((c) => c.code)).toEqual(["eia", "usda_nass", "cftc"]);
     expect(o.telegram?.chatId).toBe("1");
   });
 });
