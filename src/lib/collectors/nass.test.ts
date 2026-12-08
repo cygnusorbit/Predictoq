@@ -47,9 +47,9 @@ describe("NASS collector (real saved responses, captured 2026-12-08)", () => {
   });
 
   it("asks for this year and last year, and puts the key only in the request", async () => {
-    const fetchImpl = vi.fn(respond(JSON.stringify({ data: [] })));
+    const fetchImpl = vi.fn(async (_url: string) => new Response(JSON.stringify({ data: [] })));
     await make(fetchImpl, { CORN_CONDITION_GOOD: NASS_SERIES.CORN_CONDITION_GOOD! }).collect(NOW);
-    const url = String(fetchImpl.mock.calls[0]?.[0]);
+    const url = String(fetchImpl.mock.calls[0]?.[0] ?? "");
     expect(url).toContain("year__GE=2025");
     expect(url).toContain("freq_desc=WEEKLY");
   });

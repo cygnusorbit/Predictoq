@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.4
+Stable tag: 0.0.5
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -86,8 +86,8 @@ Tests use a separate database (predictor_test) in a MySQL 8 Docker container on 
 == Data sources ==
 
 Wave 1 (free and official):
-* EIA: WTI spot and Henry Hub spot prices (collector built; needs a free API key and a first live check of the routes)
-* USDA NASS Quick Stats: crop statistics (collector next)
+* EIA: WTI spot and Henry Hub spot prices (collector built; routes and key confirmed by a live run on 2026-12-08)
+* USDA NASS Quick Stats: weekly corn crop condition (collector built, needs NASS_API_KEY)
 * CFTC Commitments of Traders: weekly positioning, Tuesday data released Friday (collector next)
 
 Deferred: CME Group and gold (data use is licensed), weather agencies (terms to check).
@@ -115,8 +115,16 @@ The project was renamed from Predictor to Predictoq. The test database and Docke
 
 == Changelog ==
 
+= 0.0.5 =
+* Fixed a type error in the NASS test file that stopped the Hostinger build (the mock fetch now declares its argument)
+* Added .patch-backups/build-check.sh to type-check and build exactly like Hostinger before pushing
+
 = 0.0.4 =
-* Add USDA NASS collector
+* Added the USDA NASS collector: weekly US corn crop condition (percent Excellent, percent Good), week ending as the date, withheld values such as (D) skipped; runs in the daily job when NASS_API_KEY is set
+* Added the USDA NASS source and two series to the Data Library seed (re-run .patch-backups/migrate-live.sh on the live database)
+* Fixed false "missing day" flags: added the 2026 US market holiday list for WTI and Henry Hub (confirmed: no EIA price on 2026-11-26, Thanksgiving)
+* Added real saved EIA responses (37 days per series) as test fixtures, with tests that every weekday without data is a listed holiday
+* First live EIA run confirmed: 10 rows added, routes and key work
 
 = 0.0.3 =
 * Daily job address: POST /api/cron/daily runs the collectors, the data checks and the Telegram health note, protected by the secret header x-cron-token (CRON_TOKEN)
