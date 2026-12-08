@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSettingValues } from "@/lib/settings";
-import { t } from "@/lib/t";
+import { getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ const PROVIDERS = [
 ];
 
 export default async function LoginPage() {
-  const s = await getSettingValues();
+  const [s, t] = await Promise.all([getSettingValues(), getT()]);
   return (
     <div className="stack" style={{ maxWidth: 480 }}>
       <div>
@@ -24,9 +24,9 @@ export default async function LoginPage() {
         {PROVIDERS.map((p) => (
           <div key={p.key} className="row">
             <button type="button" className="btn grow" disabled aria-disabled="true">
-              Continue with {p.name}
+              {t("app.login.continueWith", { name: p.name })}
             </button>
-            <span className="badge">{s[p.key] === "1" ? "On, needs setup" : t("app.login.notConnected")}</span>
+            <span className="badge">{s[p.key] === "1" ? t("app.login.onNeedsSetup") : t("app.login.notConnected")}</span>
           </div>
         ))}
       </section>

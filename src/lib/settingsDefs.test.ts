@@ -41,3 +41,27 @@ describe("settings", () => {
     for (const d of SETTING_DEFS.filter((x) => x.key.startsWith("login."))) expect(d.factory).toBe("0");
   });
 });
+
+describe("text and choice settings", () => {
+  it("accepts a six-digit hex color and lowercases it", () => {
+    expect(validateSetting(def("theme.primary"), "#5B8DEF")).toEqual({ ok: true, value: "#5b8def" });
+    expect(validateSetting(def("theme.primary"), "blue").ok).toBe(false);
+    expect(validateSetting(def("theme.primary"), "#fff").ok).toBe(false);
+  });
+
+  it("limits the app name", () => {
+    expect(validateSetting(def("theme.appName"), "").ok).toBe(false);
+    expect(validateSetting(def("theme.appName"), "x".repeat(41)).ok).toBe(false);
+    expect(validateSetting(def("theme.appName"), "  Predictoq ")).toEqual({ ok: true, value: "Predictoq" });
+  });
+
+  it("accepts only listed color modes", () => {
+    expect(validateSetting(def("theme.mode"), "light").ok).toBe(true);
+    expect(validateSetting(def("theme.mode"), "neon").ok).toBe(false);
+  });
+
+  it("keeps Theme out of the general Settings page", () => {
+    expect(groupedDefs(["Theme"]).some((g) => g.group === "Theme")).toBe(false);
+    expect(groupedDefs().some((g) => g.group === "Theme")).toBe(true);
+  });
+});

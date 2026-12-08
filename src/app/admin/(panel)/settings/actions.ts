@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings, saveSetting } from "@/lib/settings";
-import { SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+import { HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
 
 export async function saveSettings(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
@@ -15,6 +15,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
   const changes: { key: string; value: string; before: string; asDefault: boolean }[] = [];
 
   for (const def of SETTING_DEFS) {
+    if (HIDDEN_GROUPS.includes(def.group)) continue;
     const before = stored.get(def.key)?.value ?? def.factory;
     let next: string;
     if (intent === "reset") {

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { settings } from "@/lib/db/schema";
@@ -19,12 +20,12 @@ export async function getStoredSettings(): Promise<Map<string, StoredSetting>> {
 }
 
 /** Effective value of every setting: saved value, else factory default. */
-export async function getSettingValues(): Promise<Record<string, string>> {
+export const getSettingValues = cache(async (): Promise<Record<string, string>> => {
   const stored = await getStoredSettings();
   const out: Record<string, string> = {};
   for (const def of SETTING_DEFS) out[def.key] = stored.get(def.key)?.value ?? def.factory;
   return out;
-}
+});
 
 export async function saveSetting(key: string, value: string, actor: string, adminDefault?: string | null): Promise<void> {
   const now = toDbTime(new Date().toISOString());

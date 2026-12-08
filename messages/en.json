@@ -65,11 +65,29 @@
       "title": "Sign in",
       "intro": "Customers sign in with a provider. No password is stored. Providers are being connected.",
       "notConnected": "Not connected yet",
-      "team": "Team sign-in"
+      "team": "Team sign-in",
+      "continueWith": "Continue with {name}",
+      "onNeedsSetup": "On, needs setup"
     },
     "off": {
       "title": "This page is switched off",
       "text": "An administrator has turned this page off for now."
+    },
+    "groups": {
+      "Energy": "Energy",
+      "Grains": "Grains",
+      "Inventory": "Inventory",
+      "Positioning": "Positioning"
+    },
+    "ticker": {
+      "WTI_SPOT": "WTI crude",
+      "HENRY_HUB_SPOT": "Henry Hub gas",
+      "ILLINOIS_CORN_CASH_CHICAGO": "Illinois corn",
+      "CRUDE_STOCKS_US": "US crude stocks",
+      "NATGAS_STORAGE_L48": "Gas storage"
+    },
+    "lang": {
+      "label": "Language"
     }
   }
 }

@@ -1,7 +1,7 @@
 import { SourceIcon } from "@/components/SourceIcon";
 import { getLibrary, type LibraryEntry } from "@/lib/library";
 import { getSettingValues } from "@/lib/settings";
-import { t } from "@/lib/t";
+import { getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ async function safeLibrary(): Promise<LibraryEntry[]> {
 }
 
 export default async function LibraryPage() {
-  const s = await getSettingValues();
+  const [s, t] = await Promise.all([getSettingValues(), getT()]);
   if (s["modules.library"] !== "1") {
     return (
       <div className="panel">

@@ -3,7 +3,7 @@ import { MarketTable } from "@/components/MarketTable";
 import { getMarketRows } from "@/lib/marketData";
 import { GROUPS } from "@/lib/marketFormat";
 import { getSettingValues } from "@/lib/settings";
-import { t } from "@/lib/t";
+import { getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ type Props = { searchParams: Promise<{ tab?: string }> };
 
 export default async function MarketsPage({ searchParams }: Props) {
   const { tab } = await searchParams;
-  const s = await getSettingValues();
+  const [s, t] = await Promise.all([getSettingValues(), getT()]);
   if (s["modules.markets"] !== "1") {
     return (
       <div className="panel">
@@ -30,10 +30,10 @@ export default async function MarketsPage({ searchParams }: Props) {
         <nav className="tabs" aria-label="Groups">
           <Link href="/markets" aria-current={active ? undefined : "page"}>{t("app.markets.all")}</Link>
           {GROUPS.map((g) => (
-            <Link key={g} href={`/markets?tab=${g}`} aria-current={active === g ? "page" : undefined}>{g}</Link>
+            <Link key={g} href={`/markets?tab=${g}`} aria-current={active === g ? "page" : undefined}>{t(`app.groups.${g}`)}</Link>
           ))}
         </nav>
-        <MarketTable rows={shown} sparklines={s["site.sparklines"] === "1"} />
+        <MarketTable rows={shown} sparklines={s["site.sparklines"] === "1"} t={t} />
       </section>
     </div>
   );

@@ -4,6 +4,7 @@ import {
   decimal,
   index,
   int,
+  mediumtext,
   mysqlTable,
   text,
   uniqueIndex,
@@ -105,3 +106,15 @@ export const auditLog = mysqlTable(
   },
   (t) => [index("idx_audit_at").on(t.at)],
 );
+
+export const brandAssets = mysqlTable("brand_assets", {
+  id: int("id").autoincrement().primaryKey(),
+  kind: varchar("kind", { length: 20 }).notNull(),
+  mime: varchar("mime", { length: 40 }).notNull(),
+  dataBase64: mediumtext("data_base64").notNull(),
+  bytes: int("bytes").notNull(),
+  // 1 for the version in use. Older versions stay for roll-back.
+  isActive: int("is_active").notNull().default(0),
+  createdAt: datetime("created_at", { mode: "string" }).notNull(),
+  createdBy: varchar("created_by", { length: 200 }).notNull().default(""),
+});

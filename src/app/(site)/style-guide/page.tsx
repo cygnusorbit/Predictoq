@@ -1,7 +1,7 @@
 import { Sparkline } from "@/components/Sparkline";
 import { SourceIcon } from "@/components/SourceIcon";
 import { Toggle } from "@/components/Toggle";
-import { t } from "@/lib/t";
+import { getT } from "@/lib/t";
 
 const SWATCHES = [
   "--brand-primary", "--bg", "--surface", "--surface-2", "--border", "--text", "--text-muted", "--up", "--down", "--warning", "--info",
@@ -10,7 +10,8 @@ const SWATCHES = [
 const DEMO_UP = [3, 4, 3.6, 4.2, 4.8, 5.1, 5.0, 5.6];
 const DEMO_DOWN = [6, 5.5, 5.7, 5.0, 4.6, 4.7, 4.1, 3.9];
 
-export default function StyleGuidePage() {
+export default async function StyleGuidePage() {
+  const t = await getT();
   return (
     <div className="stack">
       <div>

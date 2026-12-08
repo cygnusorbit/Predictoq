@@ -2,11 +2,11 @@ import { Sparkline } from "@/components/Sparkline";
 import { SourceIcon } from "@/components/SourceIcon";
 import { formatChange, formatDelta, formatValue } from "@/lib/marketFormat";
 import type { MarketRow } from "@/lib/marketData";
-import { t } from "@/lib/t";
+import type { T } from "@/lib/t";
 
-type Props = { rows: MarketRow[]; sparklines: boolean };
+type Props = { rows: MarketRow[]; sparklines: boolean; t: T };
 
-export function MarketTable({ rows, sparklines }: Props) {
+export function MarketTable({ rows, sparklines, t }: Props) {
   if (rows.length === 0) return <div className="empty">{t("app.markets.empty")}</div>;
   return (
     <div className="tablewrap">

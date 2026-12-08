@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.16
+Stable tag: 0.0.17
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,13 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.17 =
+* Thai text for the public pages: language switch EN / ไทย in the top bar (cookie), full Thai file with English fallback, Thai on or off in Settings (draft translation, needs a native review)
+* Admin Theme page (/admin/theme): app name, primary color with a contrast check (refused if hard to read), default color mode, logo and icon upload with roll-back to older versions
+* Uploads are checked by content: PNG size in pixels, SVG refused if it has scripts or outside links; stored in the database (table brand_assets) and served from /brand/logo and /brand/icon
+* New table: brand_assets. Run: npx drizzle-kit generate --name brand_assets, then bash .patch-backups/migrate-live.sh
+* Settings now support text and choice values; tests for locale, theme contrast and image checks
 
 = 0.0.16 =
 * Admin on phones: top bar wraps instead of squeezing, audit log times and details stay on one line

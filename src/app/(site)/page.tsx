@@ -2,14 +2,14 @@ import Link from "next/link";
 import { MarketTable } from "@/components/MarketTable";
 import { getMarketRows } from "@/lib/marketData";
 import { getSettingValues } from "@/lib/settings";
-import { t } from "@/lib/t";
+import { getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
 
 const SNAPSHOT = ["WTI_SPOT", "HENRY_HUB_SPOT", "ILLINOIS_CORN_CASH_CHICAGO", "CRUDE_STOCKS_US", "NATGAS_STORAGE_L48"];
 
 export default async function HomePage() {
-  const [rows, s] = await Promise.all([getMarketRows(), getSettingValues()]);
+  const [rows, s, t] = await Promise.all([getMarketRows(), getSettingValues(), getT()]);
   const snapshot = SNAPSHOT.map((c) => rows.find((r) => r.code === c)).filter((r) => r !== undefined);
   return (
     <div className="stack">
@@ -22,7 +22,7 @@ export default async function HomePage() {
           <h2 className="grow">{t("app.home.snapshot")}</h2>
           {s["modules.markets"] === "1" ? <Link href="/markets" className="btn">{t("app.home.viewAll")}</Link> : null}
         </div>
-        <MarketTable rows={snapshot} sparklines={s["site.sparklines"] === "1"} />
+        <MarketTable rows={snapshot} sparklines={s["site.sparklines"] === "1"} t={t} />
       </section>
       <div className="grid two">
         <section className="panel">

@@ -1,7 +1,7 @@
 import { Toggle } from "@/components/Toggle";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings } from "@/lib/settings";
-import { groupedDefs } from "@/lib/settingsDefs";
+import { groupedDefs, HIDDEN_GROUPS } from "@/lib/settingsDefs";
 import { saveSettings } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export default async function SettingsPage({ searchParams }: Props) {
       {saved ? <div className="notice good" role="status">{saved === "reset" ? "Reset done." : "Saved."}</div> : null}
       {error ? <div className="notice bad" role="alert">{error}</div> : null}
       <form action={saveSettings} className="stack">
-        {groupedDefs().map(({ group, defs }) => (
+        {groupedDefs(HIDDEN_GROUPS).map(({ group, defs }) => (
           <section key={group} className="panel">
             <h2>{group}</h2>
             <div className="stack">

@@ -3,11 +3,15 @@ export type SettingDef = {
   group: string;
   label: string;
   description: string;
-  kind: "bool" | "number";
+  kind: "bool" | "number" | "text" | "choice";
   factory: string;
   min?: number;
   max?: number;
   unit?: string;
+  options?: string[];
+  maxLen?: number;
+  /** Regular expression source a text value must match. */
+  pattern?: string;
   /** Shown as a badge when the switch has no effect yet. */
   note?: string;
 };
@@ -22,6 +26,11 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "alerts.minCases", group: "Alerts and accuracy", label: "Minimum past cases", description: "A pattern needs at least this many past cases.", kind: "number", factory: "30", min: 10, max: 1000, note: "Used when alerts are built" },
   { key: "scanner.testYears", group: "Alerts and accuracy", label: "Unseen test years", description: "Years of history kept unseen when testing a pattern.", kind: "number", factory: "5", min: 1, max: 40, unit: "years", note: "Used by the scan report" },
   { key: "admin.sessionMinutes", group: "Team sign-in", label: "Admin session length", description: "Minutes before a team member must sign in again.", kind: "number", factory: "480", min: 15, max: 1440, unit: "minutes" },
+  { key: "lang.th", group: "Languages", label: "Thai", description: "Shows the Thai language switch on public pages.", kind: "bool", factory: "1", note: "Draft translation, needs a native review" },
+  { key: "theme.appName", group: "Theme", label: "App name", description: "Shown as the text wordmark until a logo is uploaded.", kind: "text", factory: "Predictoq", maxLen: 40 },
+  { key: "theme.primary", group: "Theme", label: "Primary color", description: "Buttons, active tabs and the toggle. Must stay readable.", kind: "text", factory: "#5b8def", pattern: "^#[0-9a-fA-F]{6}$" },
+  { key: "theme.mode", group: "Theme", label: "Default color mode", description: "The look new visitors get.", kind: "choice", factory: "dark", options: ["dark", "light"] },
+  { key: "theme.logoMaxKb", group: "Theme", label: "Largest logo file", description: "Uploads above this size are refused.", kind: "number", factory: "200", min: 20, max: 900, unit: "KB" },
   { key: "login.telegram", group: "Customer login", label: "Telegram login", description: "Let customers sign in with Telegram.", kind: "bool", factory: "0", note: "Not connected yet" },
   { key: "login.line", group: "Customer login", label: "LINE login", description: "Let customers sign in with LINE.", kind: "bool", factory: "0", note: "Not connected yet" },
   { key: "login.google", group: "Customer login", label: "Google login", description: "Let customers sign in with Google.", kind: "bool", factory: "0", note: "Not connected yet" },
@@ -41,6 +50,16 @@ export function validateSetting(def: SettingDef, raw: string): Validation {
     if (raw === "1" || raw === "0") return { ok: true, value: raw };
     return { ok: false, error: `${def.label}: must be on or off` };
   }
+  if (def.kind === "choice") {
+    return def.options?.includes(raw) ? { ok: true, value: raw } : { ok: false, error: `${def.label}: choose one of ${(def.options ?? []).join(", ")}` };
+  }
+  if (def.kind === "text") {
+    const value = raw.trim();
+    if (value.length === 0) return { ok: false, error: `${def.label}: cannot be empty` };
+    if (def.maxLen !== undefined && value.length > def.maxLen) return { ok: false, error: `${def.label}: at most ${def.maxLen} characters` };
+    if (def.pattern !== undefined && !new RegExp(def.pattern).test(value)) return { ok: false, error: `${def.label}: not in the expected format` };
+    return { ok: true, value: def.key === "theme.primary" ? value.toLowerCase() : value };
+  }
   const text = raw.trim();
   if (!/^-?\d+(\.\d+)?$/.test(text)) return { ok: false, error: `${def.label}: must be a number` };
   const n = Number(text);
@@ -49,9 +68,13 @@ export function validateSetting(def: SettingDef, raw: string): Validation {
   return { ok: true, value: String(n) };
 }
 
-export function groupedDefs(): { group: string; defs: SettingDef[] }[] {
+/** Groups edited on their own page, not on the general Settings page. */
+export const HIDDEN_GROUPS = ["Theme"];
+
+export function groupedDefs(skip: string[] = []): { group: string; defs: SettingDef[] }[] {
   const out: { group: string; defs: SettingDef[] }[] = [];
   for (const def of SETTING_DEFS) {
+    if (skip.includes(def.group)) continue;
     const hit = out.find((g) => g.group === def.group);
     if (hit) hit.defs.push(def);
     else out.push({ group: def.group, defs: [def] });
