@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.14
+Stable tag: 0.0.15
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,9 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.15 =
+* Source popover opens centered so it is never clipped by a table; market names keep a readable width on phones
 
 = 0.0.14 =
 * Web polish after a browser check: one disclaimer per page, short ticker labels, sparkline color follows the move shown, CFTC positions show the change in contracts instead of a percent, dates and library columns no longer wrap
