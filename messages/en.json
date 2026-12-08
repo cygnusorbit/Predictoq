@@ -6,5 +6,10 @@
     "flags": "⚠️ New data flags: {count}",
     "allOk": "All collectors finished.",
     "someFailed": "Some collectors failed."
+  },
+  "home": {
+    "title": "Predictoq",
+    "subtitle": "Forecasting and analytics from official data. Coming soon.",
+    "disclaimer": "A forecasting and analytics tool, not gambling."
   }
 }

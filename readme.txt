@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.1
+Stable tag: 0.0.2
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -39,7 +39,8 @@ Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Adm
 * use-intl / next-intl for messages (English and Thai)
 * tsx to run scripts
 * Telegram Bot API for notes and alerts
-* Planned: Next.js App Router for the web app, Auth.js for login
+* Next.js App Router (web shell with /api/health; pages come in Plan 3)
+* Planned: Auth.js for login
 
 == Project structure ==
 
@@ -51,6 +52,7 @@ Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Adm
 * src/lib/collectors/ collector plug-ins (EIA done; USDA and CFTC next)
 * src/lib/checks.ts  gaps, large jumps and bad-link checks
 * src/lib/health.ts, notify.ts, i18n.ts  health note, Telegram, translations
+* src/app/           Next.js pages and /api/health
 * src/scanner/       planned, created with Plan 2 (pure functions, no database or web code)
 * scripts/           daily.ts, migrate.ts, seed-library.ts
 * tools/             hosting-check.ts
@@ -61,7 +63,7 @@ Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Adm
 == Setup ==
 
 1. Install packages (one time): bash .patch-backups/setup.sh
-2. Copy .env.example to .env and fill in: database settings, EIA_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID. Never commit .env.
+2. Copy .env.example to .env and fill in: database settings, EIA_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEALTH_TOKEN. Never commit .env.
 3. Create the database tables: npm run migrate
 4. Register the sources and series: npx tsx scripts/seed-library.ts
 5. Run the daily job: npm run daily (on the hosting, once a day from cron, after the source's usual release time)
@@ -111,6 +113,9 @@ The project was renamed from Predictor to Predictoq. The test database and Docke
 
 == Changelog ==
 
+= 0.0.2 =
+* Fix build config
+
 = 0.0.1 =
 * Predictoq is Born
 * Project renamed from Predictor to Predictoq
@@ -120,4 +125,5 @@ The project was renamed from Predictor to Predictoq. The test database and Docke
 * Added EIA collector for WTI and Henry Hub spot prices
 * Added data checks for gaps, large jumps and bad source links
 * Added Telegram health note in English and Thai and the daily script
+* Added Next.js web shell: home page and /api/health (public status and version; database check only with the secret HEALTH_TOKEN)
 * Added hosting check tool, test runner scripts and update_version.py for Predictoq

@@ -7,3 +7,5 @@ node_modules
 __pycache__
 *.zip
 test-output.txt
+next-env.d.ts
+*.tsbuildinfo
