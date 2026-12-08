@@ -1,0 +1,61 @@
+/* Design tokens. The only place raw color values live. Everything else uses var(--token). */
+:root,
+[data-theme="dark"] {
+  --brand-primary: #5b8def; /* neutral placeholder until the owner chooses */
+  --brand-primary-text: #ffffff;
+  --bg: #0b0e13;
+  --surface: #12161d;
+  --surface-2: #181d26;
+  --border: #252b36;
+  --text: #e8ebf0;
+  --text-muted: #8b94a3;
+  --up: #2ebd85;
+  --down: #f6465d;
+  --warning: #f0b429;
+  --info: #5b8def;
+  --focus: #8fb2ff;
+  --overlay: rgba(0, 0, 0, 0.55);
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Thai", "Noto Sans Lao", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.625rem;
+  --lh: 1.45;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --border-width: 1px;
+  --row-h: 40px;
+  --topbar-h: 52px;
+  --ticker-h: 32px;
+  --tabbar-h: 56px;
+  --sidebar-w: 208px;
+  --touch: 44px;
+}
+
+[data-theme="light"] {
+  --brand-primary: #3a6fd8;
+  --brand-primary-text: #ffffff;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --border: #d9dde5;
+  --text: #14181f;
+  --text-muted: #5b6574;
+  --up: #0f9d6b;
+  --down: #d6283f;
+  --warning: #b7791f;
+  --info: #3a6fd8;
+  --focus: #1f4fb8;
+  --overlay: rgba(20, 24, 31, 0.35);
+}

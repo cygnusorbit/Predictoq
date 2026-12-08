@@ -72,3 +72,36 @@ export const dataFlags = mysqlTable("data_flags", {
   detail: text("detail"),
   createdAt: datetime("created_at", { mode: "string" }).notNull(),
 });
+
+export const users = mysqlTable("users", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 200 }).notNull().unique(),
+  name: varchar("name", { length: 120 }).notNull().default(""),
+  role: varchar("role", { length: 20 }).notNull().default("customer"),
+  status: varchar("status", { length: 20 }).notNull().default("active"),
+  // scrypt hash, only for team accounts. Customers never have a password.
+  passwordHash: varchar("password_hash", { length: 300 }),
+  createdAt: datetime("created_at", { mode: "string" }).notNull(),
+  lastLoginAt: datetime("last_login_at", { mode: "string" }),
+});
+
+export const settings = mysqlTable("settings", {
+  settingKey: varchar("setting_key", { length: 100 }).primaryKey(),
+  value: varchar("value", { length: 500 }).notNull(),
+  adminDefault: varchar("admin_default", { length: 500 }),
+  updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+  updatedBy: varchar("updated_by", { length: 200 }).notNull().default(""),
+});
+
+export const auditLog = mysqlTable(
+  "audit_log",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    at: datetime("at", { mode: "string" }).notNull(),
+    actor: varchar("actor", { length: 200 }).notNull(),
+    action: varchar("action", { length: 60 }).notNull(),
+    target: varchar("target", { length: 200 }).notNull().default(""),
+    detail: text("detail"),
+  },
+  (t) => [index("idx_audit_at").on(t.at)],
+);

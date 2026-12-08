@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.11
+Stable tag: 0.0.12
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,14 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.12 =
+* Plan 3a web app: dark Binance-style theme tokens (src/styles/tokens.css, light theme defined), app shell with top bar, ticker strip, sidebar and mobile bottom tab bar, Toggle-Slide Button, Style Guide page (/style-guide)
+* Public pages: Home, Markets (tabs, change with arrow and sign, sparklines, Source icon popover), Data Library (/library), customer sign-in page (providers listed, not connected yet)
+* Team admin (/admin): sign-in with email and password (scrypt hash, signed cookie, 5 tries per 15 minutes), roles and permission checks on the server, Users (add, change role, suspend, always one active Owner), Settings (Toggle-Slides, ranges, factory and admin defaults, reset), Audit log, Overview
+* New tables: users, settings, audit_log. Run: npx drizzle-kit generate --name web_shell_auth, then bash .patch-backups/migrate-live.sh
+* Needs SESSION_SECRET (32+ characters) in .env and in the Hostinger environment. Create the Owner: bash .patch-backups/create-owner.sh
+* Tests: roles, session, password, rate limit, market formatting, settings ranges, tokens-only check
 
 = 0.0.11 =
 * Scanner diagnostic options: --test-years (up to 40), --selection split (pick the target and hold on the older half of the similar days, report the newer half), --windows and --markets; report files get a suffix such as -ty20-split

@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { findDef, groupedDefs, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+
+const def = (key: string) => {
+  const d = findDef(key);
+  if (!d) throw new Error(`missing ${key}`);
+  return d;
+};
+
+describe("settings", () => {
+  it("has unique keys and every factory default is valid", () => {
+    expect(new Set(SETTING_DEFS.map((d) => d.key)).size).toBe(SETTING_DEFS.length);
+    for (const d of SETTING_DEFS) expect(validateSetting(d, d.factory).ok).toBe(true);
+  });
+
+  it("refuses an impossible accuracy threshold", () => {
+    expect(validateSetting(def("alerts.threshold"), "150").ok).toBe(false);
+    expect(validateSetting(def("alerts.threshold"), "49").ok).toBe(false);
+    expect(validateSetting(def("alerts.threshold"), "95")).toEqual({ ok: true, value: "95" });
+  });
+
+  it("refuses text where a number is needed", () => {
+    expect(validateSetting(def("alerts.minCases"), "abc").ok).toBe(false);
+    expect(validateSetting(def("alerts.minCases"), "").ok).toBe(false);
+  });
+
+  it("accepts only 1 or 0 for switches", () => {
+    expect(validateSetting(def("site.ticker"), "1").ok).toBe(true);
+    expect(validateSetting(def("site.ticker"), "yes").ok).toBe(false);
+  });
+
+  it("groups settings in order", () => {
+    const groups = groupedDefs().map((g) => g.group);
+    expect(groups[0]).toBe("Site");
+    expect(new Set(groups).size).toBe(groups.length);
+  });
+
+  it("keeps the project defaults: threshold 90, min cases 30, customer logins off", () => {
+    expect(def("alerts.threshold").factory).toBe("90");
+    expect(def("alerts.minCases").factory).toBe("30");
+    for (const d of SETTING_DEFS.filter((x) => x.key.startsWith("login."))) expect(d.factory).toBe("0");
+  });
+});

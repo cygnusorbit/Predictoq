@@ -1,0 +1,60 @@
+export type SettingDef = {
+  key: string;
+  group: string;
+  label: string;
+  description: string;
+  kind: "bool" | "number";
+  factory: string;
+  min?: number;
+  max?: number;
+  unit?: string;
+  /** Shown as a badge when the switch has no effect yet. */
+  note?: string;
+};
+
+export const SETTING_DEFS: SettingDef[] = [
+  { key: "site.maintenance", group: "Site", label: "Maintenance mode", description: "Shows a maintenance message to visitors. Admins can still sign in.", kind: "bool", factory: "0" },
+  { key: "site.ticker", group: "Site", label: "Ticker strip", description: "Shows the strip of key numbers under the top bar.", kind: "bool", factory: "1" },
+  { key: "site.sparklines", group: "Site", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
+  { key: "modules.markets", group: "Modules", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
+  { key: "modules.library", group: "Modules", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
+  { key: "alerts.threshold", group: "Alerts and accuracy", label: "Accuracy threshold", description: "Past accuracy a pattern must reach before an alert is considered.", kind: "number", factory: "90", min: 50, max: 99, unit: "%", note: "Used when alerts are built" },
+  { key: "alerts.minCases", group: "Alerts and accuracy", label: "Minimum past cases", description: "A pattern needs at least this many past cases.", kind: "number", factory: "30", min: 10, max: 1000, note: "Used when alerts are built" },
+  { key: "scanner.testYears", group: "Alerts and accuracy", label: "Unseen test years", description: "Years of history kept unseen when testing a pattern.", kind: "number", factory: "5", min: 1, max: 40, unit: "years", note: "Used by the scan report" },
+  { key: "admin.sessionMinutes", group: "Team sign-in", label: "Admin session length", description: "Minutes before a team member must sign in again.", kind: "number", factory: "480", min: 15, max: 1440, unit: "minutes" },
+  { key: "login.telegram", group: "Customer login", label: "Telegram login", description: "Let customers sign in with Telegram.", kind: "bool", factory: "0", note: "Not connected yet" },
+  { key: "login.line", group: "Customer login", label: "LINE login", description: "Let customers sign in with LINE.", kind: "bool", factory: "0", note: "Not connected yet" },
+  { key: "login.google", group: "Customer login", label: "Google login", description: "Let customers sign in with Google.", kind: "bool", factory: "0", note: "Not connected yet" },
+  { key: "login.facebook", group: "Customer login", label: "Facebook login", description: "Let customers sign in with Facebook.", kind: "bool", factory: "0", note: "Not connected yet" },
+  { key: "login.apple", group: "Customer login", label: "Apple login", description: "Let customers sign in with Apple.", kind: "bool", factory: "0", note: "Not connected yet" },
+];
+
+export function findDef(key: string): SettingDef | undefined {
+  return SETTING_DEFS.find((d) => d.key === key);
+}
+
+export type Validation = { ok: true; value: string } | { ok: false; error: string };
+
+/** Checks a submitted value against the setting's type and allowed range. */
+export function validateSetting(def: SettingDef, raw: string): Validation {
+  if (def.kind === "bool") {
+    if (raw === "1" || raw === "0") return { ok: true, value: raw };
+    return { ok: false, error: `${def.label}: must be on or off` };
+  }
+  const text = raw.trim();
+  if (!/^-?\d+(\.\d+)?$/.test(text)) return { ok: false, error: `${def.label}: must be a number` };
+  const n = Number(text);
+  if (def.min !== undefined && n < def.min) return { ok: false, error: `${def.label}: must be at least ${def.min}` };
+  if (def.max !== undefined && n > def.max) return { ok: false, error: `${def.label}: must be at most ${def.max}` };
+  return { ok: true, value: String(n) };
+}
+
+export function groupedDefs(): { group: string; defs: SettingDef[] }[] {
+  const out: { group: string; defs: SettingDef[] }[] = [];
+  for (const def of SETTING_DEFS) {
+    const hit = out.find((g) => g.group === def.group);
+    if (hit) hit.defs.push(def);
+    else out.push({ group: def.group, defs: [def] });
+  }
+  return out;
+}

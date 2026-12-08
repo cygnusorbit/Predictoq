@@ -1,0 +1,82 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { and, eq, ne } from "drizzle-orm";
+import { getDb } from "@/lib/db/client";
+import { users } from "@/lib/db/schema";
+import { writeAudit } from "@/lib/audit";
+import { requirePermission } from "@/lib/auth/current";
+import { hashPassword } from "@/lib/auth/password";
+import { isRole, isTeamRole } from "@/lib/auth/roles";
+import { toDbTime } from "@/lib/time";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function done(code: string): never {
+  revalidatePath("/admin/users");
+  redirect(`/admin/users?msg=${code}`);
+}
+
+/** True when at least one other active owner exists besides `exceptId`. */
+async function otherOwnerExists(exceptId: number): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.role, "owner"), eq(users.status, "active"), ne(users.id, exceptId)))
+    .limit(1);
+  return rows.length > 0;
+}
+
+export async function createUser(formData: FormData): Promise<void> {
+  const actor = await requirePermission("users.manage");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+  const role = String(formData.get("role") ?? "");
+  const password = String(formData.get("password") ?? "");
+  if (!EMAIL.test(email) || email.length > 200) done("invalid");
+  if (!isRole(role) || !isTeamRole(role)) done("invalid");
+  if (password.length < 12) done("shortpw");
+  try {
+    await getDb().insert(users).values({
+      email,
+      name,
+      role,
+      status: "active",
+      passwordHash: hashPassword(password),
+      createdAt: toDbTime(new Date().toISOString()),
+    });
+  } catch {
+    done("exists");
+  }
+  await writeAudit(actor.email, "user_create", email, `role=${role}`);
+  done("created");
+}
+
+export async function changeRole(formData: FormData): Promise<void> {
+  const actor = await requirePermission("users.manage");
+  const id = Number(formData.get("id"));
+  const role = String(formData.get("role") ?? "");
+  if (!Number.isInteger(id) || !isRole(role) || !isTeamRole(role)) done("invalid");
+  if (id === actor.id) done("self");
+  const [target] = await getDb().select().from(users).where(eq(users.id, id)).limit(1);
+  if (!target) done("invalid");
+  if (target.role === "owner" && role !== "owner" && !(await otherOwnerExists(id))) done("lastowner");
+  await getDb().update(users).set({ role }).where(eq(users.id, id));
+  await writeAudit(actor.email, "role_change", target.email, `${target.role} -> ${role}`);
+  done("saved");
+}
+
+export async function setStatus(formData: FormData): Promise<void> {
+  const actor = await requirePermission("users.manage");
+  const id = Number(formData.get("id"));
+  const status = String(formData.get("status") ?? "");
+  if (!Number.isInteger(id) || (status !== "active" && status !== "suspended")) done("invalid");
+  if (id === actor.id) done("self");
+  const [target] = await getDb().select().from(users).where(eq(users.id, id)).limit(1);
+  if (!target) done("invalid");
+  if (target.role === "owner" && status === "suspended" && !(await otherOwnerExists(id))) done("lastowner");
+  await getDb().update(users).set({ status }).where(eq(users.id, id));
+  await writeAudit(actor.email, "status_change", target.email, `${target.status} -> ${status}`);
+  done("saved");
+}

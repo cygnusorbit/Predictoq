@@ -8,6 +8,13 @@
       "when": 1796706923571,
       "tag": "0000_fast_proudstar",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796729038275,
+      "tag": "0001_web_shell_auth",
+      "breakpoints": true
     }
   ]
 }

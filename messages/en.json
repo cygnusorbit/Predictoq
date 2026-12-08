@@ -11,5 +11,65 @@
     "title": "Predictoq",
     "subtitle": "Forecasting and analytics from official data. Coming soon.",
     "disclaimer": "A forecasting and analytics tool, not gambling."
+  },
+  "app": {
+    "name": "Predictoq",
+    "disclaimer": "A forecasting and analytics tool, not gambling. Past patterns do not guarantee future results.",
+    "nav": {
+      "home": "Home",
+      "markets": "Markets",
+      "library": "Data Library",
+      "account": "Account",
+      "admin": "Admin"
+    },
+    "home": {
+      "headline": "Forecasting from official data",
+      "intro": "Predictoq collects official dated numbers every day, compares today with similar days in the past, and shows how often each pattern worked, with the number of cases.",
+      "snapshot": "Markets snapshot",
+      "viewAll": "See all markets",
+      "how": "How it works",
+      "step1": "Official sources only: EIA, USDA and CFTC. Every number shows its source.",
+      "step2": "Every value is stored with the day it describes and the time we learned it, so tests never see future data.",
+      "step3": "Patterns are tested on days they have not seen. We show the chance baseline next to every accuracy figure.",
+      "researchTitle": "Pattern research status",
+      "research": "The pattern scanner is in testing. Our latest unseen-day test did not support a 90% claim, so no alerts are sent. We show data and context only until a pattern passes the test."
+    },
+    "markets": {
+      "title": "Markets",
+      "all": "All",
+      "empty": "No data yet. Run the daily collection first.",
+      "market": "Market",
+      "last": "Last",
+      "change": "Change",
+      "trend": "Trend",
+      "updated": "Updated",
+      "source": "Source"
+    },
+    "library": {
+      "title": "Data Library",
+      "intro": "Every number in Predictoq comes from one of these official sources. Open the official page to check it yourself.",
+      "series": "Series",
+      "source": "Source",
+      "schedule": "Schedule",
+      "timezone": "Time zone",
+      "license": "License",
+      "latest": "Latest data",
+      "collected": "Collected",
+      "empty": "The library is empty until the first collection runs."
+    },
+    "maintenance": {
+      "title": "Back soon",
+      "text": "Predictoq is being updated. Please check again shortly."
+    },
+    "login": {
+      "title": "Sign in",
+      "intro": "Customers sign in with a provider. No password is stored. Providers are being connected.",
+      "notConnected": "Not connected yet",
+      "team": "Team sign-in"
+    },
+    "off": {
+      "title": "This page is switched off",
+      "text": "An administrator has turned this page off for now."
+    }
   }
 }

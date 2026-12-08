@@ -1,6 +1,6 @@
 {
   "name": "predictoq",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "build": "next build",
     "start": "next start -p ${PORT:-3000}",
     "backfill": "tsx scripts/backfill.ts",
-    "scan-report": "tsx scripts/scan-report.ts"
+    "scan-report": "tsx scripts/scan-report.ts",
+    "create-owner": "tsx scripts/create-owner.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

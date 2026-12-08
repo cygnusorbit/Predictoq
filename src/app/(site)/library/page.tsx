@@ -1,0 +1,77 @@
+import { SourceIcon } from "@/components/SourceIcon";
+import { getLibrary, type LibraryEntry } from "@/lib/library";
+import { getSettingValues } from "@/lib/settings";
+import { t } from "@/lib/t";
+
+export const dynamic = "force-dynamic";
+
+async function safeLibrary(): Promise<LibraryEntry[]> {
+  try {
+    return await getLibrary();
+  } catch {
+    return [];
+  }
+}
+
+export default async function LibraryPage() {
+  const s = await getSettingValues();
+  if (s["modules.library"] !== "1") {
+    return (
+      <div className="panel">
+        <h2>{t("app.off.title")}</h2>
+        <p className="muted">{t("app.off.text")}</p>
+      </div>
+    );
+  }
+  const entries = await safeLibrary();
+  return (
+    <div className="stack">
+      <div>
+        <h1>{t("app.library.title")}</h1>
+        <p className="muted">{t("app.library.intro")}</p>
+      </div>
+      <section className="panel">
+        {entries.length === 0 ? (
+          <div className="empty">{t("app.library.empty")}</div>
+        ) : (
+          <div className="tablewrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t("app.library.series")}</th>
+                  <th>{t("app.library.source")}</th>
+                  <th>{t("app.library.schedule")}</th>
+                  <th>{t("app.library.timezone")}</th>
+                  <th>{t("app.library.license")}</th>
+                  <th>{t("app.library.latest")}</th>
+                  <th>{t("app.library.collected")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entries.map((e) => (
+                  <tr key={e.seriesCode}>
+                    <td>
+                      <div>{e.seriesName}</div>
+                      <div className="muted">{e.seriesCode} · {e.unit}</div>
+                    </td>
+                    <td>
+                      <span className="row">
+                        <a href={e.pageUrl} target="_blank" rel="noopener noreferrer">{e.sourceName}</a>
+                        <SourceIcon sourceName={e.sourceName} pageUrl={e.pageUrl} schedule={e.schedule} latestDate={e.latestObsDate} />
+                      </span>
+                    </td>
+                    <td className="muted">{e.schedule}</td>
+                    <td className="muted">{e.timezone}</td>
+                    <td className="muted">{e.license}</td>
+                    <td className="muted">{e.latestObsDate ?? "-"}</td>
+                    <td className="muted">{e.lastCollectedAt ? e.lastCollectedAt.slice(0, 16).replace("T", " ") + " UTC" : "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
