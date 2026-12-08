@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.7
+Stable tag: 0.0.8
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,12 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.8 =
+* Added two weekly EIA series: US commercial crude oil stocks excluding SPR (WCESTUS1) and Lower 48 working natural gas in storage (NW2_EPG0_SWO_R48_BCF); routes confirmed with the real key, week ending Friday
+* Weekly EIA series are left out of the daily gap checks (new EIA_DAILY_SERIES list)
+* Added real saved responses for both as test fixtures
+* Re-run .patch-backups/migrate-live.sh (registers the two series), then .patch-backups/backfill-live.sh (10 years of history)
 
 = 0.0.7 =
 * Added the one-time history import: npm run backfill [years] (default 10) fetches EIA, USDA NASS and CFTC history and stores it with a fast chunked insert that skips rows already stored and never changes stored values

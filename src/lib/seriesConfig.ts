@@ -15,12 +15,19 @@ export type EiaSeriesConfig = {
 export const EIA_SERIES: Record<string, EiaSeriesConfig> = {
   WTI_SPOT: { route: "petroleum/pri/spt", series: "RWTC", frequency: "daily" },
   HENRY_HUB_SPOT: { route: "natural-gas/pri/fut", series: "RNGWHHD", frequency: "daily" },
+  CRUDE_STOCKS_US: { route: "petroleum/stoc/wstk", series: "WCESTUS1", frequency: "weekly" },
+  NATGAS_STORAGE_L48: { route: "natural-gas/stor/wkly", series: "NW2_EPG0_SWO_R48_BCF", frequency: "weekly" },
 };
+
+/** EIA series that publish every business day. Weekly series are left out of the daily gap checks. */
+export const EIA_DAILY_SERIES = Object.keys(EIA_SERIES).filter((code) => EIA_SERIES[code]!.frequency === "daily");
 
 /** Human-readable names and units for the Data Library. */
 export const SERIES_LABELS: Record<string, { name: string; unit: string; marketTimezone: string; sourceCode: string }> = {
   WTI_SPOT: { name: "WTI crude oil spot price (Cushing, OK)", unit: "USD per barrel", marketTimezone: "America/New_York", sourceCode: "eia" },
   HENRY_HUB_SPOT: { name: "Henry Hub natural gas spot price", unit: "USD per MMBtu", marketTimezone: "America/New_York", sourceCode: "eia" },
+  CRUDE_STOCKS_US: { name: "US commercial crude oil stocks excluding SPR (weekly)", unit: "thousand barrels", marketTimezone: "America/New_York", sourceCode: "eia" },
+  NATGAS_STORAGE_L48: { name: "Lower 48 working natural gas in underground storage (weekly)", unit: "Bcf", marketTimezone: "America/New_York", sourceCode: "eia" },
   CORN_CONDITION_EXCELLENT: { name: "Corn crop condition, percent rated Excellent (US, weekly)", unit: "percent", marketTimezone: "America/Chicago", sourceCode: "usda_nass" },
   CORN_CONDITION_GOOD: { name: "Corn crop condition, percent rated Good (US, weekly)", unit: "percent", marketTimezone: "America/Chicago", sourceCode: "usda_nass" },
   CFTC_WTI_NONCOMM_NET: { name: "WTI crude oil (NYMEX): non-commercial net position (long minus short)", unit: "contracts", marketTimezone: "America/New_York", sourceCode: "cftc" },

@@ -6,7 +6,7 @@ import { sendTelegram } from "@/lib/notify";
 import { runCollectors } from "@/lib/runner";
 import { createCftcCollector } from "@/lib/collectors/cftc";
 import { createNassCollector } from "@/lib/collectors/nass";
-import { CFTC_SERIES, EIA_SERIES, NASS_SERIES } from "@/lib/seriesConfig";
+import { CFTC_SERIES, EIA_DAILY_SERIES, EIA_SERIES, NASS_SERIES } from "@/lib/seriesConfig";
 
 export type DailyOptions = {
   collectors: Collector[];
@@ -53,7 +53,7 @@ export function dailyOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): Daily
   collectors.push(createCftcCollector({ seriesMap: CFTC_SERIES }));
   return {
     collectors,
-    seriesCodes: Object.keys(EIA_SERIES),
+    seriesCodes: EIA_DAILY_SERIES,
     locale: env.NOTE_LOCALE ?? "en",
     telegram:
       env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID

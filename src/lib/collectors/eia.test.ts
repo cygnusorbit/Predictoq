@@ -161,3 +161,31 @@ describe("EIA collector with real saved responses (captured 2026-12-08)", () => 
     });
   }
 });
+
+describe("EIA weekly series with real saved responses (captured 2026-12-08)", () => {
+  const cases = [
+    ["CRUDE_STOCKS_US", "eia-crude-stocks-real.json", 422194],
+    ["NATGAS_STORAGE_L48", "eia-gas-storage-real.json", 3834],
+  ] as const;
+
+  for (const [code, file, latest] of cases) {
+    it(`${code}: 16 weeks, latest week ending 2026-11-27, every week ends on a Friday`, async () => {
+      const c = createEiaCollector({
+        apiKey: "TESTKEY",
+        seriesMap: { [code]: EIA_SERIES[code]! },
+        fetchImpl: respond(fixture(file)) as unknown as typeof fetch,
+        retryWaitMs: 0,
+      });
+      const rows = await c.collect(NOW);
+      expect(rows).toHaveLength(16);
+      expect(rows[0]).toMatchObject({ seriesCode: code, obsDate: "2026-11-27", value: latest, sourceCode: "eia" });
+      for (const r of rows) expect(new Date(`${r.obsDate}T00:00:00Z`).getUTCDay(), r.obsDate).toBe(5);
+    });
+  }
+
+  it("weekly series are labelled for the Data Library and left out of the daily gap checks", async () => {
+    const { EIA_DAILY_SERIES, SERIES_LABELS } = await import("@/lib/seriesConfig");
+    expect(EIA_DAILY_SERIES).toEqual(["WTI_SPOT", "HENRY_HUB_SPOT"]);
+    for (const code of ["CRUDE_STOCKS_US", "NATGAS_STORAGE_L48"]) expect(SERIES_LABELS[code]?.sourceCode).toBe("eia");
+  });
+});

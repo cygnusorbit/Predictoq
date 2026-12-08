@@ -91,5 +91,6 @@ describe("dailyOptionsFromEnv", () => {
     } as unknown as NodeJS.ProcessEnv);
     expect(o.collectors.map((c) => c.code)).toEqual(["eia", "usda_nass", "cftc"]);
     expect(o.telegram?.chatId).toBe("1");
+    expect(o.seriesCodes).toEqual(["WTI_SPOT", "HENRY_HUB_SPOT"]); // weekly series are not gap-checked daily
   });
 });
