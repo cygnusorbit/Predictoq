@@ -40,6 +40,11 @@ describe("settings", () => {
     expect(def("alerts.minCases").factory).toBe("30");
     for (const d of SETTING_DEFS.filter((x) => x.key.startsWith("login."))) expect(d.factory).toBe("0");
   });
+
+  it("requires two-step sign-in for the team by default", () => {
+    expect(def("admin.twoStep").kind).toBe("bool");
+    expect(def("admin.twoStep").factory).toBe("1");
+  });
 });
 
 describe("text and choice settings", () => {

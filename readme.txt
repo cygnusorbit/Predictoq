@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.17
+Stable tag: 0.0.18
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,15 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.18 =
+* Two-step sign-in for the team: after the password, a 6-digit code from an authenticator app (RFC 6238, no outside library). New page /admin/security to set it up (setup key plus link), turn it off, and make new recovery codes
+* 8 recovery codes per person, shown once, stored only as hashes; each works once. The secret is stored encrypted with a key made from SESSION_SECRET. A code cannot be used twice, and 5 wrong tries lock the check for 15 minutes
+* New setting Team sign-in > "Require two-step sign-in" (on by default): team members without it are sent to set it up before the admin area opens. Members who set it up always give a code
+* Users page shows Two-step on or off, and an Owner can reset it for a locked-out member (audit log entry). Last resort: TARGET_EMAIL=you@example.com npm run reset-two-step
+* Thai wording review: chance baseline, Inventory, Positioning, maintenance title and the research-status sentence
+* Test helper: bash .patch-backups/test-user.sh create | remove makes a throwaway editor account for live role, suspend and last-Owner tests
+* New columns on users: totp_secret, totp_enabled, totp_last_step, recovery_hashes. Run: npx drizzle-kit generate --name two_step, then bash .patch-backups/migrate-live.sh BEFORE pushing, or nobody can sign in
 
 = 0.0.17 =
 * Thai text for the public pages: language switch EN / ไทย in the top bar (cookie), full Thai file with English fallback, Thai on or off in Settings (draft translation, needs a native review)

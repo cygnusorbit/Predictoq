@@ -10,9 +10,8 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createLimiter } from "@/lib/auth/rateLimit";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
-import { SESSION_COOKIE, readSecret, signSession } from "@/lib/auth/session";
-import { getSettingValues } from "@/lib/settings";
-import { toDbTime } from "@/lib/time";
+import { SESSION_COOKIE, readSecret } from "@/lib/auth/session";
+import { clearPending, setPending, startSession } from "@/lib/auth/sessionCookie";
 
 const limiter = createLimiter(5, 15 * 60 * 1000);
 // Checked when the email is unknown, so timing does not reveal which emails exist.
@@ -35,17 +34,14 @@ export async function signIn(formData: FormData): Promise<void> {
     redirect("/admin/login?error=bad");
   }
 
-  const minutes = Number((await getSettingValues())["admin.sessionMinutes"] ?? "480");
-  const exp = Date.now() + minutes * 60 * 1000;
-  const jar = await cookies();
-  jar.set(SESSION_COOKIE, signSession({ uid: row.id, exp }, secret), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: minutes * 60,
-  });
-  await getDb().update(users).set({ lastLoginAt: toDbTime(new Date().toISOString()) }).where(eq(users.id, row.id));
+  // Password is right. Anyone who set up two-step still has to give the code before a session starts.
+  if (row.totpEnabled === 1 && row.totpSecret) {
+    await setPending(row.id, secret);
+    redirect("/admin/login/verify");
+  }
+
+  await clearPending();
+  await startSession(row.id, secret);
   await writeAudit(row.email, "login");
   redirect("/admin");
 }

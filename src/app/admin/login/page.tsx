@@ -9,6 +9,7 @@ const ERRORS: Record<string, string> = {
   bad: "Email or password is not correct.",
   wait: "Too many attempts. Wait 15 minutes and try again.",
   config: "The server is missing SESSION_SECRET (32 or more characters).",
+  expired: "The two-step check timed out. Sign in again.",
 };
 
 type Props = { searchParams: Promise<{ error?: string }> };

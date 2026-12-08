@@ -5,8 +5,9 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { can, isRole, isTeamRole, type Permission, type Role } from "@/lib/auth/roles";
 import { SESSION_COOKIE, readSecret, verifySession } from "@/lib/auth/session";
+import { getSettingValues } from "@/lib/settings";
 
-export type CurrentUser = { id: number; email: string; name: string; role: Role };
+export type CurrentUser = { id: number; email: string; name: string; role: Role; totpEnabled: boolean };
 
 /** The signed-in team member, checked against the database on every request. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -20,7 +21,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   try {
     const [row] = await getDb().select().from(users).where(eq(users.id, session.uid)).limit(1);
     if (!row || row.status !== "active" || !isRole(row.role) || !isTeamRole(row.role)) return null;
-    return { id: row.id, email: row.email, name: row.name, role: row.role };
+    return { id: row.id, email: row.email, name: row.name, role: row.role, totpEnabled: row.totpEnabled === 1 && !!row.totpSecret };
   } catch {
     return null;
   }
@@ -30,6 +31,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 export async function requirePermission(permission: Permission): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
+  // When the team requires two-step, nobody gets past this point without it set up.
+  if (!user.totpEnabled && (await getSettingValues())["admin.twoStep"] === "1") redirect("/admin/security?required=1");
   if (!can(user.role, permission)) redirect(permission === "admin.view" ? "/admin/login" : "/admin?denied=1");
   return user;
 }

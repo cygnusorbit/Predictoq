@@ -82,6 +82,11 @@ export const users = mysqlTable("users", {
   status: varchar("status", { length: 20 }).notNull().default("active"),
   // scrypt hash, only for team accounts. Customers never have a password.
   passwordHash: varchar("password_hash", { length: 300 }),
+  // Two-step sign-in: the secret is stored encrypted; recovery codes only as hashes (JSON list).
+  totpSecret: varchar("totp_secret", { length: 200 }),
+  totpEnabled: int("totp_enabled").notNull().default(0),
+  totpLastStep: int("totp_last_step"),
+  recoveryHashes: varchar("recovery_hashes", { length: 1000 }),
   createdAt: datetime("created_at", { mode: "string" }).notNull(),
   lastLoginAt: datetime("last_login_at", { mode: "string" }),
 });

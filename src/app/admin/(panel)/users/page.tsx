@@ -3,13 +3,14 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { requirePermission } from "@/lib/auth/current";
 import { can, ROLES } from "@/lib/auth/roles";
-import { changeRole, createUser, setStatus } from "./actions";
+import { changeRole, createUser, resetTwoStep, setStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const MESSAGES: Record<string, { text: string; bad: boolean }> = {
   created: { text: "Team member added.", bad: false },
   saved: { text: "Saved.", bad: false },
+  reset: { text: "Two-step reset. They set it up again at their next sign-in.", bad: false },
   invalid: { text: "That input is not valid.", bad: true },
   shortpw: { text: "The password must have at least 12 characters.", bad: true },
   exists: { text: "That email already exists.", bad: true },
@@ -32,7 +33,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <section className="panel">
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Last sign-in (UTC)</th></tr></thead>
+            <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Two-step</th><th>Last sign-in (UTC)</th></tr></thead>
             <tbody>
               {rows.map((u) => (
                 <tr key={u.id}>
@@ -62,6 +63,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     ) : (
                       <span className={`badge ${u.status === "active" ? "good" : "warn"}`}>{u.status}</span>
                     )}
+                  </td>
+                  <td>
+                    <span className={`badge ${u.totpEnabled === 1 ? "good" : "warn"}`}>{u.totpEnabled === 1 ? "on" : "off"}</span>
+                    {manage && u.id !== me.id && u.totpEnabled === 1 ? (
+                      <form action={resetTwoStep} className="row">
+                        <input type="hidden" name="id" value={u.id} />
+                        <button type="submit" className="btn">Reset</button>
+                      </form>
+                    ) : null}
                   </td>
                   <td className="muted">{u.lastLoginAt ?? "-"}</td>
                 </tr>

@@ -67,6 +67,18 @@ export async function changeRole(formData: FormData): Promise<void> {
   done("saved");
 }
 
+export async function resetTwoStep(formData: FormData): Promise<void> {
+  const actor = await requirePermission("users.manage");
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) done("invalid");
+  if (id === actor.id) done("self");
+  const [target] = await getDb().select().from(users).where(eq(users.id, id)).limit(1);
+  if (!target) done("invalid");
+  await getDb().update(users).set({ totpEnabled: 0, totpSecret: null, totpLastStep: null, recoveryHashes: null }).where(eq(users.id, id));
+  await writeAudit(actor.email, "2fa_reset", target.email);
+  done("reset");
+}
+
 export async function setStatus(formData: FormData): Promise<void> {
   const actor = await requirePermission("users.manage");
   const id = Number(formData.get("id"));
