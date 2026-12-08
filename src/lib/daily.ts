@@ -5,8 +5,9 @@ import { formatHealthNote } from "@/lib/health";
 import { sendTelegram } from "@/lib/notify";
 import { runCollectors } from "@/lib/runner";
 import { createCftcCollector } from "@/lib/collectors/cftc";
+import { createMarsCollector } from "@/lib/collectors/mars";
 import { createNassCollector } from "@/lib/collectors/nass";
-import { CFTC_SERIES, EIA_DAILY_SERIES, EIA_SERIES, NASS_SERIES } from "@/lib/seriesConfig";
+import { CFTC_SERIES, EIA_DAILY_SERIES, EIA_SERIES, MARS_SERIES, NASS_SERIES } from "@/lib/seriesConfig";
 
 export type DailyOptions = {
   collectors: Collector[];
@@ -50,6 +51,7 @@ export function dailyOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): Daily
   const collectors: Collector[] = [];
   if (env.EIA_API_KEY) collectors.push(createEiaCollector({ apiKey: env.EIA_API_KEY, seriesMap: EIA_SERIES }));
   if (env.NASS_API_KEY) collectors.push(createNassCollector({ apiKey: env.NASS_API_KEY, seriesMap: NASS_SERIES }));
+  if (env.MARS_API_KEY) collectors.push(createMarsCollector({ apiKey: env.MARS_API_KEY, seriesMap: MARS_SERIES }));
   collectors.push(createCftcCollector({ seriesMap: CFTC_SERIES }));
   return {
     collectors,

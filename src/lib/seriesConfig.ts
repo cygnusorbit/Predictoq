@@ -26,6 +26,7 @@ export const EIA_DAILY_SERIES = Object.keys(EIA_SERIES).filter((code) => EIA_SER
 export const SERIES_LABELS: Record<string, { name: string; unit: string; marketTimezone: string; sourceCode: string }> = {
   WTI_SPOT: { name: "WTI crude oil spot price (Cushing, OK)", unit: "USD per barrel", marketTimezone: "America/New_York", sourceCode: "eia" },
   HENRY_HUB_SPOT: { name: "Henry Hub natural gas spot price", unit: "USD per MMBtu", marketTimezone: "America/New_York", sourceCode: "eia" },
+  ILLINOIS_CORN_CASH_CHICAGO: { name: "Illinois corn cash price, Chicago mills and processors, yellow US #2, current delivery", unit: "USD per bushel", marketTimezone: "America/Chicago", sourceCode: "usda_ams" },
   CRUDE_STOCKS_US: { name: "US commercial crude oil stocks excluding SPR (weekly)", unit: "thousand barrels", marketTimezone: "America/New_York", sourceCode: "eia" },
   NATGAS_STORAGE_L48: { name: "Lower 48 working natural gas in underground storage (weekly)", unit: "Bcf", marketTimezone: "America/New_York", sourceCode: "eia" },
   CORN_CONDITION_EXCELLENT: { name: "Corn crop condition, percent rated Excellent (US, weekly)", unit: "percent", marketTimezone: "America/Chicago", sourceCode: "usda_nass" },
@@ -107,4 +108,38 @@ const US_ENERGY_HOLIDAYS_2026 = [
 export const SERIES_HOLIDAYS: Record<string, string[]> = {
   WTI_SPOT: US_ENERGY_HOLIDAYS_2026,
   HENRY_HUB_SPOT: US_ENERGY_HOLIDAYS_2026,
+};
+
+
+export type MarsSeriesConfig = {
+  /** USDA AMS Market News report (slug) id. */
+  reportId: number;
+  commodity: string;
+  /** Exact field values a row must have to belong to this series. */
+  filters: Record<string, string>;
+  /** Row field that holds the price. */
+  valueField: string;
+};
+
+/**
+ * USDA AMS Market News (MARS API) daily reports. This is a cash bid price, not a futures price,
+ * and it is one named location, chosen so the series keeps the same meaning over time.
+ * Not in the daily gap checks: USDA's reporting holidays are not the same as the energy list.
+ */
+export const MARS_SERIES: Record<string, MarsSeriesConfig> = {
+  ILLINOIS_CORN_CASH_CHICAGO: {
+    reportId: 3192,
+    commodity: "Corn",
+    filters: { trade_loc: "Chicago", delivery_point: "Mills and Processors", current: "Yes", class: "Yellow", grade: "US #2" },
+    valueField: "avg_price",
+  },
+};
+
+export const MARS_SOURCE: SourceInput = {
+  code: "usda_ams",
+  name: "USDA Agricultural Marketing Service (AMS), Market News",
+  pageUrl: "https://mymarketnews.ams.usda.gov/",
+  license: "USDA Market News data is free to the public. Cite USDA AMS Market News as the source.",
+  schedule: "Daily, business days (Illinois Grain Bids, report 3192)",
+  timezone: "America/Chicago",
 };

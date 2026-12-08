@@ -2,13 +2,14 @@ import { existsSync } from "node:fs";
 import { closeDb } from "../src/lib/db/client";
 import { createCftcCollector } from "../src/lib/collectors/cftc";
 import { createEiaCollector } from "../src/lib/collectors/eia";
+import { createMarsCollector } from "../src/lib/collectors/mars";
 import { createNassCollector } from "../src/lib/collectors/nass";
-import { CFTC_SERIES, EIA_SERIES, NASS_SERIES } from "../src/lib/seriesConfig";
+import { CFTC_SERIES, EIA_SERIES, MARS_SERIES, NASS_SERIES } from "../src/lib/seriesConfig";
 import { bulkAddObservations } from "../src/lib/store";
 
 /**
  * One-time history import (about 10 years). Safe to run again: rows already stored are skipped.
- * Usage: npm run backfill [years]   (default 10). Needs EIA_API_KEY and NASS_API_KEY in the environment.
+ * Usage: npm run backfill [years]   (default 10). Needs EIA_API_KEY, NASS_API_KEY and MARS_API_KEY (USDA AMS keeps about 6 years in this report) in the environment.
  */
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -21,6 +22,7 @@ const startDate = `${now.getUTCFullYear() - years}-${String(now.getUTCMonth() + 
 const collectors = [
   ...(process.env.EIA_API_KEY ? [createEiaCollector({ apiKey: process.env.EIA_API_KEY, seriesMap: EIA_SERIES, startDate })] : []),
   ...(process.env.NASS_API_KEY ? [createNassCollector({ apiKey: process.env.NASS_API_KEY, seriesMap: NASS_SERIES, years: years + 1 })] : []),
+  ...(process.env.MARS_API_KEY ? [createMarsCollector({ apiKey: process.env.MARS_API_KEY, seriesMap: MARS_SERIES, lookbackDays: years * 366 })] : []),
   createCftcCollector({ seriesMap: CFTC_SERIES, lookbackDays: years * 366 }),
 ];
 

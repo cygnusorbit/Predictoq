@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.8
+Stable tag: 0.0.9
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,13 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.9 =
+* Added the USDA AMS Market News (MARS API) collector with the first corn price: Illinois Grain Bids (report 3192), Chicago mills and processors, yellow US #2, current delivery, average price in USD per bushel. This is a cash bid price, not a futures price (CME stays deferred)
+* New environment variable MARS_API_KEY (key from My Market News, sent as the basic-auth username over HTTPS); API v1.2 confirmed with a real key; requests are split into 180-day windows
+* Added the USDA AMS source and the series to the Data Library seed; backfill-live.sh now also asks for the MARS key; the series is not in the daily gap checks (USDA reporting holidays differ from the energy list)
+* Added real saved Illinois corn rows as a test fixture
+* Re-run .patch-backups/migrate-live.sh, then .patch-backups/backfill-live.sh
 
 = 0.0.8 =
 * Added two weekly EIA series: US commercial crude oil stocks excluding SPR (WCESTUS1) and Lower 48 working natural gas in storage (NW2_EPG0_SWO_R48_BCF); routes confirmed with the real key, week ending Friday
