@@ -1,0 +1,25 @@
+{
+  "name": "predictoq",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "migrate": "tsx scripts/migrate.ts",
+    "daily": "tsx scripts/daily.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "mysql2": "^3.26.1",
+    "next-intl": "^4.16.4",
+    "use-intl": "^4.15.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

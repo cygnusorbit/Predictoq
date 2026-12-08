@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.test
+.next
+.DS_Store
+.patch-backups/
+__pycache__
+*.zip
+test-output.txt

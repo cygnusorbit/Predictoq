@@ -1,0 +1,10 @@
+{
+  "health": {
+    "title": "สรุปการรันประจำวันของ Predictoq",
+    "collectorOk": "✅ {name}: เพิ่มข้อมูลใหม่ {rows} แถว",
+    "collectorFailed": "❌ {name}: ล้มเหลว {message}",
+    "flags": "⚠️ พบแฟล็กข้อมูลใหม่: {count}",
+    "allOk": "ตัวเก็บข้อมูลทำงานสำเร็จทั้งหมด",
+    "someFailed": "ตัวเก็บข้อมูลบางตัวล้มเหลว"
+  }
+}

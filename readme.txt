@@ -1,0 +1,123 @@
+=== Predictoq ===
+Stable tag: 0.0.1
+Requires: Node.js 22 or newer, MySQL 8
+License: Private, all rights reserved
+Repository: https://github.com/cygnusorbit/Predictoq
+
+Forecasting and analytics tool. It collects official dated numbers every day, compares today with about ten years of similar days, and sends an alert when the past accuracy of a pattern reaches a threshold. It is a prediction tool, not gambling.
+
+== Description ==
+
+Predictoq is a data farm plus a daily scanner for futures and commodities.
+
+How it works:
+1. Collectors read official sources once a day (numbers and dates only, no news text).
+2. Every number is stored with the day it describes (obsDate) and the time we learned it (collectedAt), so past scans never see data that was published later.
+3. A scanner (coming in Plan 2) looks for similar past days and measures how often the pattern was right, with the number of cases shown.
+4. When accuracy reaches the admin threshold (default 90%), an alert is sent to Telegram with entry, exit, hold limit, accuracy and case count.
+5. An AI advisor (Claude and Gemini) gives a final check. If the AI is offline, the alert says so and nothing glows.
+
+Planned modules: Telegram alerts, web app (Today, Markets, Record, Settings, Admin, Data Library), user dashboard with widgets, lottery module "for fun", virtual tokens and referrals, social login, many languages, subscriptions, later stocks, ETFs and indexes.
+
+== Rules of the project ==
+
+* All data must be official. Never guess, estimate or fill a missing number.
+* Every number links to its official source through the Data Library. A source link is a public https page and never contains an API key or token.
+* A source failure writes nothing and is reported. It never writes zero.
+* Values are stored as DECIMAL(18,6). All times are stored in UTC.
+* Every setting has a factory default, an admin default and "make default".
+* Every user-facing string comes from messages/<lang>.json. Launch languages: English and Thai. A missing key falls back to English.
+* Lottery picks are labelled "AI-suggested picks, based on past data", always shown with the chance baseline, and never promised as predictions.
+* Alerts for oil and gas based on spot prices say they are based on EIA spot prices, not exchange futures.
+* CME and gold data stay off until a license decision is made.
+
+== Tech stack ==
+
+* TypeScript (strict), Node.js, ESM
+* MySQL 8 with Drizzle ORM and mysql2 (hosting target: Hostinger Premium shared hosting)
+* Vitest for tests
+* use-intl / next-intl for messages (English and Thai)
+* tsx to run scripts
+* Telegram Bot API for notes and alerts
+* Planned: Next.js App Router for the web app, Auth.js for login
+
+== Project structure ==
+
+* src/lib/db/        schema, client, migrations runner
+* src/lib/store.ts   point-in-time store: upsertObservation, asOf, registerSource
+* src/lib/library.ts Data Library query (every series with its official source link)
+* src/lib/http.ts    httpGet with retries, SourceUnavailable
+* src/lib/runner.ts  runs collectors, logs every run
+* src/lib/collectors/ collector plug-ins (EIA done; USDA and CFTC next)
+* src/lib/checks.ts  gaps, large jumps and bad-link checks
+* src/lib/health.ts, notify.ts, i18n.ts  health note, Telegram, translations
+* src/scanner/       planned, created with Plan 2 (pure functions, no database or web code)
+* scripts/           daily.ts, migrate.ts, seed-library.ts
+* tools/             hosting-check.ts
+* messages/          en.json, th.json
+* backup/            update_version.py (version, changelog, commit, tag, push)
+* .patch-backups/    test runner scripts, setup script and patch files (not pushed to git)
+
+== Setup ==
+
+1. Install packages (one time): bash .patch-backups/setup.sh
+2. Copy .env.example to .env and fill in: database settings, EIA_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID. Never commit .env.
+3. Create the database tables: npm run migrate
+4. Register the sources and series: npx tsx scripts/seed-library.ts
+5. Run the daily job: npm run daily (on the hosting, once a day from cron, after the source's usual release time)
+
+== Running tests ==
+
+Tests use a separate database (predictor_test) in a MySQL 8 Docker container on port 3307. Settings live in .env.test and tests empty its tables, so never point it at real data.
+
+* One run: bash .patch-backups/run-tests.sh (results are saved to .patch-backups/test-output.txt)
+* Keep running while editing: bash .patch-backups/watch-tests.sh
+
+== Releasing a version ==
+
+1. Update the changelog in this file (section below).
+2. From the project folder run: python3 backup/update_version.py "Commit message" 0.0.2
+   It updates the version in package.json and readme.txt, commits, tags working-stable-v<version>, creates a backup branch and pushes to main.
+
+== Data sources ==
+
+Wave 1 (free and official):
+* EIA: WTI spot and Henry Hub spot prices (collector built; needs a free API key and a first live check of the routes)
+* USDA NASS Quick Stats: crop statistics (collector next)
+* CFTC Commitments of Traders: weekly positioning, Tuesday data released Friday (collector next)
+
+Deferred: CME Group and gold (data use is licensed), weather agencies (terms to check).
+Lottery order: Singapore, Malaysia and Thailand first, then the rest of Asia. Malaysia needs a legal check first.
+
+== Status (Plan 1: data foundation) ==
+
+Built and passing (66 tests): schema and migrations, point-in-time store, Data Library query, collector runner, EIA collector, data checks, Telegram health note (English and Thai), daily script.
+
+Still open:
+* Run tools/hosting-check.ts on the Hostinger plan (cron, Node version, memory, MySQL, outbound access to api.eia.gov).
+* Verify the EIA routes with a real API key and replace the shape fixtures with saved real responses.
+* Run the type check: npx tsc --noEmit
+* Fill market holiday lists from each source's calendar (until then a holiday shows as a gap flag).
+* USDA and CFTC collectors.
+* Per-series official page links in the Data Library.
+
+== Frequently asked questions ==
+
+= Is this gambling? =
+No. It is a forecasting and analytics tool. The lottery module is for fun and always shows the chance baseline.
+
+= Why is the folder or database still called "predictor"? =
+The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
+
+== Changelog ==
+
+= 0.0.1 =
+* Predictoq is Born
+* Project renamed from Predictor to Predictoq
+* Added project skeleton, MySQL schema (sources, series, observations, observation revisions, collector runs, data flags) and migrations
+* Added point-in-time store with revision handling and the Data Library query
+* Added HTTP retries, collector runner and run log
+* Added EIA collector for WTI and Henry Hub spot prices
+* Added data checks for gaps, large jumps and bad source links
+* Added Telegram health note in English and Thai and the daily script
+* Added hosting check tool, test runner scripts and update_version.py for Predictoq

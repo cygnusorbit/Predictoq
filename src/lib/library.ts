@@ -1,0 +1,51 @@
+import { sql } from "drizzle-orm";
+import { getDb } from "@/lib/db/client";
+import { fromDbTime } from "@/lib/time";
+
+export type LibraryEntry = {
+  seriesCode: string;
+  seriesName: string;
+  unit: string;
+  sourceName: string;
+  pageUrl: string;
+  license: string;
+  schedule: string;
+  timezone: string;
+  latestObsDate: string | null;
+  lastCollectedAt: string | null;
+};
+
+type Row = {
+  seriesCode: string;
+  seriesName: string;
+  unit: string;
+  sourceName: string;
+  pageUrl: string;
+  license: string;
+  schedule: string;
+  timezone: string;
+  latestObsDate: string | null;
+  lastCollectedAt: string | null;
+};
+
+/** Every series with its official source link. Sources flagged "badlink" (flag detail = source code) are hidden. */
+export async function getLibrary(): Promise<LibraryEntry[]> {
+  const [rows] = await getDb().execute(sql`
+    SELECT se.code AS seriesCode, se.name AS seriesName, se.unit AS unit,
+           so.name AS sourceName, so.page_url AS pageUrl, so.license AS license,
+           so.schedule AS schedule, so.timezone AS timezone,
+           MAX(o.obs_date) AS latestObsDate, MAX(o.collected_at) AS lastCollectedAt
+    FROM series se
+    JOIN sources so ON so.id = se.source_id
+    LEFT JOIN observations o ON o.series_id = se.id
+    WHERE so.code NOT IN (
+      SELECT detail FROM data_flags WHERE kind = 'badlink' AND detail IS NOT NULL
+    )
+    GROUP BY se.id, so.id
+    ORDER BY so.name, se.name
+  `);
+  return (rows as unknown as Row[]).map((r) => ({
+    ...r,
+    lastCollectedAt: r.lastCollectedAt ? fromDbTime(r.lastCollectedAt) : null,
+  }));
+}

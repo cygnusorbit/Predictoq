@@ -1,0 +1,10 @@
+{
+  "health": {
+    "title": "Predictoq daily run",
+    "collectorOk": "✅ {name}: {rows} new rows",
+    "collectorFailed": "❌ {name}: failed. {message}",
+    "flags": "⚠️ New data flags: {count}",
+    "allOk": "All collectors finished.",
+    "someFailed": "Some collectors failed."
+  }
+}
