@@ -57,8 +57,8 @@ export default async function SecurityPage({ searchParams }: Props) {
             {requiredNow ? <p className="muted">Your team requires two-step, so you would be asked to set it up again.</p> : null}
             <form action={disableTwoStep} className="stack">
               <div className="field">
-                <label htmlFor="off-code">Current code (app or recovery code)</label>
-                <input id="off-code" name="code" autoComplete="one-time-code" maxLength={40} className="input" required />
+                <label htmlFor="off-code">Your password, or a current code (app or recovery code)</label>
+                <input id="off-code" name="code" type="password" autoComplete="current-password" maxLength={200} className="input" required />
               </div>
               <button type="submit" className="btn">Turn off two-step</button>
             </form>

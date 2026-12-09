@@ -6,9 +6,9 @@ import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { activateAsset, deactivateAssets, saveAsset } from "@/lib/brand";
 import { inspectImage, isAssetKind } from "@/lib/brandAsset";
-import { getSettingValues, saveSetting } from "@/lib/settings";
+import { deleteSetting, getSettingValues, saveSetting } from "@/lib/settings";
 import { findDef, validateSetting } from "@/lib/settingsDefs";
-import { checkPrimary, type Mode } from "@/lib/theme";
+import { colorIssues, colorKey, COLOR_TOKENS, type ColorSet, type Mode } from "@/lib/theme";
 
 function back(query: string): never {
   revalidatePath("/", "layout");
@@ -30,12 +30,29 @@ export async function saveTheme(formData: FormData): Promise<void> {
     if (!result.ok) fail(result.error);
     next[key] = result.value;
   }
-  const mode: Mode = next["theme.mode"] === "light" ? "light" : "dark";
-  const check = checkPrimary(next["theme.primary"] ?? "", mode);
-  if (!check.ok) fail(check.error);
+  // Colors: every field is checked, then each mode's whole set is checked for readability.
+  const colors: Record<Mode, ColorSet> = { dark: {}, light: {} };
+  const colorKeys = new Set<string>();
+  for (const m of ["dark", "light"] as const) {
+    for (const c of COLOR_TOKENS) {
+      const key = colorKey(m, c.name);
+      colorKeys.add(key);
+      const def = findDef(key);
+      if (!def) continue;
+      const raw = formData.get(key);
+      const result = validateSetting(def, raw === null ? (current[key] ?? def.factory) : String(raw));
+      if (!result.ok) fail(result.error);
+      next[key] = result.value;
+      colors[m][c.name] = result.value;
+    }
+  }
+  const issues = (["dark", "light"] as const).flatMap((m) => colorIssues(m, colors[m], next["theme.primary"] ?? ""));
+  if (issues.length > 0) fail(issues.join(" "));
   for (const [key, value] of Object.entries(next)) {
     if (current[key] === value) continue;
-    await saveSetting(key, value, actor.email);
+    // A color set back to its built-in value drops the saved override, so later built-in changes still apply.
+    if (colorKeys.has(key) && value === findDef(key)?.factory) await deleteSetting(key);
+    else await saveSetting(key, value, actor.email);
     await writeAudit(actor.email, "theme_change", key, `${current[key] ?? ""} -> ${value}`);
   }
   back("saved=theme");

@@ -1,25 +1,37 @@
+import Link from "next/link";
 import { Toggle } from "@/components/Toggle";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings } from "@/lib/settings";
-import { findDef, groupedDefs, HIDDEN_GROUPS } from "@/lib/settingsDefs";
+import { findDef, groupSlug, groupedDefs, HIDDEN_GROUPS } from "@/lib/settingsDefs";
 import { saveSettings } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ saved?: string; error?: string }> };
+type Props = { searchParams: Promise<{ saved?: string; error?: string; tab?: string }> };
 
 export default async function SettingsPage({ searchParams }: Props) {
   await requirePermission("settings.edit");
-  const { saved, error } = await searchParams;
+  const { saved, error, tab } = await searchParams;
   const stored = await getStoredSettings();
+  const groups = groupedDefs(HIDDEN_GROUPS);
+  const active = groups.find((g) => groupSlug(g.group) === tab) ?? groups[0]!;
+  const activeSlug = groupSlug(active.group);
   return (
     <div className="stack">
       <h1>Settings</h1>
-      <p className="muted">Each setting shows its factory default and the admin default you saved. "Save as admin default" keeps the current values as your defaults. "Reset" returns to those defaults.</p>
+      <p className="muted">Each setting shows its factory default and the admin default you saved. "Save as admin default" keeps the current values as your defaults. "Reset this tab" returns the open tab to those defaults. Each tab is saved on its own, so save before you switch tabs.</p>
       {saved ? <div className="notice good" role="status">{saved === "reset" ? "Reset done." : "Saved."}</div> : null}
       {error ? <div className="notice bad" role="alert">{error}</div> : null}
+      <nav className="tabs" aria-label="Settings groups">
+        {groups.map((g) => (
+          <Link key={g.group} href={`/admin/settings?tab=${groupSlug(g.group)}`} aria-current={groupSlug(g.group) === activeSlug ? "page" : undefined}>
+            {g.group}
+          </Link>
+        ))}
+      </nav>
       <form action={saveSettings} className="stack">
-        {groupedDefs(HIDDEN_GROUPS).map(({ group, defs }) => (
+        <input type="hidden" name="tab" value={activeSlug} />
+        {[active].map(({ group, defs }) => (
           <section key={group} className="panel">
             <h2>{group}</h2>
             <div className="stack">
@@ -72,7 +84,7 @@ export default async function SettingsPage({ searchParams }: Props) {
         <div className="row">
           <button type="submit" name="intent" value="save" className="btn primary">Save</button>
           <button type="submit" name="intent" value="default" className="btn">Save as admin default</button>
-          <button type="submit" name="intent" value="reset" className="btn danger">Reset to defaults</button>
+          <button type="submit" name="intent" value="reset" className="btn danger">Reset this tab</button>
         </div>
       </form>
     </div>

@@ -12,6 +12,7 @@ import { createLimiter } from "@/lib/auth/rateLimit";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
 import { SESSION_COOKIE, readSecret } from "@/lib/auth/session";
 import { clearPending, setPending, startSession } from "@/lib/auth/sessionCookie";
+import { twoStepApplies } from "@/lib/auth/twoStepMode";
 
 const limiter = createLimiter(5, 15 * 60 * 1000);
 // Checked when the email is unknown, so timing does not reveal which emails exist.
@@ -35,7 +36,7 @@ export async function signIn(formData: FormData): Promise<void> {
   }
 
   // Password is right. Anyone who set up two-step still has to give the code before a session starts.
-  if (row.totpEnabled === 1 && row.totpSecret) {
+  if (twoStepApplies() && row.totpEnabled === 1 && row.totpSecret) {
     await setPending(row.id, secret);
     redirect("/admin/login/verify");
   }

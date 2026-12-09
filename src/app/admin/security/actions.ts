@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth/current";
+import { verifyPassword } from "@/lib/auth/password";
 import { createLimiter } from "@/lib/auth/rateLimit";
 import { readSecret } from "@/lib/auth/session";
 import { decryptSecret, encryptSecret, evaluateFactor, generateRecoveryCodes, generateSecret, hashRecoveryCode, verifyTotp } from "@/lib/auth/totp";
@@ -67,7 +68,9 @@ export async function disableTwoStep(formData: FormData): Promise<void> {
   const { user, secret, row } = await me();
   if (row.totpEnabled !== 1) redirect("/admin/security");
   if (!limiter.allow(`off:${user.id}`)) redirect("/admin/security?msg=wait");
-  if (!evaluateFactor(row, String(formData.get("code") ?? ""), secret)) redirect("/admin/security?msg=bad");
+  // The signed-in owner may turn their own two-step off with a current code, a recovery code, or the account password.
+  const proof = String(formData.get("code") ?? "").slice(0, 200);
+  if (!evaluateFactor(row, proof, secret) && !(row.passwordHash !== null && verifyPassword(proof, row.passwordHash))) redirect("/admin/security?msg=bad");
   await getDb().update(users).set({ totpEnabled: 0, totpSecret: null, totpLastStep: null, recoveryHashes: null }).where(eq(users.id, user.id));
   await writeAudit(user.email, "2fa_disabled");
   redirect("/admin/security?msg=off");

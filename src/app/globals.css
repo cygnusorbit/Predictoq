@@ -69,7 +69,7 @@ p { margin: 0; }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   height: var(--tabbar-h);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: var(--surface); border-top: var(--border-width) solid var(--border);
 }
 .tabbar a {
@@ -120,7 +120,7 @@ table.table { width: 100%; border-collapse: collapse; }
 /* Buttons and fields */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  min-height: 36px; padding: 0 var(--sp-4);
+  min-height: var(--control-h); padding: 0 var(--sp-4);
   border-radius: var(--radius); border: var(--border-width) solid var(--border);
   background: var(--surface-2); color: var(--text);
   font: inherit; cursor: pointer;
@@ -132,7 +132,7 @@ table.table { width: 100%; border-collapse: collapse; }
 .field { display: flex; flex-direction: column; gap: var(--sp-1); }
 .field label { color: var(--text-muted); font-size: var(--fs-sm); }
 .input, select.input {
-  min-height: 36px; padding: 0 var(--sp-3);
+  min-height: var(--control-h); padding: 0 var(--sp-3);
   background: var(--bg); color: var(--text);
   border: var(--border-width) solid var(--border); border-radius: var(--radius);
   font: inherit;
@@ -195,3 +195,380 @@ table.table { width: 100%; border-collapse: collapse; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
 .brandstack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--sp-1) 0; line-height: 1.1; }
 .appver { font-size: 11px; letter-spacing: 0.03em; color: var(--text-muted); }
+
+/* Lottery pages */
+.ballrow { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; }
+.ball {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32px; height: 32px; padding: 0 var(--sp-2); border-radius: 16px;
+  background: var(--brand-primary); color: var(--brand-primary-text);
+  font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.ball.plain { background: var(--surface-2); color: var(--text); border: var(--border-width) solid var(--border); }
+.drawrow { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: var(--border-width) solid var(--border); }
+.drawhead { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; }
+.tierrow { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.tierlabel { min-width: 120px; font-size: var(--fs-sm); }
+
+/* Lottery pages: layout, tiles, meter and frequency grid. Colors come from tokens only. */
+.split { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; align-items: start; }
+.splitwide { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 900px) {
+  .split { grid-template-columns: 2fr 1fr; }
+  .splitwide { grid-template-columns: 1fr 1fr; }
+}
+.tilevalue { font-size: var(--fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bigball { min-width: 44px; height: 44px; border-radius: 22px; font-size: var(--fs-lg); }
+.meter { position: relative; height: 10px; border-radius: 5px; background: var(--surface-2); border: var(--border-width) solid var(--border); }
+.meterfill { height: 100%; border-radius: 5px; background: var(--brand-primary); }
+.metermark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); }
+.heatgrid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); grid-template-columns: repeat(7, 1fr); }
+.heat {
+  display: flex; flex-direction: column; align-items: center; gap: 0; padding: var(--sp-1) 0;
+  border-radius: var(--radius); border: var(--border-width) solid var(--border); background: var(--surface-2);
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.heat.above { border-color: var(--up); }
+.heat.below { border-color: var(--down); }
+.heatn { font-weight: 600; }
+.heatc { font-size: var(--fs-xs); color: var(--text-muted); }
+.heatm { font-size: var(--fs-xs); }
+.heat.above .heatm { color: var(--up); }
+.heat.below .heatm { color: var(--down); }
+
+/* Draw results box and draw strip. Tokens only. */
+.drawbox { border: var(--border-width) solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.drawbox-head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; justify-content: space-between; padding: var(--sp-3) var(--sp-4); background: var(--surface-2); border-bottom: var(--border-width) solid var(--border); }
+.prizes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); padding: var(--sp-4); text-align: center; }
+.prize { display: flex; flex-direction: column; gap: var(--sp-1); }
+.prizelabel { font-size: var(--fs-sm); color: var(--text-muted); }
+.prizenum { font-size: var(--fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.prizes2 { display: grid; grid-template-columns: 1fr 1fr; border-top: var(--border-width) solid var(--border); }
+.prizegroup { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); text-align: center; }
+.prizegroup + .prizegroup { border-left: var(--border-width) solid var(--border); }
+.numgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+
+/* Draw date dropdown. Tokens only. */
+.drawpicker { display: flex; flex-direction: column; gap: var(--sp-1); max-width: 460px; }
+.drawpicker-label { color: var(--text-muted); font-size: var(--fs-sm); }
+.drawpicker-bar { display: flex; align-items: stretch; min-height: var(--touch); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); overflow: hidden; }
+.drawpicker-select { position: relative; flex: 1; min-width: 0; display: flex; }
+.drawpicker-select select { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; -moz-appearance: none; padding: 0 calc(var(--sp-4) + var(--sp-5)) 0 var(--sp-4); font: inherit; color: var(--text); background: transparent; border: 0; border-radius: 0; cursor: pointer; text-overflow: ellipsis; }
+.drawpicker-select::after { content: ""; position: absolute; right: var(--sp-4); top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--text); border-bottom: 2px solid var(--text); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.drawpicker-step { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch); font-size: var(--fs-lg, 1.25rem); line-height: 1; color: var(--text); text-decoration: none; background: transparent; }
+.drawpicker-step:first-child { border-right: var(--border-width) solid var(--border); }
+.drawpicker-step:last-child { border-left: var(--border-width) solid var(--border); }
+a.drawpicker-step:hover { background: var(--surface); }
+.drawpicker-step.off { color: var(--text-muted); opacity: 0.45; cursor: default; }
+.drawpicker-bar:focus-within { border-color: var(--text-muted); }
+
+/* Draw history: card grid (3, 4 or 5 columns), column picker, one-row pager. Tokens only. */
+.drawgrid { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr); }
+.drawgrid .drawrow { border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); padding: var(--sp-3); min-width: 0; }
+.drawgrid .tierrow { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+.drawgrid .tierlabel { min-width: 0; }
+.drawgrid .ball { min-width: 28px; height: 28px; font-size: var(--fs-sm); }
+@media (min-width: 600px) { .drawgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .drawgrid.c3, .drawgrid.c4, .drawgrid.c5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) {
+  .drawgrid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .drawgrid.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.pager { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: var(--sp-2); }
+.pagerpages { display: none; align-items: center; gap: var(--sp-1); }
+.pagercount { white-space: nowrap; font-size: var(--fs-sm); }
+.pagerbtn { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch); min-height: var(--touch); padding: 0 var(--sp-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--text); text-decoration: none; font-variant-numeric: tabular-nums; }
+a.pagerbtn:hover { border-color: var(--text-muted); }
+.pagerbtn.on { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--brand-primary-text); font-weight: 600; }
+.pagerbtn.off { opacity: 0.45; color: var(--text-muted); }
+.pagergap { color: var(--text-muted); padding: 0 var(--sp-1); }
+@media (min-width: 600px) { .pagerpages { display: inline-flex; } .pagercount { display: none; } }
+
+/* Top three prizes on one row, larger numbers. */
+.toprow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.topprize { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); min-width: 0; }
+.topprize .ball { min-width: 0; height: auto; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius); font-size: var(--fs-xl, var(--fs-lg)); letter-spacing: 0.04em; }
+.drawgrid.c5 .topprize .ball { font-size: var(--fs-lg); padding: var(--sp-1) var(--sp-2); }
+@media (max-width: 1199px) { .drawgrid .topprize .ball { font-size: var(--fs-lg); } }
+
+/* Numbers fill the card width: equal columns, each number stretches. */
+.drawgrid .tierrow { align-items: stretch; }
+.drawgrid .tierrow .ballrow { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: var(--sp-1); width: 100%; }
+.drawgrid .tierrow .ball { min-width: 0; width: 100%; padding: 0; font-size: var(--fs-sm); }
+.drawgrid .topprize { align-items: stretch; }
+.drawgrid .topprize .ballrow { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+.drawgrid .topprize .ball { width: 100%; padding-left: 0; padding-right: 0; }
+.drawgrid.c5 .tierrow .ball { font-size: var(--fs-xs); }
+
+/* More vertical room between numbers and between prize groups. */
+.drawgrid .drawrow { gap: var(--sp-4); padding: var(--sp-4); }
+.drawgrid .tierrow { gap: var(--sp-2); }
+.drawgrid .tierrow .ballrow { row-gap: var(--sp-3); column-gap: var(--sp-1); }
+.drawgrid .tierrow .ball, .drawgrid .topprize .ball { height: 36px; }
+.drawgrid .toprow { gap: var(--sp-3); }
+.drawgrid .topprize .ball { height: 44px; }
+
+/* Bigger draw title on history cards. */
+.drawgrid .drawhead { align-items: baseline; gap: var(--sp-2) var(--sp-3); }
+.drawgrid .drawhead strong { font-size: var(--fs-xl); line-height: 1.2; }
+.drawgrid .drawhead .muted { font-size: var(--fs-md, var(--fs-lg)); }
+
+/* Dropdown with its search field inside. */
+.combo { position: relative; }
+.combo-trigger { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 calc(var(--sp-4) + var(--sp-5)) 0 var(--sp-4); font: inherit; color: var(--text); background: transparent; border: 0; text-align: left; cursor: pointer; }
+.combo-trigger::after { content: ""; position: absolute; right: var(--sp-4); top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--text); border-bottom: 2px solid var(--text); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.combo-trigger[aria-expanded="true"]::after { transform: translateY(-30%) rotate(-135deg); }
+.combo-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-panel { position: absolute; z-index: 20; top: calc(100% + var(--sp-1)); left: 0; right: 0; display: flex; flex-direction: column; background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.combo-search { min-height: var(--touch); margin: var(--sp-2); padding: 0 var(--sp-3); font: inherit; color: var(--text); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.combo-search:focus { border-color: var(--text-muted); outline: none; }
+.combo-list { list-style: none; margin: 0; padding: 0 var(--sp-2) var(--sp-2); max-height: 320px; overflow-y: auto; }
+.combo-item { display: block; padding: var(--sp-2) var(--sp-3); min-height: var(--touch); line-height: calc(var(--touch) - 2 * var(--sp-2)); color: var(--text); text-decoration: none; border-radius: var(--radius); }
+.combo-item.active { background: var(--surface-2); }
+.combo-item[aria-current="true"] { color: var(--brand-primary-text); background: var(--brand-primary); }
+.combo-item.all { color: var(--text-muted); border-top: var(--border-width) solid var(--border); border-radius: 0; margin-top: var(--sp-1); }
+.drawfind-row { display: flex; gap: var(--sp-2); }
+.drawfind-row .combo-search { flex: 1; margin: 0; }
+.drawfind-error { margin: 0; color: var(--down); font-size: var(--fs-sm); }
+
+/* 4D number search: big centred digit boxes, answer slides down. */
+.numsearch { text-align: center; }
+.numsearch-form { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.digitrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--sp-3); }
+.digitbox { width: clamp(56px, 14vw, 96px); aspect-ratio: 1; padding: 0; text-align: center; font: inherit; font-size: clamp(var(--fs-2xl), 7vw, 3rem); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.digitbox:focus { border-color: var(--brand-primary); outline: none; }
+.digitbox[aria-invalid="true"] { border-color: var(--down); }
+.numsearch-go { min-width: clamp(96px, 18vw, 140px); font-size: var(--fs-lg); }
+.slide { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 350ms ease; }
+.slide.open { grid-template-rows: 1fr; }
+.slide-inner { overflow: hidden; min-height: 0; }
+.numresult { padding-top: var(--sp-4); text-align: left; }
+.numheadline { margin: 0; font-size: var(--fs-lg); }
+.tiercounts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tiercounts li { padding: var(--sp-1) var(--sp-3); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.tiercounts li.zero { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+
+.orderbox { padding: var(--sp-4); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.orderbox h3 { margin: 0; }
+
+/* 4D search: room under the hint, result line centred in a box. */
+.numsearch > p.muted { margin: 0 0 var(--sp-5); }
+.numresult { padding-top: var(--sp-5); }
+.numheadline { padding: var(--sp-3) var(--sp-4); text-align: center; border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.numresult .tiercounts { justify-content: center; }
+.orderbox { text-align: center; }
+.orderbox .tablewrap { text-align: left; }
+.orderbox .tiercounts { justify-content: center; }
+.orderbox .numheadline { padding: 0; border: 0; background: none; }
+.numresult > .muted { text-align: center; }
+
+/* Highlight for the number that matched. */
+.hitnum, .prizenum.hit, .numgrid li.hit { background: var(--warning); color: var(--bg); border-radius: var(--radius); }
+.hitnum.order, .prizenum.hit.order, .numgrid li.hit.order { background: var(--up); color: var(--bg); }
+.hitnum { display: inline-block; padding: var(--sp-1) var(--sp-3); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.prizenum.hit { align-self: flex-start; padding: 0 var(--sp-3); }
+.numgrid li.hit { text-align: center; }
+
+/* Exact-match numbers breathe: the background fades softly in and out. */
+@keyframes breathe {
+  0%, 100% { background-color: var(--warning); }
+  50% { background-color: color-mix(in srgb, var(--warning) 45%, var(--surface-2)); }
+}
+.hitnum:not(.order), .prizenum.hit:not(.order), .numgrid li.hit:not(.order) { animation: breathe 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hitnum:not(.order), .prizenum.hit:not(.order), .numgrid li.hit:not(.order) { animation: none; }
+}
+
+/* Draw result on the left, official-data box on the right (a quarter of the width). */
+.resultrow { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .resultrow { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); } }
+.sourcebox { padding: var(--sp-3); font-size: var(--fs-sm); gap: var(--sp-2); }
+.sourcebox .row { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+.sourcebox .badge { align-self: flex-start; }
+
+.resultrow .notice { font-size: var(--fs-sm); }
+
+/* Digit boxes are wide rectangles, not squares. */
+.digitbox { width: clamp(56px, 14vw, 96px); aspect-ratio: 3 / 4; }
+
+/* Smaller digit boxes, bigger digits. */
+.digitbox { width: clamp(44px, 11vw, 72px); font-size: clamp(2rem, 8vw, 3.5rem); }
+.digitrow { gap: var(--sp-2); }
+.numsearch-go { min-width: clamp(88px, 16vw, 120px); }
+
+/* Clickable chips in "Same digits, different order": the chosen number lights up its rows below. */
+.chipbtn { display: inline-flex; gap: var(--sp-2); align-items: baseline; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.chipbtn:disabled { cursor: default; }
+.chipbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.tiercounts li:has(.chipbtn:not(:disabled)):hover { border-color: var(--text-muted); }
+.tiercounts li.sel { background: var(--up); border-color: var(--up); color: var(--bg); }
+.tiercounts li.sel .muted { color: inherit; }
+.table tr.rowhit td { background: color-mix(in srgb, var(--up) 24%, transparent); }
+
+/* Orders that never won sit together in one outlined alert box. */
+.zerogroup { padding: var(--sp-3); border: var(--border-width) solid var(--down); border-radius: var(--radius); }
+
+.zerogroup { display: flex; align-items: center; gap: var(--sp-4); }
+.zerogroup-label { flex: none; color: var(--down); }
+.zerogroup .tiercounts { flex: 1; }
+
+.zerogroup { border: 1px solid var(--down); }
+
+/* 4D search with a saved-numbers column on the right. */
+.numsearch { display: grid; gap: var(--sp-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .numsearch { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); } }
+.numsearch-main { min-width: 0; }
+.numsearch-main > p.muted { margin: 0 0 var(--sp-5); }
+.numsearch-add { min-width: clamp(72px, 12vw, 96px); font-size: var(--fs-lg); }
+.numlist { text-align: left; padding: var(--sp-3); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.numlist h3 { margin: 0 0 var(--sp-2); }
+.numlist p { margin: 0; font-size: var(--fs-sm); }
+.numlist-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.numlist-items li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.numlist-pick { flex: 1; min-height: var(--touch); padding: 0 var(--sp-3); font: inherit; font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
+.numlist-pick:hover { color: var(--brand-primary); }
+.numlist-del { min-width: var(--touch); min-height: var(--touch); font: inherit; font-size: var(--fs-xl); line-height: 1; color: var(--text-muted); background: none; border: 0; border-left: var(--border-width) solid var(--border); cursor: pointer; }
+.numlist-del:hover { color: var(--down); }
+
+/* Everything inside the Loser box is in the alert tone. */
+.zerogroup .tiercounts li { opacity: 1; background: transparent; border-color: var(--down); color: var(--down); }
+.zerogroup .tiercounts li .muted, .zerogroup .tiercounts li strong { color: var(--down); }
+
+/* Orders that won sit together in one box in the up color. */
+.wingroup { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3); border: 1px solid var(--up); border-radius: var(--radius); }
+.wingroup-label { flex: none; color: var(--up); }
+.wingroup .tiercounts { flex: 1; }
+.wingroup .tiercounts li:not(.sel) { background: transparent; border-color: var(--up); color: var(--up); }
+.wingroup .tiercounts li:not(.sel) .muted, .wingroup .tiercounts li:not(.sel) strong { color: var(--up); }
+
+.wingroup .tiercounts, .zerogroup .tiercounts { justify-content: flex-end; }
+
+/* Add and Clear stacked in two rows, together as tall as the Search button. */
+.numsearch-side { display: flex; flex-direction: column; gap: var(--sp-2); min-width: clamp(72px, 12vw, 96px); }
+.numsearch-side .btn { flex: 1; min-height: 0; font-size: var(--fs-lg); }
+
+/* Page title with the total draws badge beside it. */
+.titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.titlerow h1 { margin: 0; }
+.titlerow .badge { font-size: var(--fs-md); }
+
+/* Numbers in the result sentences sit in green pills. */
+.numpill { display: inline-block; margin: 0 2px; padding: 0 var(--sp-2); border: var(--border-width) solid var(--brand-secondary); border-radius: var(--radius-lg); color: var(--brand-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Prize counts: green when something won, red when nothing did. */
+.numresult > .tiercounts li strong { color: var(--up); }
+.numresult > .tiercounts li.zero strong { color: var(--down); }
+
+/* Admin theme page: color table and live style guide. */
+.colortable td { vertical-align: middle; }
+.colortable td .muted { font-size: var(--fs-sm); }
+.colortable .grouprow th { text-align: left; background: var(--surface-2); color: var(--text-muted); font-size: var(--fs-sm); }
+.themepreview { padding: var(--sp-4); background: var(--bg); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+
+/* Admin > Theme: colors on the left (2/3), style guide on the right (1/3); stacked on narrow screens. */
+.themegrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.themeguide { position: sticky; top: var(--sp-4); max-height: calc(100vh - 2 * var(--sp-4)); overflow: auto; }
+@media (max-width: 1100px) { .themegrid { grid-template-columns: minmax(0, 1fr); } .themeguide { position: static; max-height: none; overflow: visible; } }
+
+/* Admin > Theme: Logo and Icon side by side (1/2 each); stacked on narrow screens. */
+.halfgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: stretch; }
+@media (max-width: 900px) { .halfgrid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Color cell: picker, code and reset in one thin box. Inner radius = outer radius - padding. */
+.colorcell:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.colorinput::-webkit-color-swatch-wrapper { padding: 0; }
+.colorinput::-webkit-color-swatch { border: 0; border-radius: var(--radius); }
+.colorinput::-moz-color-swatch { border: 0; border-radius: var(--radius); }
+.coloreset:hover:not(:disabled) { color: var(--text); background: var(--hover); }
+.coloreset:active:not(:disabled) { background: var(--active); }
+.coloreset:disabled { opacity: 0.4; cursor: default; }
+
+/* File picker: the browser button is restyled to match .btn; inner radius = outer radius - padding. */
+input[type="file"].input:hover::file-selector-button { border-color: var(--text-muted); }
+input[type="file"].input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Logo and icon: square preview of the one in use, left of the file picker. */
+.brandpreview img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* Logo and icon: preview takes 1/4 of the card (square), description and file picker take the rest. */
+.brandrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); gap: var(--sp-4); align-items: start; }
+.brandpreview { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: var(--sp-2); overflow: hidden; background: var(--bg); border: var(--border-width) solid var(--border); border-radius: var(--radius-lg); }
+@media (max-width: 600px) { .brandrow { grid-template-columns: minmax(0, 1fr); } .brandpreview { max-width: 120px; } }
+
+.brandghost { width: 50%; height: 50%; color: var(--text-muted); opacity: 0.45; }
+
+/* Style guide preview: the sections inside it are flat, so only the preview box itself is drawn. */
+.themepreview .panel { padding: 0; background: none; border: 0; border-radius: 0; }
+
+/* Native selects: same look as text fields, with a chevron that keeps clear of the edge. */
+select.input { -webkit-appearance: none; -moz-appearance: none; appearance: none; padding: 0 calc(var(--sp-4) + var(--sp-5)) 0 var(--sp-3); cursor: pointer; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+select.input:hover { border-color: var(--text-muted); }
+select.input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* One control height (--control-h) for buttons, fields, selects, color cell and file picker. */
+.colorcell { --inner: calc(var(--control-h) - 2 * var(--sp-1) - 2 * var(--border-width)); box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--sp-1); height: var(--control-h); padding: var(--sp-1); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.colorinput { -webkit-appearance: none; appearance: none; width: var(--inner); height: var(--inner); padding: 0; background: none; border: 0; border-radius: var(--radius); cursor: pointer; flex: none; }
+.colorcode { width: 8ch; height: var(--inner); padding: 0 var(--sp-2); font: inherit; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text); background: none; border: 0; outline: 0; }
+.coloreset { display: inline-flex; align-items: center; justify-content: center; width: var(--inner); height: var(--inner); padding: 0; flex: none; color: var(--text-muted); background: none; border: 0; border-radius: var(--radius); cursor: pointer; }
+input[type="file"].input { --inner: calc(var(--control-h) - 2 * var(--sp-1) - 2 * var(--border-width)); box-sizing: border-box; display: flex; align-items: center; flex: 1 1 220px; min-width: 0; height: var(--control-h); padding: var(--sp-1); color: var(--text-muted); font-size: var(--fs-sm); cursor: pointer; }
+input[type="file"].input::file-selector-button { -webkit-appearance: none; appearance: none; height: var(--inner); margin: 0 var(--sp-3) 0 0; padding: 0 var(--sp-3); font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); cursor: pointer; }
+input[type="file"].input::-webkit-file-upload-button { -webkit-appearance: none; height: var(--inner); margin: 0 var(--sp-3) 0 0; padding: 0 var(--sp-3); font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); cursor: pointer; }
+select.input, .input { box-sizing: border-box; }
+/* Color table: room around each color cell. */
+.colortable td, .colortable th { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.colortable td .colorcell { margin: var(--sp-1) 0; }
+
+/* Buttons are exactly one control height, whatever their text or icon. */
+.btn { box-sizing: border-box; height: var(--control-h); line-height: 1; white-space: nowrap; }
+.numsearch-side .btn { height: auto; }
+
+/* Style guide color swatches: 3 columns. */
+.swatchgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+
+/* The Search button is the one big button: as tall as the number boxes. */
+.digitrow .numsearch-go { height: auto; }
+
+/* Prize numbers you can click to fill the search boxes. */
+.pickable { font-family: inherit; color: inherit; background: none; border: 0; padding: 0 var(--sp-2); border-radius: var(--radius); cursor: pointer; }
+.pickable:hover { background: var(--hover); }
+.pickable:active { background: var(--active); }
+.pickable:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+.numgrid li .pickable { width: 100%; font-size: inherit; font-weight: inherit; letter-spacing: inherit; font-variant-numeric: inherit; }
+.prizenum.pickable { background: none; }
+.prizenum.hit.pickable { background: var(--warning); color: var(--bg); padding: 0 var(--sp-3); border-radius: var(--radius); }
+.prizenum.hit.order.pickable { background: var(--up); }
+
+/* Hover and pressed colors (editable in Admin > Theme > States). Colored highlights just dim a little. */
+.btn:not(.primary):hover:not([disabled]) { background: var(--hover); }
+.btn:not(.primary):active:not([disabled]) { background: var(--active); }
+.prizenum.hit.pickable:hover, .prizenum.hit.pickable:active { opacity: 0.85; }
+
+/* Primary buttons: hover color is editable in Admin > Theme > Brand. */
+.btn.primary:hover:not([disabled]) { background: var(--brand-primary-hover); border-color: var(--brand-primary-hover); color: var(--brand-primary-hover-text); }
+.btn.primary:active:not([disabled]) { filter: brightness(0.92); }
+
+/* Numbers in the search results are plain text color; borders and boxes keep the green and red. */
+.numpill { color: var(--text); }
+.numresult > .tiercounts li strong, .numresult > .tiercounts li.zero strong { color: var(--text); }
+.wingroup .tiercounts li:not(.sel), .zerogroup .tiercounts li { color: var(--text); }
+.wingroup .tiercounts li:not(.sel) .muted, .wingroup .tiercounts li:not(.sel) strong,
+.zerogroup .tiercounts li .muted, .zerogroup .tiercounts li strong { color: var(--text); }
+
+/* The count at the right of each chip sits in a circle, outlined in the same color as the group border. */
+.wingroup .tiercounts li strong, .zerogroup .tiercounts li strong { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 var(--sp-1); border: var(--border-width) solid; border-radius: 999px; font-variant-numeric: tabular-nums; line-height: 1; }
+.wingroup .tiercounts li:not(.sel) strong { border-color: var(--up); }
+.zerogroup .tiercounts li strong { border-color: var(--down); }
+.wingroup .tiercounts li .chipbtn, .zerogroup .tiercounts li .chipbtn { align-items: center; }
+.wingroup .tiercounts li.sel strong { border-color: var(--bg); }
+
+/* Count circles are solid: green for winners, red for losers, dark text on top. */
+.wingroup .tiercounts li:not(.sel) strong { background: var(--up); border-color: var(--up); color: var(--bg); }
+.zerogroup .tiercounts li strong { background: var(--down); border-color: var(--down); color: var(--bg); }
+.wingroup .tiercounts li.sel strong { background: var(--bg); border-color: var(--bg); color: var(--up); }
+
+.basisnote { margin: 0; font-size: var(--fs-sm); }
+
+.rangenote { margin: 0; font-size: var(--fs-sm); }

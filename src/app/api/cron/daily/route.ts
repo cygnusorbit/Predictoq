@@ -26,6 +26,7 @@ async function handle(request: Request): Promise<Response> {
           status: out.ok ? "ok" : "failed",
           newFlags: out.newFlags,
           telegramSent: out.telegramSent,
+          picks: out.picks,
           collectors: out.results.map((r) => ({ name: r.collector, status: r.status, rowsAdded: r.rowsAdded })),
         },
         { status: out.ok ? 200 : 500, headers: { "cache-control": "no-store" } },

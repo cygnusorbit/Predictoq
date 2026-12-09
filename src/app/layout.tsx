@@ -25,7 +25,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       : undefined;
   return (
     <html lang={locale} data-theme={brand.mode} style={style}>
-      <body>{children}</body>
+      <body>
+        {brand.css ? <style dangerouslySetInnerHTML={{ __html: brand.css }} /> : null}
+        {children}
+      </body>
     </html>
   );
 }

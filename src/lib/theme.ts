@@ -43,16 +43,100 @@ export function textOn(primary: string): { css: string; ratio: number } {
 
 export type PrimaryCheck = { ok: true; textCss: string; textRatio: number; uiRatio: number } | { ok: false; error: string };
 
-/** A primary color is refused when its button text or the color itself would be hard to read. */
-export function checkPrimary(primary: string, mode: Mode): PrimaryCheck {
+/** A primary color is refused when its button text or the color itself would be hard to read. `bg` is the page background to test against (default: the built-in one). */
+export function checkPrimary(primary: string, mode: Mode, bg: string = MODE_BG[mode]): PrimaryCheck {
   if (!isHexColor(primary)) return { ok: false, error: "Primary color must look like #5b8def" };
   const text = textOn(primary);
   if (text.ratio < MIN_TEXT_CONTRAST) {
     return { ok: false, error: `Button text on this color has contrast ${text.ratio.toFixed(1)}:1. It needs at least ${MIN_TEXT_CONTRAST}:1.` };
   }
-  const ui = contrastRatio(primary, MODE_BG[mode]);
+  const ui = contrastRatio(primary, bg);
   if (ui < MIN_UI_CONTRAST) {
     return { ok: false, error: `This color against the ${mode} background has contrast ${ui.toFixed(1)}:1. It needs at least ${MIN_UI_CONTRAST}:1.` };
   }
   return { ok: true, textCss: text.css, textRatio: text.ratio, uiRatio: ui };
+}
+
+export type ColorToken = {
+  /** Short name used in setting keys: theme.dark.<name> and theme.light.<name>. */
+  name: string;
+  cssVar: string;
+  label: string;
+  help: string;
+  group: "Brand" | "Status" | "Surfaces" | "States" | "Text";
+  /** Built-in values. A test keeps these equal to src/styles/tokens.css. */
+  dark: string;
+  light: string;
+};
+
+export const COLOR_GROUPS = ["Brand", "Status", "Surfaces", "States", "Text"] as const;
+
+/** Every color an admin can change per mode. Primary is separate: one value for both modes. */
+export const COLOR_TOKENS: ColorToken[] = [
+  { name: "secondary", cssVar: "--brand-secondary", label: "Secondary color", help: "Highlights, such as matched numbers and chips.", group: "Brand", dark: "#2dd4bf", light: "#0f9d8a" },
+  { name: "primaryHover", cssVar: "--brand-primary-hover", label: "Primary button hover", help: "Primary buttons (Search, Save, Upload) while the pointer is over them.", group: "Brand", dark: "#7aa2f2", light: "#2f5fc2" },
+  { name: "up", cssVar: "--up", label: "Up / good", help: "Gains, wins, success and the Official data badge.", group: "Status", dark: "#2ebd85", light: "#0f9d6b" },
+  { name: "down", cssVar: "--down", label: "Down / problem", help: "Losses, errors and zero counts.", group: "Status", dark: "#f6465d", light: "#d6283f" },
+  { name: "warning", cssVar: "--warning", label: "Warning", help: "Cautions and watch items.", group: "Status", dark: "#f0b429", light: "#b7791f" },
+  { name: "info", cssVar: "--info", label: "Info", help: "Neutral information.", group: "Status", dark: "#5b8def", light: "#3a6fd8" },
+  { name: "bg", cssVar: "--bg", label: "Page background", help: "Behind everything.", group: "Surfaces", dark: "#0b0e13", light: "#f5f6f8" },
+  { name: "surface", cssVar: "--surface", label: "Panel", help: "Panels and cards.", group: "Surfaces", dark: "#12161d", light: "#ffffff" },
+  { name: "surface2", cssVar: "--surface-2", label: "Raised panel", help: "Fields, chips and rows on a panel.", group: "Surfaces", dark: "#181d26", light: "#eef0f4" },
+  { name: "border", cssVar: "--border", label: "Border", help: "Thin lines around panels and fields.", group: "Surfaces", dark: "#252b36", light: "#d9dde5" },
+  { name: "hover", cssVar: "--hover", label: "Hover", help: "Background when the pointer is over a button or clickable number.", group: "States", dark: "#1f2530", light: "#e4e7ed" },
+  { name: "active", cssVar: "--active", label: "Pressed", help: "Background while a button or clickable number is pressed.", group: "States", dark: "#2a313d", light: "#d6dae2" },
+  { name: "text", cssVar: "--text", label: "Text", help: "Main text.", group: "Text", dark: "#e8ebf0", light: "#14181f" },
+  { name: "textMuted", cssVar: "--text-muted", label: "Muted text", help: "Labels and notes.", group: "Text", dark: "#8b94a3", light: "#5b6574" },
+];
+
+export type ColorSet = Record<string, string>;
+
+export const colorKey = (mode: Mode, name: string): string => `theme.${mode}.${name}`;
+
+export function defaultColors(mode: Mode): ColorSet {
+  return Object.fromEntries(COLOR_TOKENS.map((t) => [t.name, t[mode]]));
+}
+
+const MODES: Mode[] = ["dark", "light"];
+const labelOf = (name: string): string => COLOR_TOKENS.find((t) => t.name === name)?.label ?? name;
+
+/** Readability problems for one mode, as plain sentences. Empty means the colors are fine to save. */
+export function colorIssues(mode: Mode, colors: ColorSet, primary: string): string[] {
+  const all: ColorSet = { ...defaultColors(mode), ...colors };
+  const issues: string[] = [];
+  for (const [name, value] of Object.entries(all)) {
+    if (!isHexColor(value)) issues.push(`${mode}: ${labelOf(name)} is not a color like #5b8def.`);
+  }
+  if (!isHexColor(primary)) issues.push("Primary color is not a color like #5b8def.");
+  if (issues.length > 0) return issues;
+  const need = (fg: string, bg: string, min: number): void => {
+    const ratio = contrastRatio(all[fg] ?? "", all[bg] ?? "");
+    if (ratio < min) issues.push(`${mode}: ${labelOf(fg)} on ${labelOf(bg).toLowerCase()} has contrast ${ratio.toFixed(1)}:1. It needs at least ${min}:1.`);
+  };
+  for (const bg of ["bg", "surface", "surface2"]) {
+    need("text", bg, MIN_TEXT_CONTRAST);
+    need("textMuted", bg, MIN_TEXT_CONTRAST);
+  }
+  for (const bg of ["hover", "active"]) need("text", bg, MIN_TEXT_CONTRAST);
+  for (const fg of ["secondary", "primaryHover", "up", "down", "warning", "info"]) need(fg, "bg", MIN_UI_CONTRAST);
+  const check = checkPrimary(primary, mode, all.bg);
+  if (!check.ok) issues.push(`${mode}: ${check.error}`);
+  return issues;
+}
+
+/** CSS that applies the saved colors on top of tokens.css. Values are checked as hex again here. */
+export function themeCss(overrides: Record<Mode, ColorSet>): string {
+  const blocks: string[] = [];
+  for (const mode of MODES) {
+    const decl: string[] = [];
+    for (const t of COLOR_TOKENS) {
+      const v = overrides[mode][t.name];
+      if (v === undefined || !isHexColor(v)) continue;
+      decl.push(`${t.cssVar}:${v}`);
+      if (t.name === "secondary") decl.push(`--brand-secondary-text:${textOn(v).css}`);
+      if (t.name === "primaryHover") decl.push(`--brand-primary-hover-text:${textOn(v).css}`);
+    }
+    if (decl.length > 0) blocks.push(`:root:root[data-theme="${mode}"]{${decl.join(";")}}`);
+  }
+  return blocks.join("\n");
 }

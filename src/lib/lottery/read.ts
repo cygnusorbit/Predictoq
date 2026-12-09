@@ -1,0 +1,188 @@
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
+import { getDb } from "@/lib/db/client";
+import { lotteryDraws, lotteryGames, lotteryPickSets, lotteryResults } from "@/lib/db/schema";
+import type { GameCode } from "@/lib/lottery/normalize";
+import { buildDrawView, parsePickNumbers, type DrawView, type PickView, type StoredResult } from "@/lib/lottery/view";
+
+async function gameIdOf(code: GameCode): Promise<number | null> {
+  const [g] = await getDb().select().from(lotteryGames).where(eq(lotteryGames.code, code));
+  return g?.id ?? null;
+}
+
+/** Newest draws first. `tiers` picks which prize tiers come back (default: the summary tiers). */
+export async function getRecentDraws(code: GameCode, limit: number, tiers?: string[], offset = 0): Promise<DrawView[]> {
+  const db = getDb();
+  const gid = await gameIdOf(code);
+  if (gid === null) return [];
+  const draws = await db
+    .select()
+    .from(lotteryDraws)
+    .where(eq(lotteryDraws.gameId, gid))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id))
+    .limit(limit)
+    .offset(offset);
+  if (draws.length === 0) return [];
+  const rows = await db.select().from(lotteryResults).where(inArray(lotteryResults.drawId, draws.map((d) => d.id)));
+  const byDraw = new Map<number, StoredResult[]>();
+  for (const r of rows) byDraw.set(r.drawId, [...(byDraw.get(r.drawId) ?? []), { tier: r.tier, position: r.position, value: r.value }]);
+  return draws.map((d) => buildDrawView(code, d.drawKey, d.drawDate, d.details, byDraw.get(d.id) ?? [], tiers));
+}
+
+export async function getDrawCount(code: GameCode): Promise<number> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return 0;
+  const [row] = await getDb().select({ n: sql<number>`count(*)` }).from(lotteryDraws).where(eq(lotteryDraws.gameId, gid));
+  return Number(row?.n ?? 0);
+}
+
+/** Oldest and newest stored draw date for a game, or null when nothing is stored. */
+export async function getDrawRange(code: GameCode): Promise<{ from: string; to: string } | null> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return null;
+  const [row] = await getDb()
+    .select({ from: sql<string | null>`min(${lotteryDraws.drawDate})`, to: sql<string | null>`max(${lotteryDraws.drawDate})` })
+    .from(lotteryDraws)
+    .where(eq(lotteryDraws.gameId, gid));
+  return row?.from && row?.to ? { from: String(row.from).slice(0, 10), to: String(row.to).slice(0, 10) } : null;
+}
+
+/** How many times each main TOTO number was drawn, over every stored draw. */
+export async function getTotoFrequency(): Promise<{ draws: number; counts: Map<number, number> }> {
+  const gid = await gameIdOf("sg_toto");
+  if (gid === null) return { draws: 0, counts: new Map() };
+  const rows = await getDb()
+    .select({ value: lotteryResults.value, n: sql<number>`count(*)` })
+    .from(lotteryResults)
+    .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
+    .where(and(eq(lotteryDraws.gameId, gid), eq(lotteryResults.tier, "main")))
+    .groupBy(lotteryResults.value);
+  const counts = new Map<number, number>();
+  for (const r of rows) counts.set(Number(r.value), Number(r.n));
+  return { draws: await getDrawCount("sg_toto"), counts };
+}
+
+export type PickRecord = { scored: number; avgMatched: number | null };
+
+/** How our earlier locked lists did. Only lists already scored against an official result count. */
+export async function getPickRecord(code: GameCode): Promise<PickRecord> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return { scored: 0, avgMatched: null };
+  const [row] = await getDb()
+    .select({ n: sql<number>`count(${lotteryPickSets.matched})`, avg: sql<string | null>`avg(${lotteryPickSets.matched})` })
+    .from(lotteryPickSets)
+    .where(and(eq(lotteryPickSets.gameId, gid), isNotNull(lotteryPickSets.matched)));
+  const scored = Number(row?.n ?? 0);
+  return { scored, avgMatched: scored > 0 && row?.avg != null ? Number(row.avg) : null };
+}
+
+export type MethodRecord = { method: string; scored: number; avgMatched: number };
+
+export async function getRecordByMethod(code: GameCode): Promise<MethodRecord[]> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return [];
+  const rows = await getDb()
+    .select({ method: lotteryPickSets.method, n: sql<number>`count(${lotteryPickSets.matched})`, avg: sql<string | null>`avg(${lotteryPickSets.matched})` })
+    .from(lotteryPickSets)
+    .where(and(eq(lotteryPickSets.gameId, gid), isNotNull(lotteryPickSets.matched)))
+    .groupBy(lotteryPickSets.method);
+  return rows.filter((r) => r.avg != null).map((r) => ({ method: r.method, scored: Number(r.n), avgMatched: Number(r.avg) }));
+}
+
+function toPick(r: typeof lotteryPickSets.$inferSelect): PickView {
+  return { id: r.id, targetDate: r.targetDate, method: r.method, numbers: parsePickNumbers(r.numbers), reason: r.reason, lockedAt: r.lockedAt, matched: r.matched };
+}
+
+/** Locked lists for draws on or after `fromDate` (YYYY-MM-DD), soonest first. */
+export async function getUpcomingPicks(code: GameCode, fromDate: string, limit = 30): Promise<PickView[]> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return [];
+  const rows = await getDb()
+    .select()
+    .from(lotteryPickSets)
+    .where(and(eq(lotteryPickSets.gameId, gid), gte(lotteryPickSets.targetDate, fromDate)))
+    .orderBy(lotteryPickSets.targetDate, lotteryPickSets.id)
+    .limit(limit);
+  return rows.map(toPick);
+}
+
+/** Locked lists made for these draw dates, grouped by date. */
+export async function getPicksForDates(code: GameCode, dates: string[]): Promise<Map<string, PickView[]>> {
+  const out = new Map<string, PickView[]>();
+  const gid = await gameIdOf(code);
+  if (gid === null || dates.length === 0) return out;
+  const rows = await getDb()
+    .select()
+    .from(lotteryPickSets)
+    .where(and(eq(lotteryPickSets.gameId, gid), inArray(lotteryPickSets.targetDate, dates)))
+    .orderBy(lotteryPickSets.id);
+  for (const r of rows) out.set(r.targetDate, [...(out.get(r.targetDate) ?? []), toPick(r)]);
+  return out;
+}
+
+/** Draw numbers and dates only, newest first. Used by the draw dropdown. */
+export async function getDrawList(code: GameCode, limit: number): Promise<Array<{ drawKey: string; drawDate: string }>> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return [];
+  const rows = await getDb()
+    .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate })
+    .from(lotteryDraws)
+    .where(eq(lotteryDraws.gameId, gid))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id))
+    .limit(limit);
+  return rows;
+}
+
+/** One stored draw by its key (draw number, or the date for Thailand). Null when there is none. */
+export async function getDrawByKey(code: GameCode, key: string, tiers?: string[]): Promise<DrawView | null> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return null;
+  const db = getDb();
+  const [d] = await db.select().from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.drawKey, key)));
+  if (!d) return null;
+  const rows = await db.select().from(lotteryResults).where(eq(lotteryResults.drawId, d.id));
+  return buildDrawView(code, d.drawKey, d.drawDate, d.details, rows.map((r) => ({ tier: r.tier, position: r.position, value: r.value })), tiers);
+}
+
+/** The key of the draw held on a date (YYYY-MM-DD), or null. */
+export async function getDrawKeyByDate(code: GameCode, date: string): Promise<string | null> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return null;
+  const [row] = await getDb()
+    .select({ drawKey: lotteryDraws.drawKey })
+    .from(lotteryDraws)
+    .where(and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.drawDate, date)))
+    .limit(1);
+  return row?.drawKey ?? null;
+}
+
+/** Keys of the draw just before and just after a draw date, for the older / newer buttons. */
+export async function getNeighbourKeys(code: GameCode, drawDate: string): Promise<{ older: string | null; newer: string | null }> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return { older: null, newer: null };
+  const db = getDb();
+  const [older] = await db.select({ k: lotteryDraws.drawKey }).from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), lt(lotteryDraws.drawDate, drawDate))).orderBy(desc(lotteryDraws.drawDate)).limit(1);
+  const [newer] = await db.select({ k: lotteryDraws.drawKey }).from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), gt(lotteryDraws.drawDate, drawDate))).orderBy(asc(lotteryDraws.drawDate)).limit(1);
+  return { older: older?.k ?? null, newer: newer?.k ?? null };
+}
+
+export type NumberHit = { drawKey: string; drawDate: string; tier: string; value: string };
+export type NumberSearch = { draws: number; prizes: number; hits: NumberHit[] };
+
+/** Every prize a 4-digit number has won, newest first, with the stored draw and prize counts needed for the chance note. */
+export async function searchFourD(values: string[]): Promise<NumberSearch | null> {
+  const gid = await gameIdOf("sg_4d");
+  if (gid === null) return null;
+  const db = getDb();
+  const hits = await db
+    .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
+    .from(lotteryResults)
+    .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
+    .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.value, values)))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
+  const [p] = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(lotteryResults)
+    .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
+    .where(eq(lotteryDraws.gameId, gid));
+  return { draws: await getDrawCount("sg_4d"), prizes: Number(p?.n ?? 0), hits };
+}

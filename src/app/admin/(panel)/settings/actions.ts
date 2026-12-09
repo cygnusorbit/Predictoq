@@ -5,17 +5,22 @@ import { revalidatePath } from "next/cache";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings, saveSetting } from "@/lib/settings";
-import { checkAccuracyRange, HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+import { checkAccuracyRange, groupSlug, HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
 
 export async function saveSettings(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
   const intent = String(formData.get("intent") ?? "save");
+  const wanted = String(formData.get("tab") ?? "");
+  const tab = SETTING_DEFS.some((d) => !HIDDEN_GROUPS.includes(d.group) && groupSlug(d.group) === wanted) ? wanted : "";
+  const tabQuery = tab ? `&tab=${tab}` : "";
   const stored = await getStoredSettings();
   const errors: string[] = [];
   const changes: { key: string; value: string; before: string; asDefault: boolean }[] = [];
 
   for (const def of SETTING_DEFS) {
     if (HIDDEN_GROUPS.includes(def.group)) continue;
+    // Reset only touches the open tab; saving only touches the fields that were sent.
+    if (intent === "reset" && tab && groupSlug(def.group) !== tab) continue;
     const before = stored.get(def.key)?.value ?? def.factory;
     let next: string;
     if (intent === "reset") {
@@ -42,7 +47,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
     if (rangeError) errors.push(rangeError);
   }
 
-  if (errors.length > 0) redirect(`/admin/settings?error=${encodeURIComponent(errors.join(" | "))}`);
+  if (errors.length > 0) redirect(`/admin/settings?error=${encodeURIComponent(errors.join(" | "))}${tabQuery}`);
 
   for (const c of changes) {
     const row = stored.get(c.key);
@@ -53,5 +58,5 @@ export async function saveSettings(formData: FormData): Promise<void> {
     else if (c.asDefault && row?.adminDefault !== c.value) await writeAudit(actor.email, "setting_default", c.key, c.value);
   }
   revalidatePath("/", "layout");
-  redirect(`/admin/settings?saved=${intent}`);
+  redirect(`/admin/settings?saved=${intent}${tabQuery}`);
 }

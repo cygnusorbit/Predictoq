@@ -1,3 +1,5 @@
+import { COLOR_TOKENS } from "@/lib/theme";
+
 export type SettingDef = {
   key: string;
   group: string;
@@ -22,16 +24,32 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "site.sparklines", group: "Site", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
   { key: "modules.markets", group: "Modules", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
   { key: "modules.library", group: "Modules", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
+  { key: "modules.lottery", group: "Modules", label: "Lottery pages", description: "Turns the Lottery pages on or off. Keep off until the data is loaded.", kind: "bool", factory: "0" },
+  { key: "lottery.picksSchedule", group: "Lottery picks", label: "Make pick lists", description: "When the daily job locks new data-only lists for upcoming TOTO draws. Weekly locks them on Mondays. Earlier lists are still scored every day unless this is off.", kind: "choice", factory: "daily", options: ["off", "daily", "weekly"] },
+  { key: "lottery.picksDraws", group: "Lottery picks", label: "Draws ahead", description: "How many upcoming draws get lists. TOTO is drawn on Monday and Thursday.", kind: "number", factory: "2", min: 1, max: 6, unit: "draws" },
+  { key: "lottery.picksSets", group: "Lottery picks", label: "Lists per draw", description: "How many lists of six numbers are locked for each draw.", kind: "number", factory: "3", min: 1, max: 10, unit: "lists" },
   { key: "alerts.threshold", group: "Alerts and accuracy", label: "Minimum accuracy", description: "Past accuracy a pattern must reach before an alert is considered.", kind: "number", factory: "90", min: 50, max: 99, unit: "%", note: "Used when alerts are built" },
   { key: "alerts.maxAccuracy", group: "Alerts and accuracy", label: "Maximum accuracy", description: "An alert fires only when past accuracy is between the minimum and this value. Leave at 100 for no upper limit.", kind: "number", factory: "100", min: 51, max: 100, unit: "%", note: "Used when alerts are built" },
   { key: "alerts.minCases", group: "Alerts and accuracy", label: "Minimum past cases", description: "A pattern needs at least this many past cases.", kind: "number", factory: "30", min: 10, max: 1000, note: "Used when alerts are built" },
   { key: "scanner.testYears", group: "Alerts and accuracy", label: "Unseen test years", description: "Years of history kept unseen when testing a pattern.", kind: "number", factory: "5", min: 1, max: 40, unit: "years", note: "Used by the scan report" },
   { key: "scanner.windowYears", group: "Alerts and accuracy", label: "History window", description: "How many past years the scanner searches for similar days before each test day.", kind: "number", factory: "15", min: 1, max: 40, unit: "years", note: "Used by the scan report" },
   { key: "admin.sessionMinutes", group: "Team sign-in", label: "Admin session length", description: "Minutes before a team member must sign in again.", kind: "number", factory: "480", min: 15, max: 1440, unit: "minutes" },
-  { key: "admin.twoStep", group: "Team sign-in", label: "Require two-step sign-in", description: "Team members without an authenticator app are sent to set it up before they can use the admin area. Members who set it up always give a code.", kind: "bool", factory: "1" },
+  { key: "admin.twoStep", group: "Team sign-in", label: "Require two-step sign-in", description: "Off by default. When on, team members without an authenticator app are sent to set it up before they can use the admin area. Members who set it up always give a code at sign-in, and can turn their own two-step off with their password.", kind: "bool", factory: "0" },
   { key: "lang.th", group: "Languages", label: "Thai", description: "Shows the Thai language switch on public pages.", kind: "bool", factory: "1", note: "Draft translation, needs a native review" },
   { key: "theme.appName", group: "Theme", label: "App name", description: "Shown as the text wordmark until a logo is uploaded.", kind: "text", factory: "Predictoq", maxLen: 40 },
   { key: "theme.primary", group: "Theme", label: "Primary color", description: "Buttons, active tabs and the toggle. Must stay readable.", kind: "text", factory: "#5b8def", pattern: "^#[0-9a-fA-F]{6}$" },
+  ...(["dark", "light"] as const).flatMap((mode) =>
+    COLOR_TOKENS.map((c): SettingDef => ({
+      key: `theme.${mode}.${c.name}`,
+      group: "Theme",
+      label: `${c.label} (${mode})`,
+      description: c.help,
+      kind: "text",
+      factory: c[mode],
+      maxLen: 7,
+      pattern: "^#[0-9a-fA-F]{6}$",
+    })),
+  ),
   { key: "theme.mode", group: "Theme", label: "Default color mode", description: "The look new visitors get.", kind: "choice", factory: "dark", options: ["dark", "light"] },
   { key: "theme.logoMaxKb", group: "Theme", label: "Largest logo file", description: "Uploads above this size are refused.", kind: "number", factory: "200", min: 20, max: 900, unit: "KB" },
   { key: "login.telegram", group: "Customer login", label: "Telegram login", description: "Let customers sign in with Telegram.", kind: "bool", factory: "0", note: "Not connected yet" },
@@ -61,7 +79,7 @@ export function validateSetting(def: SettingDef, raw: string): Validation {
     if (value.length === 0) return { ok: false, error: `${def.label}: cannot be empty` };
     if (def.maxLen !== undefined && value.length > def.maxLen) return { ok: false, error: `${def.label}: at most ${def.maxLen} characters` };
     if (def.pattern !== undefined && !new RegExp(def.pattern).test(value)) return { ok: false, error: `${def.label}: not in the expected format` };
-    return { ok: true, value: def.key === "theme.primary" ? value.toLowerCase() : value };
+    return { ok: true, value: def.key === "theme.primary" || /^theme\.(dark|light)\./.test(def.key) ? value.toLowerCase() : value };
   }
   const text = raw.trim();
   if (!/^-?\d+(\.\d+)?$/.test(text)) return { ok: false, error: `${def.label}: must be a number` };
@@ -90,4 +108,9 @@ export function groupedDefs(skip: string[] = []): { group: string; defs: Setting
     else out.push({ group: def.group, defs: [def] });
   }
   return out;
+}
+
+/** URL-safe tab name for a settings group: "Alerts and accuracy" -> "alerts-and-accuracy". */
+export function groupSlug(group: string): string {
+  return group.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }

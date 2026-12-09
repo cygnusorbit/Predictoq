@@ -128,9 +128,9 @@ export function normalize4d(raw: FourDRaw): DrawInput {
     if (typeof v !== "string" || !FOUR.test(v)) throw new LotteryDataError(`${label}: bad ${name} prize`);
     return v;
   };
-  const list = (v: unknown, name: string): string[] => {
-    if (!Array.isArray(v) || v.length !== 10 || v.some((x) => typeof x !== "string" || !FOUR.test(x))) {
-      throw new LotteryDataError(`${label}: need 10 ${name} numbers`);
+  const list = (v: unknown, name: string, fits: (n: number) => boolean, rule: string): string[] => {
+    if (!Array.isArray(v) || !fits(v.length) || v.some((x) => typeof x !== "string" || !FOUR.test(x))) {
+      throw new LotteryDataError(`${label}: need ${rule} ${name} numbers`);
     }
     return v as string[];
   };
@@ -138,8 +138,8 @@ export function normalize4d(raw: FourDRaw): DrawInput {
     { tier: "first", position: 1, value: single(raw.first, "first"), prizeAmount: null },
     { tier: "second", position: 1, value: single(raw.second, "second"), prizeAmount: null },
     { tier: "third", position: 1, value: single(raw.third, "third"), prizeAmount: null },
-    ...list(raw.starter, "starter").map((value, i) => ({ tier: "starter", position: i + 1, value, prizeAmount: null })),
-    ...list(raw.consolation, "consolation").map((value, i) => ({ tier: "consolation", position: i + 1, value, prizeAmount: null })),
+    ...list(raw.starter, "starter", (n) => n >= 2 && n <= 20 && n % 2 === 0, "an even count (2 to 20) of").map((value, i) => ({ tier: "starter", position: i + 1, value, prizeAmount: null })),
+    ...list(raw.consolation, "consolation", (n) => n === 10, "10").map((value, i) => ({ tier: "consolation", position: i + 1, value, prizeAmount: null })),
   ];
   return { gameCode: "sg_4d", drawKey: key, drawDate: parseSingaporeDate(raw.date), details: {}, results };
 }

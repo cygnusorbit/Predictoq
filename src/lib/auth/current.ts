@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { can, isRole, isTeamRole, type Permission, type Role } from "@/lib/auth/roles";
 import { SESSION_COOKIE, readSecret, verifySession } from "@/lib/auth/session";
+import { twoStepApplies } from "@/lib/auth/twoStepMode";
 import { getSettingValues } from "@/lib/settings";
 
 export type CurrentUser = { id: number; email: string; name: string; role: Role; totpEnabled: boolean };
@@ -32,7 +33,7 @@ export async function requirePermission(permission: Permission): Promise<Current
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
   // When the team requires two-step, nobody gets past this point without it set up.
-  if (!user.totpEnabled && (await getSettingValues())["admin.twoStep"] === "1") redirect("/admin/security?required=1");
+  if (twoStepApplies() && !user.totpEnabled && (await getSettingValues())["admin.twoStep"] === "1") redirect("/admin/security?required=1");
   if (!can(user.role, permission)) redirect(permission === "admin.view" ? "/admin/login" : "/admin?denied=1");
   return user;
 }

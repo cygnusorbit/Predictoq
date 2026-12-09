@@ -64,6 +64,11 @@ describe("4D", () => {
     expect(() => normalize4d({ ...raw, first: "437" })).toThrow(/first/);
     expect(() => normalize4d({ ...raw, starter: TEN.slice(0, 9) })).toThrow(/starter/);
   });
+  it("accepts the shorter starter lists of the early years but not 10 consolation short", () => {
+    const early = normalize4d({ ...raw, starter: TEN.slice(0, 6) });
+    expect(early.results).toHaveLength(19);
+    expect(() => normalize4d({ ...raw, consolation: TEN.slice(0, 8) })).toThrow(/consolation/);
+  });
 });
 
 function thai(): Parameters<typeof normalizeThai>[0] {

@@ -12,3 +12,6 @@ export const BookIcon = () => (
 export const UserIcon = () => (
   <svg {...base}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0116 0" /></svg>
 );
+export const TicketIcon = () => (
+  <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M9 10h6" /><path d="M9 14h6" /></svg>
+);

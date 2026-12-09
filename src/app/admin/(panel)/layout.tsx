@@ -24,7 +24,6 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           {can(user.role, "settings.edit") ? <NavLink href="/admin/theme">Theme</NavLink> : null}
           {can(user.role, "audit.view") ? <NavLink href="/admin/audit">Audit log</NavLink> : null}
           <NavLink href="/admin/security">Security</NavLink>
-          <Link href="/style-guide">Style Guide</Link>
         </nav>
         <span className="grow" />
         <span className="muted">{user.email} · {user.role}</span>

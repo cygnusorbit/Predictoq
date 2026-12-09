@@ -3,10 +3,16 @@
 [data-theme="dark"] {
   --brand-primary: #5b8def; /* neutral placeholder until the owner chooses */
   --brand-primary-text: #ffffff;
+  --brand-secondary: #2dd4bf; /* highlight color: matched numbers */
+  --brand-secondary-text: #06201c;
+  --brand-primary-hover: #7aa2f2;
+  --brand-primary-hover-text: rgb(0 0 0);
   --bg: #0b0e13;
   --surface: #12161d;
   --surface-2: #181d26;
   --border: #252b36;
+  --hover: #1f2530;
+  --active: #2a313d;
   --text: #e8ebf0;
   --text-muted: #8b94a3;
   --up: #2ebd85;
@@ -33,7 +39,8 @@
   --sp-5: 24px;
   --sp-6: 32px;
   --radius: 4px;
-  --radius-lg: 8px;
+  --radius-lg: var(--radius);
+  --control-h: 36px;
   --border-width: 1px;
   --row-h: 40px;
   --topbar-h: 52px;
@@ -46,10 +53,16 @@
 [data-theme="light"] {
   --brand-primary: #3a6fd8;
   --brand-primary-text: #ffffff;
+  --brand-secondary: #0f9d8a;
+  --brand-secondary-text: #ffffff;
   --bg: #f5f6f8;
   --surface: #ffffff;
   --surface-2: #eef0f4;
   --border: #d9dde5;
+  --brand-primary-hover: #2f5fc2;
+  --brand-primary-hover-text: rgb(255 255 255);
+  --hover: #e4e7ed;
+  --active: #d6dae2;
   --text: #14181f;
   --text-muted: #5b6574;
   --up: #0f9d6b;

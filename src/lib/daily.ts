@@ -4,6 +4,7 @@ import { recordFlags } from "@/lib/checks";
 import { formatHealthNote } from "@/lib/health";
 import { sendTelegram } from "@/lib/notify";
 import { runCollectors } from "@/lib/runner";
+import { runPicksJob } from "@/lib/lottery/picksJob";
 import { createCftcCollector } from "@/lib/collectors/cftc";
 import { createMarsCollector } from "@/lib/collectors/mars";
 import { createNassCollector } from "@/lib/collectors/nass";
@@ -11,6 +12,8 @@ import { CFTC_SERIES, EIA_DAILY_SERIES, EIA_SERIES, MARS_SERIES, NASS_SERIES } f
 
 export type DailyOptions = {
   collectors: Collector[];
+  /** Lock and score the lottery pick lists as part of the run (set from the environment, off in tests). */
+  lotteryPicks?: boolean;
   seriesCodes: string[];
   locale?: string;
   now?: Date;
@@ -23,6 +26,7 @@ export type DailyOutcome = {
   note: string;
   ok: boolean;
   telegramSent: boolean;
+  picks: string;
 };
 
 /** One daily run: collect, check the data, build the health note, send it to Telegram when configured. */
@@ -32,7 +36,8 @@ export async function runDaily(opts: DailyOptions): Promise<DailyOutcome> {
   let newFlags = 0;
   for (const code of opts.seriesCodes) newFlags += await recordFlags(code);
 
-  const note = formatHealthNote(results, newFlags, opts.locale ?? "en");
+  const picks = opts.lotteryPicks ? await runPicksJob(opts.now ?? new Date()) : "";
+  const note = [formatHealthNote(results, newFlags, opts.locale ?? "en"), picks].filter((s) => s !== "").join("\n");
 
   let telegramSent = false;
   if (opts.telegram) {
@@ -43,7 +48,7 @@ export async function runDaily(opts: DailyOptions): Promise<DailyOutcome> {
       telegramSent = false; // A Telegram problem must never hide the data result.
     }
   }
-  return { results, newFlags, note, ok: results.every((r) => r.status === "ok"), telegramSent };
+  return { results, newFlags, note, picks, ok: results.every((r) => r.status === "ok"), telegramSent };
 }
 
 /** Builds the real daily setup from environment variables. */
@@ -57,6 +62,7 @@ export function dailyOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): Daily
     collectors,
     seriesCodes: EIA_DAILY_SERIES,
     locale: env.NOTE_LOCALE ?? "en",
+    lotteryPicks: true,
     telegram:
       env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
         ? { token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }

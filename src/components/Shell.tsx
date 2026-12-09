@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { LangSwitch } from "@/components/LangSwitch";
 import { NavLink } from "@/components/NavLink";
-import { BookIcon, ChartIcon, HomeIcon, UserIcon } from "@/components/Icons";
+import { BookIcon, ChartIcon, HomeIcon, TicketIcon, UserIcon } from "@/components/Icons";
 import { formatChange, formatValue } from "@/lib/marketFormat";
 import type { MarketRow } from "@/lib/marketData";
 import type { Brand } from "@/lib/brand";
@@ -16,11 +16,13 @@ type Props = {
   t: T;
   locale: Locale;
   showLang: boolean;
+  showLottery?: boolean;
+  showAdmin?: boolean;
 };
 
 const TICKER_CODES = ["WTI_SPOT", "HENRY_HUB_SPOT", "ILLINOIS_CORN_CASH_CHICAGO", "CRUDE_STOCKS_US", "NATGAS_STORAGE_L48"];
 
-export function Shell({ children, ticker, brand, t, locale, showLang }: Props) {
+export function Shell({ children, ticker, brand, t, locale, showLang, showLottery = false, showAdmin = false }: Props) {
   const items = TICKER_CODES.map((c) => ticker.find((r) => r.code === c)).filter((r): r is MarketRow => r !== undefined && r.last !== null);
   return (
     <>
@@ -38,9 +40,11 @@ export function Shell({ children, ticker, brand, t, locale, showLang }: Props) {
         <nav className="topnav" aria-label="Main">
           <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
           <NavLink href="/library">{t("app.nav.library")}</NavLink>
+          {showLottery ? <NavLink href="/lottery">{t("app.nav.lottery")}</NavLink> : null}
         </nav>
         <span className="grow" />
         {showLang ? <LangSwitch locale={locale} label={t("app.lang.label")} /> : null}
+        {showAdmin ? <NavLink href="/admin">{t("app.nav.admin")}</NavLink> : null}
         <NavLink href="/login">{t("app.nav.account")}</NavLink>
       </header>
       {items.length > 0 ? (
@@ -63,6 +67,7 @@ export function Shell({ children, ticker, brand, t, locale, showLang }: Props) {
             <NavLink href="/" exact>{t("app.nav.home")}</NavLink>
             <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
             <NavLink href="/library">{t("app.nav.library")}</NavLink>
+            {showLottery ? <NavLink href="/lottery">{t("app.nav.lottery")}</NavLink> : null}
           </nav>
         </aside>
         <main className="main">
@@ -74,6 +79,7 @@ export function Shell({ children, ticker, brand, t, locale, showLang }: Props) {
         <NavLink href="/" exact><HomeIcon />{t("app.nav.home")}</NavLink>
         <NavLink href="/markets"><ChartIcon />{t("app.nav.markets")}</NavLink>
         <NavLink href="/library"><BookIcon />{t("app.nav.library")}</NavLink>
+        {showLottery ? <NavLink href="/lottery"><TicketIcon />{t("app.nav.lottery")}</NavLink> : null}
         <NavLink href="/login"><UserIcon />{t("app.nav.account")}</NavLink>
       </nav>
     </>

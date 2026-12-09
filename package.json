@@ -1,6 +1,6 @@
 {
   "name": "predictoq",
-  "version": "0.0.23",
+  "version": "0.0.24",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "check-futures": "tsx scripts/check-futures.ts",
     "scan-report": "tsx scripts/scan-report.ts",
     "import-lottery": "tsx scripts/import-lottery.ts",
+    "make-picks": "tsx scripts/make-picks.ts",
     "create-owner": "tsx scripts/create-owner.ts",
     "reset-two-step": "tsx scripts/reset-two-step.ts"
   },

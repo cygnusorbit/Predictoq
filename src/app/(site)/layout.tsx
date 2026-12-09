@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Shell } from "@/components/Shell";
+import { getCurrentUser } from "@/lib/auth/current";
 import { getBrand } from "@/lib/brand";
 import { getMarketRows } from "@/lib/marketData";
 import { getSettingValues } from "@/lib/settings";
@@ -20,8 +21,9 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     );
   }
   const ticker = s["site.ticker"] === "1" ? await getMarketRows() : [];
+  const showAdmin = (await getCurrentUser()) !== null;
   return (
-    <Shell ticker={ticker} brand={brand} t={t} locale={locale} showLang={s["lang.th"] === "1"}>
+    <Shell ticker={ticker} brand={brand} t={t} locale={locale} showLang={s["lang.th"] === "1"} showLottery={s["modules.lottery"] === "1" || showAdmin} showAdmin={showAdmin}>
       {children}
     </Shell>
   );

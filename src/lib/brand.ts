@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { brandAssets } from "@/lib/db/schema";
 import { getSettingValues, getStoredSettings } from "@/lib/settings";
-import { checkPrimary, type Mode } from "@/lib/theme";
+import { checkPrimary, colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, defaultColors, isHexColor, MODE_BG, themeCss, type ColorSet, type Mode } from "@/lib/theme";
 import { toDbTime } from "@/lib/time";
 import type { AssetKind } from "@/lib/brandAsset";
 
@@ -15,6 +15,8 @@ export type Brand = {
   primaryText: string | null;
   logoId: number | null;
   iconId: number | null;
+  /** CSS for saved color overrides. Empty when nothing was changed. */
+  css: string;
 };
 
 async function activeId(kind: AssetKind): Promise<number | null> {
@@ -31,7 +33,18 @@ export const getBrand = cache(async (): Promise<Brand> => {
   const [values, stored] = await Promise.all([getSettingValues(), getStoredSettings()]);
   const mode: Mode = values["theme.mode"] === "light" ? "light" : "dark";
   const savedPrimary = stored.get("theme.primary")?.value ?? null;
-  const check = savedPrimary ? checkPrimary(savedPrimary, mode) : null;
+  const bgNow = stored.get(colorKey(mode, "bg"))?.value;
+  const check = savedPrimary ? checkPrimary(savedPrimary, mode, bgNow && isHexColor(bgNow) ? bgNow : MODE_BG[mode]) : null;
+  // Saved colors are applied per mode, and only when that mode's whole set is still readable.
+  const overrides: Record<Mode, ColorSet> = { dark: {}, light: {} };
+  for (const m of ["dark", "light"] as const) {
+    const saved: ColorSet = {};
+    for (const c of COLOR_TOKENS) {
+      const v = stored.get(colorKey(m, c.name))?.value;
+      if (v !== undefined && isHexColor(v)) saved[c.name] = v;
+    }
+    if (colorIssues(m, { ...defaultColors(m), ...saved }, values["theme.primary"] ?? DEFAULT_PRIMARY).length === 0) overrides[m] = saved;
+  }
   let logoId: number | null = null;
   let iconId: number | null = null;
   try {
@@ -46,6 +59,7 @@ export const getBrand = cache(async (): Promise<Brand> => {
     primaryText: check?.ok ? check.textCss : null,
     logoId,
     iconId,
+    css: themeCss(overrides),
   };
 });
 

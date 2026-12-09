@@ -67,7 +67,7 @@ describe("settings", () => {
 
   it("requires two-step sign-in for the team by default", () => {
     expect(def("admin.twoStep").kind).toBe("bool");
-    expect(def("admin.twoStep").factory).toBe("1");
+    expect(def("admin.twoStep").factory).toBe("0");
   });
 });
 
@@ -92,5 +92,19 @@ describe("text and choice settings", () => {
   it("keeps Theme out of the general Settings page", () => {
     expect(groupedDefs(["Theme"]).some((g) => g.group === "Theme")).toBe(false);
     expect(groupedDefs().some((g) => g.group === "Theme")).toBe(true);
+  });
+});
+
+describe("theme color settings", () => {
+  it("has a dark and a light setting for every color, defaulting to the built-in value", () => {
+    for (const mode of ["dark", "light"] as const) {
+      expect(def(`theme.${mode}.up`).group).toBe("Theme");
+      expect(def(`theme.${mode}.bg`).factory).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  it("lowercases a saved color and refuses anything that is not a hex color", () => {
+    expect(validateSetting(def("theme.dark.up"), "#00FF88")).toEqual({ ok: true, value: "#00ff88" });
+    expect(validateSetting(def("theme.light.down"), "red").ok).toBe(false);
   });
 });

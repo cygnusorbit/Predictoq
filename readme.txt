@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.23
+Stable tag: 0.0.24
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,30 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.24 =
+* Style Guide moved into Admin > Theme (live Dark/Light preview); /style-guide now redirects there.
+* Official data box on each lottery game page now shows the date range stored and about how many years it covers.
+* 4D number search: a note under each result explains how the "by chance, about N" figure is worked out (prize numbers drawn ÷ 10,000).
+* Theme: new "States" colors, Hover and Pressed, used by buttons and the clickable prize numbers; clicking a prize number on the 4D page fills the search boxes.
+* Theme: 11 more editable colors per mode (secondary, up, down, warning, info, surfaces, border, text) with reset buttons and a readability check that blocks unreadable saves.
+* The Lottery menu and pages are visible to signed-in team members as a preview even while the module is off; visitors see them only when Settings > Modules > Lottery pages is on
+* Settings page: each group (Site, Modules, Alerts and accuracy, Team sign-in, Languages, Customer login) is now its own tab; Save and Reset apply to the open tab and you come back to it afterwards
+* An Admin link now shows in the top bar of the public pages for a signed-in team member, to get back to the admin area
+* Two-step sign-in is now optional and off by default (Settings > Team sign-in); a signed-in admin can turn their own two-step off with the account password, so a lost phone no longer locks anyone out
+* Two-step sign-in now applies on the live site only; npm run dev and tests skip it, so local sign-in needs only the password
+* New Lottery pages: a home page with Singapore and Thailand (Malaysia marked as coming later) and a dashboard for each country showing the 5 latest draws, the chance of winning, and an accuracy section that stays empty until locked lists have been scored
+* New setting Modules > Lottery pages, off by default, so nothing shows publicly until it is switched on; the Lottery link appears in the menus only while it is on
+* English and Thai texts for the lottery pages (Thai is a draft, needs a native review)
+* Lottery pages rebuilt to match the mock: home cards with latest result, country dashboard (accuracy tiles and meter, recent draws with our list and ticks, tips from the record), TOTO/4D/Thai game page (Toggle-Slide for the additional number, number frequency grid), and a picks page; all colors come from theme tokens, empty states are honest until picks exist
+* Data-only pick lists for Singapore TOTO (npm run make-picks): three lists per upcoming draw, built from how often each number was drawn, its gap and its next-draw repeats, locked before the draw and scored afterwards so the accuracy rating fills in with real results
+* New Settings tab Lottery picks: make pick lists off, daily or weekly (daily for now), how many upcoming draws and how many lists per draw; the daily job locks new lists and scores earlier ones, and adds a line to the daily note
+* Singapore 4D full history from Draw No. 1 (31 May 1986) with starter and consolation prizes; the early years show fewer starter prizes, which the import now accepts
+* Lottery results are marked Official data with a link to the source page (Singapore Pools, Government Lottery Office); our pick lists are labeled as not official
+* Lottery game page: the draw result is a card with the three top prizes in a row and starter and consolation numbers side by side (4D), plus a dropdown date selector with older and newer buttons to pick a draw
+* Lottery game page: draw history is now a full-width 3-column card grid with one-row page numbers
+* Lottery game page: the draw dropdown has a search field at the top (type a draw number or date) and lists the latest 10 draws; the older / newer buttons step through every draw
+* Lottery 4D page: four-box number search under the result (type or paste 4 digits); the answer slides down with how often the number won, per prize tier, every draw it won, and the chance note; a second box shows the same four digits in any other order that won
 
 = 0.0.23 =
 * Lottery data store (Plan 4, not public yet): new tables for lottery games, draws, results and locked pick lists (migration 0004)

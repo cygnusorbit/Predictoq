@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkPrimary, contrastRatio, MODE_BG, textOn } from "@/lib/theme";
+import { checkPrimary, COLOR_TOKENS, colorIssues, contrastRatio, defaultColors, MODE_BG, textOn, themeCss } from "@/lib/theme";
 
 describe("theme", () => {
   it("knows the extreme contrast ratios", () => {
@@ -43,5 +43,52 @@ describe("theme", () => {
     const light = /\[data-theme="light"\]\s*\{[\s\S]*?--bg:\s*(#[0-9a-f]{6})/i.exec(css)?.[1];
     expect(dark?.toLowerCase()).toBe(MODE_BG.dark);
     expect(light?.toLowerCase()).toBe(MODE_BG.light);
+  });
+});
+
+describe("theme colors", () => {
+  const css = readFileSync("src/styles/tokens.css", "utf8");
+  const blockOf = (mode: "dark" | "light"): string =>
+    mode === "dark" ? (/:root,\s*\[data-theme="dark"\]\s*\{([\s\S]*?)\}/.exec(css)?.[1] ?? "") : (/\[data-theme="light"\]\s*\{([\s\S]*?)\}/.exec(css)?.[1] ?? "");
+
+  it("keeps every built-in color equal to tokens.css", () => {
+    for (const mode of ["dark", "light"] as const) {
+      for (const t of COLOR_TOKENS) {
+        const found = new RegExp(`${t.cssVar}:\\s*(#[0-9a-fA-F]{6})`).exec(blockOf(mode))?.[1];
+        expect(`${mode} ${t.name} ${found?.toLowerCase()}`).toBe(`${mode} ${t.name} ${t[mode]}`);
+      }
+    }
+  });
+
+  it("accepts the built-in colors in both modes", () => {
+    expect(colorIssues("dark", defaultColors("dark"), "#5b8def")).toEqual([]);
+    expect(colorIssues("light", defaultColors("light"), "#3a6fd8")).toEqual([]);
+  });
+
+  it("refuses text that vanishes into its background", () => {
+    const bad = { ...defaultColors("dark"), text: "#0d1016" };
+    expect(colorIssues("dark", bad, "#5b8def").length).toBeGreaterThan(0);
+  });
+
+  it("refuses a status color that vanishes into the background", () => {
+    const bad = { ...defaultColors("light"), warning: "#f4f5f7" };
+    expect(colorIssues("light", bad, "#3a6fd8").join(" ")).toContain("Warning");
+  });
+
+  it("refuses something that is not a color", () => {
+    const bad = { ...defaultColors("dark"), up: "green" };
+    expect(colorIssues("dark", bad, "#5b8def").join(" ")).toContain("not a color");
+  });
+
+  it("writes css only for saved colors, with the matching text color for secondary", () => {
+    expect(themeCss({ dark: {}, light: {} })).toBe("");
+    const out = themeCss({ dark: { up: "#00ff88", secondary: "#2dd4bf" }, light: {} });
+    expect(out).toContain(':root:root[data-theme="dark"]{--brand-secondary:#2dd4bf;--brand-secondary-text:');
+    expect(out).toContain("--up:#00ff88");
+    expect(out).not.toContain("light");
+  });
+
+  it("ignores a saved value that is not a hex color", () => {
+    expect(themeCss({ dark: { up: "red;}body{display:none" }, light: {} })).toBe("");
   });
 });
