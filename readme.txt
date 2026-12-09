@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.22
+Stable tag: 0.0.23
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,11 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.23 =
+* Lottery data store (Plan 4, not public yet): new tables for lottery games, draws, results and locked pick lists (migration 0004)
+* Checks every draw before it is stored: Singapore TOTO, Singapore 4D and Thailand GLO; a bad draw is rejected and a stored draw is never overwritten
+* New npm run import-lottery (use -- --dry to check the files without touching the database); imports 313 TOTO, 470 4D and 245 Thailand draws collected from official sources
 
 = 0.0.22 =
 * The version number now shows in small text under the logo, on the public pages and in the admin header (read from package.json)

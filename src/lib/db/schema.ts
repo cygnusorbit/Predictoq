@@ -123,3 +123,68 @@ export const brandAssets = mysqlTable("brand_assets", {
   createdAt: datetime("created_at", { mode: "string" }).notNull(),
   createdBy: varchar("created_by", { length: 200 }).notNull().default(""),
 });
+
+// ---- Lottery module (Plan 4) ----
+
+export const lotteryGames = mysqlTable("lottery_games", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 30 }).notNull().unique(),
+  country: varchar("country", { length: 2 }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  timezone: varchar("timezone", { length: 60 }).notNull(),
+  sourceName: varchar("source_name", { length: 200 }).notNull(),
+  sourceUrl: varchar("source_url", { length: 500 }).notNull(),
+});
+
+export const lotteryDraws = mysqlTable(
+  "lottery_draws",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    gameId: int("game_id").notNull(),
+    // Official draw number for Singapore, the draw date for Thailand.
+    drawKey: varchar("draw_key", { length: 30 }).notNull(),
+    drawDate: date("draw_date", { mode: "string" }).notNull(),
+    status: varchar("status", { length: 20 }).notNull().default("verified"),
+    // JSON text: jackpot and prize groups (TOTO), period numbers (Thailand).
+    details: mediumtext("details").notNull(),
+    collectedAt: datetime("collected_at", { mode: "string" }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("uniq_lottery_draw").on(t.gameId, t.drawKey),
+    index("idx_lottery_draw_date").on(t.gameId, t.drawDate),
+  ],
+);
+
+export const lotteryResults = mysqlTable(
+  "lottery_results",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    drawId: int("draw_id").notNull(),
+    // main, additional (TOTO); first, second, third, starter, consolation (4D); first..fifth, last2, last3f, last3b, near1 (Thailand).
+    tier: varchar("tier", { length: 20 }).notNull(),
+    position: int("position").notNull(),
+    value: varchar("value", { length: 12 }).notNull(),
+    prizeAmount: decimal("prize_amount", { precision: 18, scale: 2, mode: "string" }),
+  },
+  (t) => [
+    uniqueIndex("uniq_lottery_result").on(t.drawId, t.tier, t.position),
+    index("idx_lottery_result_value").on(t.tier, t.value),
+  ],
+);
+
+// Picks are written before a draw and locked; scored after the official result is stored.
+export const lotteryPickSets = mysqlTable(
+  "lottery_pick_sets",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    gameId: int("game_id").notNull(),
+    targetDate: date("target_date", { mode: "string" }).notNull(),
+    method: varchar("method", { length: 20 }).notNull(), // "ai_data" or "data_only"
+    numbers: varchar("numbers", { length: 200 }).notNull(), // text, space separated
+    reason: text("reason").notNull(),
+    lockedAt: datetime("locked_at", { mode: "string" }).notNull(),
+    matched: int("matched"), // filled by scoring
+    scoredAt: datetime("scored_at", { mode: "string" }),
+  },
+  (t) => [index("idx_lottery_pick_target").on(t.gameId, t.targetDate)],
+);

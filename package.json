@@ -1,6 +1,6 @@
 {
   "name": "predictoq",
-  "version": "0.0.22",
+  "version": "0.0.23",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,6 +15,7 @@
     "backfill-futures": "tsx scripts/backfill-futures.ts",
     "check-futures": "tsx scripts/check-futures.ts",
     "scan-report": "tsx scripts/scan-report.ts",
+    "import-lottery": "tsx scripts/import-lottery.ts",
     "create-owner": "tsx scripts/create-owner.ts",
     "reset-two-step": "tsx scripts/reset-two-step.ts"
   },

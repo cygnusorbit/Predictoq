@@ -29,6 +29,13 @@
       "when": 1796733934256,
       "tag": "0003_two_step",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796785849982,
+      "tag": "0004_lottery_store",
+      "breakpoints": true
     }
   ]
 }
