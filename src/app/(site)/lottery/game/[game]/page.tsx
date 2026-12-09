@@ -5,6 +5,7 @@ import { Pager } from "@/components/DrawHistoryControls";
 import { DrawSelect } from "@/components/DrawSelect";
 import { FourDResultBox } from "@/components/FourDResultBox";
 import { FourDSearch } from "@/components/FourDSearch";
+import { HistoryFilter } from "@/components/HistoryFilter";
 import { FrequencyGrid } from "@/components/FrequencyGrid";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
@@ -12,26 +13,28 @@ import { TotoResult } from "@/components/TotoResult";
 import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, gameFromParam } from "@/lib/lottery/countries";
 import { lotteryAccess } from "@/lib/lottery/access";
 import { getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getTotoFrequency } from "@/lib/lottery/read";
-import { PAGE_TIERS, formatAmount, formatDrawDate, frequencyCells, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
-import { getT } from "@/lib/t";
+import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
+import { getSettingValues } from "@/lib/settings";
+import { getLocale, getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ game: string }>; searchParams: Promise<{ draw?: string; find?: string; page?: string; hit?: string; ord?: string }> };
+type Props = { params: Promise<{ game: string }>; searchParams: Promise<{ draw?: string; find?: string; page?: string; hit?: string; ord?: string; year?: string; month?: string }> };
 
 const HISTORY = 15;
 const COLUMNS = 3;
 const ROWS_PER_PAGE = 1;
-const OPTIONS = 10;
 
 export default async function GamePage({ params, searchParams }: Props) {
-  const [{ game }, { draw, find, page: pageRaw, hit, ord }] = await Promise.all([params, searchParams]);
+  const [{ game }, { draw, find, page: pageRaw, hit, ord, year: yearRaw, month: monthRaw }] = await Promise.all([params, searchParams]);
   const code = gameFromParam(game);
   if (!code) notFound();
-  const [access, t] = await Promise.all([lotteryAccess(), getT()]);
+  const [access, t, locale] = await Promise.all([lotteryAccess(), getT(), getLocale()]);
   if (access === "off") return <LotteryOff t={t} />;
 
-  const [draws, total, list, range] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawList(code, OPTIONS), getDrawRange(code)]);
+  const [draws, total, range, settingValues] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawRange(code), getSettingValues()]);
+  const listMonths = Number(settingValues["lottery.drawListMonths"]);
+  const list = await getDrawList(code, listMonths > 0 && range ? monthsBefore(range.to, listMonths) : undefined);
   const query = find ? parseFind(find) : null;
   const wantedKey = query ? (query.kind === "date" ? await getDrawKeyByDate(code, query.date) : query.key) : (draw ?? null);
   const picked = wantedKey ? (draws.find((d) => d.drawKey === wantedKey) ?? (await getDrawByKey(code, wantedKey, PAGE_TIERS[code]))) : null;
@@ -48,10 +51,25 @@ export default async function GamePage({ params, searchParams }: Props) {
   const options = list.map((d) => ({ key: d.drawKey, label: dateLabel(d), href: drawHref(d.drawKey) }));
   if (shown && !list.some((d) => d.drawKey === shown.drawKey)) options.unshift({ key: shown.drawKey, label: dateLabel(shown), href: drawHref(shown.drawKey) });
   const perPage = COLUMNS * ROWS_PER_PAGE;
-  const pages = Math.max(1, Math.ceil(total / perPage));
+  const firstYear = Number((range?.from ?? "").slice(0, 4));
+  const lastYear = Number((range?.to ?? "").slice(0, 4));
+  const yearPick = yearRaw !== undefined && /^\d{4}$/.test(yearRaw) && Number(yearRaw) >= firstYear && Number(yearRaw) <= lastYear ? yearRaw : "";
+  const monthPick = yearPick !== "" && monthRaw !== undefined && /^(0?[1-9]|1[0-2])$/.test(monthRaw) ? monthRaw.padStart(2, "0") : "";
+  const allPick = yearRaw === "all";
+  const recentFrom = !allPick && yearPick === "" && listMonths > 0 && range ? monthsBefore(range.to, listMonths) : null;
+  const historyPeriod =
+    yearPick !== ""
+      ? monthPick === ""
+        ? { from: `${yearPick}-01-01`, to: `${yearPick}-12-31` }
+        : { from: `${yearPick}-${monthPick}-01`, to: monthEnd(`${yearPick}-${monthPick}`) }
+      : recentFrom !== null && range
+        ? { from: recentFrom, to: range.to }
+        : undefined;
+  const historyTotal = historyPeriod ? await getDrawCount(code, historyPeriod) : total;
+  const pages = Math.max(1, Math.ceil(historyTotal / perPage));
   const page = parsePage(pageRaw, pages);
-  const pageDraws = total > 0 ? await getRecentDraws(code, perPage, PAGE_TIERS[code], (page - 1) * perPage) : [];
-  const keep = draw ? `&draw=${encodeURIComponent(draw)}` : "";
+  const pageDraws = historyTotal > 0 ? await getRecentDraws(code, perPage, PAGE_TIERS[code], (page - 1) * perPage, historyPeriod) : [];
+  const keep = `${draw ? `&draw=${encodeURIComponent(draw)}` : ""}${yearPick ? `&year=${yearPick}` : allPick ? "&year=all" : ""}${monthPick ? `&month=${monthPick}` : ""}`;
   const historyHref = (p: number): string => `/lottery/game/${code}?page=${p}${keep}#history`;
   const freq = code === "sg_toto" ? await getTotoFrequency() : null;
   const cells = freq ? frequencyCells(freq.counts, freq.draws) : null;
@@ -59,6 +77,15 @@ export default async function GamePage({ params, searchParams }: Props) {
   const main = shown?.tiers.find((x) => x.tier === "main")?.values ?? [];
   const add = shown?.tiers.find((x) => x.tier === "additional")?.values[0] ?? null;
   const tierValues = (tier: string): string[] => shown?.tiers.find((x) => x.tier === tier)?.values ?? [];
+
+  const monthName = new Intl.DateTimeFormat(locale === "th" ? "th-TH-u-ca-gregory" : "en-GB", { month: "short", timeZone: "UTC" });
+  const newest = (range?.to ?? shown?.drawDate ?? "").slice(0, 10);
+  const searchSpan = {
+    minYear: Number((range?.from ?? newest).slice(0, 4)),
+    maxYear: Number(newest.slice(0, 4)),
+    ...defaultSearchPeriod(newest),
+    months: Array.from({ length: 12 }, (_, m) => monthName.format(new Date(Date.UTC(2024, m, 1)))),
+  };
 
   const chanceNotice = (
     <section className="notice">
@@ -180,6 +207,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           {code === "sg_4d" ? (
         <FourDSearch
           drawHref={`/lottery/game/${code}`}
+          span={searchSpan}
           labels={{
             title: t("app.lottery.searchTitle"),
             help: t("app.lottery.searchHelp"),
@@ -190,7 +218,19 @@ export default async function GamePage({ params, searchParams }: Props) {
             found: t("app.lottery.searchFound", { number: "{number}", count: "{count}", draws: "{draws}", expected: "{expected}" }),
             foundOne: t("app.lottery.searchFoundOne", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
             none: t("app.lottery.searchNone", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
-            showing: t("app.lottery.searchShowing", { shown: "{shown}", count: "{count}" }),
+            range: t("app.lottery.searchRange", { from: "{from}", to: "{to}", count: "{count}" }),
+            perPage: t("app.lottery.searchPerPage"),
+            prev: t("app.lottery.pagePrev"),
+            next: t("app.lottery.pageNext"),
+            pageOf: t("app.lottery.pageOf", { page: "{page}", pages: "{pages}" }),
+            pagination: t("app.lottery.searchPagination"),
+            period: t("app.lottery.searchPeriod"),
+            periodTo: t("app.lottery.searchPeriodTo"),
+            fromMonth: t("app.lottery.searchFromMonth"),
+            fromYear: t("app.lottery.searchFromYear"),
+            toMonth: t("app.lottery.searchToMonth"),
+            toYear: t("app.lottery.searchToYear"),
+            periodBad: t("app.lottery.searchPeriodBad"),
             colDraw: t("app.lottery.searchColDraw"),
             colDate: t("app.lottery.searchColDate"),
             colPrize: t("app.lottery.searchColPrize"),
@@ -199,6 +239,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             orderFound: t("app.lottery.orderFound", { orders: "{orders}", count: "{count}", draws: "{draws}", expected: "{expected}" }),
             orderZero: t("app.lottery.orderZero", { orders: "{orders}", draws: "{draws}", expected: "{expected}" }),
             orderNone: t("app.lottery.orderNone"),
+            odds: t("app.lottery.searchOdds", { pct: "{pct}", every: "{every}" }),
             basis: t("app.lottery.searchBasis", { prizes: "{prizes}", draws: "{draws}", expected: "{expected}" }),
             orderBasis: t("app.lottery.orderBasis", { prizes: "{prizes}", orders: "{orders}", expected: "{expected}" }),
             loser: t("app.lottery.orderLoser"),
@@ -208,6 +249,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             listTitle: t("app.lottery.listTitle"),
             listEmpty: t("app.lottery.listEmpty"),
             remove: t("app.lottery.listRemove", { number: "{number}" }),
+            duplicate: t("app.lottery.listDuplicate", { number: "{number}" }),
             note: t("app.lottery.searchNote"),
             tiers: {
               first: t("app.lottery.tier.first"),
@@ -224,12 +266,28 @@ export default async function GamePage({ params, searchParams }: Props) {
 
       {!shown ? chanceNotice : null}
 
-      {pageDraws.length > 0 ? (
+      {total > 0 ? (
         <section className="panel stack" id="history">
-          <h2>{t("app.lottery.history")}</h2>
-          <div className="drawgrid c3">
-            {pageDraws.map((d) => <DrawBlock key={d.drawKey} draw={d} t={t} />)}
+          <div className="sectionhead">
+            <h2>{t("app.lottery.history")}</h2>
+            <HistoryFilter
+              key={`${allPick ? "all" : yearPick}-${monthPick}`}
+              action={`/lottery/game/${code}`}
+              draw={draw ?? ""}
+              year={allPick ? "all" : yearPick}
+              month={monthPick}
+              recentMonths={listMonths > 0 ? listMonths : 0}
+              maxYear={searchSpan.maxYear}
+              minYear={searchSpan.minYear}
+              months={searchSpan.months}
+              labels={{ year: t("app.lottery.filterYear"), month: t("app.lottery.filterMonth"), allYears: t("app.lottery.allYears"), allMonths: t("app.lottery.allMonths"), go: t("app.lottery.go"), recent: t("app.lottery.filterRecent", { months: listMonths }) }}
+            />
           </div>
+          {pageDraws.length === 0 ? <p className="muted">{t("app.lottery.historyEmpty")}</p> : (
+            <div className="drawgrid c3">
+              {pageDraws.map((d) => <DrawBlock key={d.drawKey} draw={d} t={t} />)}
+            </div>
+          )}
           <Pager
             page={page}
             pages={pages}

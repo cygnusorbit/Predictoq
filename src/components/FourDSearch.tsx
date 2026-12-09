@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FILL_4D_EVENT } from "@/components/PickNumber";
+import { HitTable } from "@/components/HitTable";
 import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 
 type Labels = {
@@ -14,7 +15,19 @@ type Labels = {
   found: string;
   foundOne: string;
   none: string;
-  showing: string;
+  range: string;
+  perPage: string;
+  prev: string;
+  next: string;
+  pageOf: string;
+  pagination: string;
+  period: string;
+  periodTo: string;
+  fromMonth: string;
+  fromYear: string;
+  toMonth: string;
+  toYear: string;
+  periodBad: string;
   colDraw: string;
   colDate: string;
   colPrize: string;
@@ -24,6 +37,7 @@ type Labels = {
   orderZero: string;
   orderNone: string;
   basis: string;
+  odds: string;
   orderBasis: string;
   loser: string;
   winner: string;
@@ -32,6 +46,7 @@ type Labels = {
   listTitle: string;
   listEmpty: string;
   remove: string;
+  duplicate: string;
   note: string;
   tiers: Record<string, string>;
 };
@@ -66,14 +81,40 @@ const STORE_KEY = "predictoq.4d.numbers";
 const MAX_SAVED = 30;
 const nf = (n: number): string => n.toLocaleString("en-US");
 
+type Span = { minYear: number; maxYear: number; from: string; to: string; months: string[] };
+type Period = { fm: string; fy: string; tm: string; ty: string };
+type Choice = { value: string; text: string };
+const pad = (n: number): string => String(n).padStart(2, "0");
+/** First period shown: the default from the page, kept inside the years that have draws. */
+const startRange = (s: Span): Period => {
+  const y = Number(s.from.slice(0, 4));
+  const early = y < s.minYear;
+  return { fy: String(early ? s.minYear : y), fm: early ? "01" : s.from.slice(5, 7), ty: s.to.slice(0, 4), tm: s.to.slice(5, 7) };
+};
+
+/** One native select with its own chevron, so the arrow keeps clear of the edge in every browser. */
+function PickCell({ label, value, options, onChange }: { label: string; value: string; options: Choice[]; onChange: (v: string) => void }) {
+  return (
+    <span className="pickcell">
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>{o.text}</option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
 /** Four big digit boxes and a Search button; the answer slides down underneath. */
-export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: string }) {
+export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHref: string; span: Span }) {
   const [digits, setDigits] = useState<string[]>(["", "", "", ""]);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [perPage, setPerPage] = useState<number>(25);
+  const [range, setRange] = useState<Period>(() => startRange(span));
   const [saved, setSaved] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
@@ -84,7 +125,7 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
     try {
       const raw = window.localStorage.getItem(STORE_KEY);
       const list: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(list)) setSaved(list.filter((x): x is string => typeof x === "string" && /^\d{4}$/.test(x)).slice(0, MAX_SAVED));
+      if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && /^\d{4}$/.test(x)))).slice(0, MAX_SAVED));
     } catch {
       // keep the empty list
     }
@@ -141,12 +182,16 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
     put(text.replace(/\D/g, "").length >= 4 ? 0 : i, text);
   };
 
-  const run = async (number: string) => {
+  const run = async (number: string, p: Period = range) => {
     setError(null);
+    if (`${p.fy}-${p.fm}` > `${p.ty}-${p.tm}`) {
+      setError(labels.periodBad);
+      return;
+    }
     setBusy(true);
     const mine = ++latest.current;
     try {
-      const res = await fetch(`/api/lottery/4d-search?n=${number}`, { cache: "no-store" });
+      const res = await fetch(`/api/lottery/4d-search?n=${number}&from=${p.fy}-${p.fm}&to=${p.ty}-${p.tm}`, { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as Result;
       if (mine !== latest.current) return;
@@ -175,10 +220,20 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
       setError(labels.incomplete);
       return;
     }
+    if (saved.includes(number)) {
+      setError(fill(labels.duplicate, { number }));
+      return;
+    }
     setError(null);
-    setSaved((s) => [number, ...s.filter((x) => x !== number)].slice(0, MAX_SAVED));
+    setSaved((s) => [number, ...s].slice(0, MAX_SAVED));
     setDigits(["", "", "", ""]);
     focusBox(0);
+  };
+  // Changing the period updates an open result straight away.
+  const change = (patch: Partial<Period>) => {
+    const next = { ...range, ...patch };
+    setRange(next);
+    if (result) void run(result.number, next);
   };
   const clear = () => {
     setDigits(["", "", "", ""]);
@@ -190,6 +245,11 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
     void run(number);
   };
 
+  const monthOptions: Choice[] = span.months.map((text, i) => ({ value: pad(i + 1), text }));
+  const yearOptions: Choice[] = Array.from({ length: Math.max(1, span.maxYear - span.minYear + 1) }, (_, i) => {
+    const y = String(span.maxYear - i);
+    return { value: y, text: y };
+  });
   const headline = result
     ? rich(result.total === 0 ? labels.none : result.total === 1 ? labels.foundOne : labels.found, {
         number: result.number,
@@ -236,14 +296,35 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
             <button className="btn numsearch-clear" type="button" onClick={clear}>{labels.clear}</button>
           </div>
         </div>
+        <div className="periodrow" role="group" aria-label={labels.period}>
+          <span className="periodlabel">{labels.period}</span>
+          <div className="periodbar">
+            <span className="pairbar">
+              <PickCell label={labels.fromMonth} value={range.fm} options={monthOptions} onChange={(v) => change({ fm: v })} />
+              <PickCell label={labels.fromYear} value={range.fy} options={yearOptions} onChange={(v) => change({ fy: v })} />
+            </span>
+            <span className="periodto">{labels.periodTo}</span>
+            <span className="pairbar">
+              <PickCell label={labels.toMonth} value={range.tm} options={monthOptions} onChange={(v) => change({ tm: v })} />
+              <PickCell label={labels.toYear} value={range.ty} options={yearOptions} onChange={(v) => change({ ty: v })} />
+            </span>
+          </div>
+        </div>
         {error ? <p className="drawfind-error" role="alert">{error}</p> : null}
       </form>
       <div className={`slide${open && result ? " open" : ""}`} aria-live="polite">
         <div className="slide-inner">
           {result ? (
             <div className="numresult stack">
+              <div className="numsplit">
+              <aside className="numaside stack">
               <p className="numheadline">{headline}</p>
               <p className="muted basisnote">{fill(labels.basis, { prizes: nf(result.prizes), draws: nf(result.draws), expected: result.expected.toFixed(1) })}</p>
+              {result.draws > 0 && result.prizes > 0 ? (
+                <p className="muted basisnote">{fill(labels.odds, { pct: ((result.prizes / result.draws) / 100).toFixed(2), every: nf(Math.round(10000 / (result.prizes / result.draws))) })}</p>
+              ) : null}
+              </aside>
+              <div className="nummain stack">
               <ul className="tiercounts">
                 {result.tiers.map((x) => (
                   <li key={x.tier} className={x.count === 0 ? "zero" : undefined}>
@@ -252,30 +333,24 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
                 ))}
               </ul>
               {result.hits.length > 0 ? (
-                <div className="tablewrap">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>{labels.colDraw}</th>
-                        <th>{labels.colDate}</th>
-                        <th>{labels.colNumber}</th>
-                        <th>{labels.colPrize}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.hits.map((h) => (
-                        <tr key={`${h.drawKey}-${h.tier}`}>
-                          <td><Link href={`${drawHref}?draw=${encodeURIComponent(h.drawKey)}&hit=${result.number}`}>{h.drawKey}</Link></td>
-                          <td>{h.drawDate}</td>
-                          <td><span className="hitnum">{result.number}</span></td>
-                          <td>{labels.tiers[h.tier] ?? h.tier}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <HitTable
+                  key={`hits-${result.number}`}
+                  rows={result.hits.map((h) => ({
+                    key: `${h.drawKey}-${h.tier}`,
+                    draw: h.drawKey,
+                    date: h.drawDate,
+                    number: result.number,
+                    prize: labels.tiers[h.tier] ?? h.tier,
+                    href: `${drawHref}?draw=${encodeURIComponent(h.drawKey)}&hit=${result.number}`,
+                    numberClass: "hitnum",
+                  }))}
+                  perPage={perPage}
+                  onPerPage={setPerPage}
+                  labels={labels}
+                />
               ) : null}
-              {result.total > result.hits.length ? <p className="muted">{fill(labels.showing, { shown: nf(result.hits.length), count: nf(result.total) })}</p> : null}
+              </div>
+              </div>
               <section className="orderbox stack" aria-label={labels.orderTitle}>
                 <h3>{labels.orderTitle}</h3>
                 {result.order.count === 0 ? (
@@ -332,30 +407,22 @@ export function FourDSearch({ labels, drawHref }: { labels: Labels; drawHref: st
                       </div>
                     ) : null}
                     {result.order.hits.length > 0 ? (
-                      <div className="tablewrap">
-                        <table className="table">
-                          <thead>
-                            <tr>
-                              <th>{labels.colDraw}</th>
-                              <th>{labels.colDate}</th>
-                              <th>{labels.colNumber}</th>
-                              <th>{labels.colPrize}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {result.order.hits.map((h) => (
-                              <tr key={`${h.drawKey}-${h.value}-${h.tier}`} className={picked === h.value ? "rowhit" : undefined}>
-                                <td><Link href={`${drawHref}?draw=${encodeURIComponent(h.drawKey)}&hit=${h.value}&ord=1`}>{h.drawKey}</Link></td>
-                                <td>{h.drawDate}</td>
-                                <td><span className="hitnum order">{h.value}</span></td>
-                                <td>{labels.tiers[h.tier] ?? h.tier}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      <HitTable
+                        key={`order-${result.number}-${picked ?? "all"}`}
+                        rows={result.order.hits.filter((h) => picked === null || h.value === picked).map((h) => ({
+                          key: `${h.drawKey}-${h.value}-${h.tier}`,
+                          draw: h.drawKey,
+                          date: h.drawDate,
+                          number: h.value,
+                          prize: labels.tiers[h.tier] ?? h.tier,
+                          href: `${drawHref}?draw=${encodeURIComponent(h.drawKey)}&hit=${h.value}&ord=1`,
+                          numberClass: "hitnum order",
+                        }))}
+                        perPage={perPage}
+                        onPerPage={setPerPage}
+                        labels={labels}
+                      />
                     ) : null}
-                    {result.order.total > result.order.hits.length ? <p className="muted">{fill(labels.showing, { shown: nf(result.order.hits.length), count: nf(result.order.total) })}</p> : null}
                   </>
                 )}
               </section>

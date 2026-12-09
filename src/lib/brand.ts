@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { brandAssets } from "@/lib/db/schema";
 import { getSettingValues, getStoredSettings } from "@/lib/settings";
-import { checkPrimary, colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, defaultColors, isHexColor, MODE_BG, themeCss, type ColorSet, type Mode } from "@/lib/theme";
+import { checkPrimary, colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, defaultColors, deriveHover, isHexColor, MODE_BG, themeCss, type ColorSet, type Mode } from "@/lib/theme";
 import { toDbTime } from "@/lib/time";
 import type { AssetKind } from "@/lib/brandAsset";
 
@@ -43,7 +43,11 @@ export const getBrand = cache(async (): Promise<Brand> => {
       const v = stored.get(colorKey(m, c.name))?.value;
       if (v !== undefined && isHexColor(v)) saved[c.name] = v;
     }
-    if (colorIssues(m, { ...defaultColors(m), ...saved }, values["theme.primary"] ?? DEFAULT_PRIMARY).length === 0) overrides[m] = saved;
+    const primaryNow = values["theme.primary"] ?? DEFAULT_PRIMARY;
+    // With no saved hover color, primary buttons follow the saved primary color.
+    const followed: ColorSet = savedPrimary && check?.ok && saved.primaryHover === undefined ? { ...saved, primaryHover: deriveHover(savedPrimary, m) } : saved;
+    if (colorIssues(m, { ...defaultColors(m), ...followed }, primaryNow).length === 0) overrides[m] = followed;
+    else if (colorIssues(m, { ...defaultColors(m), ...saved }, primaryNow).length === 0) overrides[m] = saved;
   }
   let logoId: number | null = null;
   let iconId: number | null = null;

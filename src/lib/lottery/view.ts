@@ -225,3 +225,28 @@ export function otherOrders(number: string): string[] {
   out.delete(number);
   return [...out].sort();
 }
+
+/** The date `months` calendar months before a YYYY-MM-DD date. The day is kept, or cut back to the end of a shorter month. */
+export function monthsBefore(date: string, months: number): string {
+  const parts = date.slice(0, 10).split("-").map(Number);
+  const y = parts[0] ?? 0;
+  const m = parts[1] ?? 1;
+  const d = parts[2] ?? 1;
+  const total = y * 12 + (m - 1) - months;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12;
+  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+/** Last day of a YYYY-MM month, as YYYY-MM-DD. */
+export function monthEnd(month: string): string {
+  const parts = month.split("-").map(Number);
+  const last = new Date(Date.UTC(parts[0] ?? 0, parts[1] ?? 1, 0)).getUTCDate();
+  return `${month}-${String(last).padStart(2, "0")}`;
+}
+
+/** The 4D search period shown first: the last `years` years up to the newest draw, as YYYY-MM. */
+export function defaultSearchPeriod(newest: string, years = 10): { from: string; to: string } {
+  return { from: monthsBefore(newest, years * 12).slice(0, 7), to: newest.slice(0, 7) };
+}

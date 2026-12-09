@@ -8,7 +8,7 @@ import { activateAsset, deactivateAssets, saveAsset } from "@/lib/brand";
 import { inspectImage, isAssetKind } from "@/lib/brandAsset";
 import { deleteSetting, getSettingValues, saveSetting } from "@/lib/settings";
 import { findDef, validateSetting } from "@/lib/settingsDefs";
-import { colorIssues, colorKey, COLOR_TOKENS, type ColorSet, type Mode } from "@/lib/theme";
+import { colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, deriveHover, type ColorSet, type Mode } from "@/lib/theme";
 
 function back(query: string): never {
   revalidatePath("/", "layout");
@@ -49,9 +49,21 @@ export async function saveTheme(formData: FormData): Promise<void> {
   const issues = (["dark", "light"] as const).flatMap((m) => colorIssues(m, colors[m], next["theme.primary"] ?? ""));
   if (issues.length > 0) fail(issues.join(" "));
   for (const [key, value] of Object.entries(next)) {
+    const factory = findDef(key)?.factory;
+    // A primary-button hover equal to what the saved primary gives is not stored: it keeps following the primary.
+    const mode = key.startsWith("theme.dark.") ? "dark" : key.startsWith("theme.light.") ? "light" : null;
+    const followsPrimary =
+      mode !== null && key === colorKey(mode, "primaryHover") && next["theme.primary"] !== undefined && next["theme.primary"] !== DEFAULT_PRIMARY && value === deriveHover(next["theme.primary"], mode);
+    if (followsPrimary) {
+      if (current[key] !== factory) {
+        await deleteSetting(key);
+        await writeAudit(actor.email, "theme_change", key, `${current[key] ?? ""} -> follows primary`);
+      }
+      continue;
+    }
     if (current[key] === value) continue;
     // A color set back to its built-in value drops the saved override, so later built-in changes still apply.
-    if (colorKeys.has(key) && value === findDef(key)?.factory) await deleteSetting(key);
+    if (colorKeys.has(key) && value === factory) await deleteSetting(key);
     else await saveSetting(key, value, actor.email);
     await writeAudit(actor.email, "theme_change", key, `${current[key] ?? ""} -> ${value}`);
   }

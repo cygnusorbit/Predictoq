@@ -1,10 +1,10 @@
 import { requirePermission } from "@/lib/auth/current";
-import { getBrand } from "@/lib/brand";
+import { getBrand, listAssets } from "@/lib/brand";
 import { getSettingValues } from "@/lib/settings";
 import { StyleGuide } from "@/components/StyleGuide";
 import { ThemeEditor } from "@/components/ThemeEditor";
-import { colorKey, COLOR_GROUPS, COLOR_TOKENS, DEFAULT_PRIMARY, defaultColors, type ColorSet, type Mode } from "@/lib/theme";
-import { removeBrand, saveTheme, uploadBrand } from "./actions";
+import { colorKey, COLOR_GROUPS, COLOR_TOKENS, DEFAULT_PRIMARY, defaultColors, deriveHover, type ColorSet, type Mode } from "@/lib/theme";
+import { removeBrand, saveTheme, uploadBrand, useVersion } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +13,15 @@ type Props = { searchParams: Promise<{ saved?: string; error?: string }> };
 export default async function ThemePage({ searchParams }: Props) {
   await requirePermission("settings.edit");
   const { saved, error } = await searchParams;
-  const [values, brand] = await Promise.all([getSettingValues(), getBrand()]);
+  const [values, brand, logos, icons] = await Promise.all([getSettingValues(), getBrand(), listAssets("logo"), listAssets("icon")]);
   const mode: Mode = values["theme.mode"] === "light" ? "light" : "dark";
   const primary = values["theme.primary"] ?? DEFAULT_PRIMARY;
   const initial: Record<Mode, ColorSet> = { dark: defaultColors("dark"), light: defaultColors("light") };
   for (const m of ["dark", "light"] as const) for (const c of COLOR_TOKENS) initial[m][c.name] = values[colorKey(m, c.name)] ?? c[m];
+  // Primary-button hover follows the saved primary unless it was set by hand in either mode.
+  const hoverToken = COLOR_TOKENS.find((c) => c.name === "primaryHover");
+  const autoHover = hoverToken !== undefined && (["dark", "light"] as const).every((m) => values[colorKey(m, "primaryHover")] === hoverToken[m]);
+  if (autoHover && brand.primary !== null) for (const m of ["dark", "light"] as const) initial[m].primaryHover = deriveHover(primary, m);
   const maxKb = values["theme.logoMaxKb"] ?? "200";
 
   return (
@@ -30,6 +34,7 @@ export default async function ThemePage({ searchParams }: Props) {
       <div className="halfgrid">
       {(["logo", "icon"] as const).map((kind) => {
         const activeId = kind === "logo" ? brand.logoId : brand.iconId;
+        const older = (kind === "logo" ? logos : icons).filter((a) => a.id !== activeId);
         return (
           <section key={kind} className="panel stack">
             <h2>{kind === "logo" ? "Logo" : "Icon"}</h2>
@@ -62,6 +67,24 @@ export default async function ThemePage({ searchParams }: Props) {
                     <button type="submit" className="btn danger">Stop using the {kind} (keeps old versions)</button>
                   </form>
                 ) : null}
+                {older.length > 0 ? (
+                  <details className="versions">
+                    <summary>Earlier versions ({older.length})</summary>
+                    <ul className="versionlist">
+                      {older.map((a) => (
+                        <li key={a.id}>
+                          <span className="versionthumb"><img src={`/brand/${kind}?id=${a.id}`} alt={`${kind} version ${a.id}`} /></span>
+                          <span className="muted grow">{a.createdAt} · {a.createdBy}</span>
+                          <form action={useVersion}>
+                            <input type="hidden" name="kind" value={kind} />
+                            <input type="hidden" name="id" value={a.id} />
+                            <button type="submit" className="btn">Use this version</button>
+                          </form>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
               </div>
             </div>
           </section>
@@ -77,6 +100,7 @@ export default async function ThemePage({ searchParams }: Props) {
         tokens={COLOR_TOKENS}
         groups={COLOR_GROUPS}
         initial={initial}
+        autoHover={autoHover}
         action={saveTheme}
         guide={<StyleGuide />}
       />

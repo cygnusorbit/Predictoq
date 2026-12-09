@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkPrimary, COLOR_TOKENS, colorIssues, contrastRatio, defaultColors, MODE_BG, textOn, themeCss } from "@/lib/theme";
+import { checkPrimary, COLOR_TOKENS, colorIssues, contrastRatio, defaultColors, deriveHover, luminance, MODE_BG, textOn, themeCss } from "@/lib/theme";
 
 describe("theme", () => {
   it("knows the extreme contrast ratios", () => {
@@ -90,5 +90,22 @@ describe("theme colors", () => {
 
   it("ignores a saved value that is not a hex color", () => {
     expect(themeCss({ dark: { up: "red;}body{display:none" }, light: {} })).toBe("");
+  });
+});
+
+describe("primary button hover follows the primary color", () => {
+  it("is lighter on dark and darker on light", () => {
+    expect(luminance(deriveHover("#5b8def", "dark")) > luminance("#5b8def")).toBe(true);
+    expect(luminance(deriveHover("#5b8def", "light")) < luminance("#5b8def")).toBe(true);
+  });
+  it("gives the same color every time, and leaves a bad color alone", () => {
+    expect(deriveHover("#5b8def", "dark")).toBe(deriveHover("#5b8def", "dark"));
+    expect(deriveHover("not-a-color", "dark")).toBe("not-a-color");
+  });
+  it("is readable against the page for a typical primary in both modes", () => {
+    for (const mode of ["dark", "light"] as const) {
+      const colors = { ...defaultColors(mode), primaryHover: deriveHover("#3a6fd8", mode) };
+      expect(colorIssues(mode, colors, "#3a6fd8")).toEqual([]);
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, lte, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { lotteryDraws, lotteryGames, lotteryPickSets, lotteryResults } from "@/lib/db/schema";
 import type { GameCode } from "@/lib/lottery/normalize";
@@ -9,15 +9,19 @@ async function gameIdOf(code: GameCode): Promise<number | null> {
   return g?.id ?? null;
 }
 
-/** Newest draws first. `tiers` picks which prize tiers come back (default: the summary tiers). */
-export async function getRecentDraws(code: GameCode, limit: number, tiers?: string[], offset = 0): Promise<DrawView[]> {
+/** Only draws for one game, optionally between two dates (inclusive). */
+const inPeriod = (gid: number, period?: { from: string; to: string }) =>
+  period ? and(eq(lotteryDraws.gameId, gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : eq(lotteryDraws.gameId, gid);
+
+/** Newest draws first. `tiers` picks which prize tiers come back (default: the summary tiers). `period` limits them to a date range. */
+export async function getRecentDraws(code: GameCode, limit: number, tiers?: string[], offset = 0, period?: { from: string; to: string }): Promise<DrawView[]> {
   const db = getDb();
   const gid = await gameIdOf(code);
   if (gid === null) return [];
   const draws = await db
     .select()
     .from(lotteryDraws)
-    .where(eq(lotteryDraws.gameId, gid))
+    .where(inPeriod(gid, period))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id))
     .limit(limit)
     .offset(offset);
@@ -28,10 +32,10 @@ export async function getRecentDraws(code: GameCode, limit: number, tiers?: stri
   return draws.map((d) => buildDrawView(code, d.drawKey, d.drawDate, d.details, byDraw.get(d.id) ?? [], tiers));
 }
 
-export async function getDrawCount(code: GameCode): Promise<number> {
+export async function getDrawCount(code: GameCode, period?: { from: string; to: string }): Promise<number> {
   const gid = await gameIdOf(code);
   if (gid === null) return 0;
-  const [row] = await getDb().select({ n: sql<number>`count(*)` }).from(lotteryDraws).where(eq(lotteryDraws.gameId, gid));
+  const [row] = await getDb().select({ n: sql<number>`count(*)` }).from(lotteryDraws).where(inPeriod(gid, period));
   return Number(row?.n ?? 0);
 }
 
@@ -120,16 +124,14 @@ export async function getPicksForDates(code: GameCode, dates: string[]): Promise
 }
 
 /** Draw numbers and dates only, newest first. Used by the draw dropdown. */
-export async function getDrawList(code: GameCode, limit: number): Promise<Array<{ drawKey: string; drawDate: string }>> {
+export async function getDrawList(code: GameCode, since?: string): Promise<Array<{ drawKey: string; drawDate: string }>> {
   const gid = await gameIdOf(code);
   if (gid === null) return [];
-  const rows = await getDb()
+  return getDb()
     .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate })
     .from(lotteryDraws)
-    .where(eq(lotteryDraws.gameId, gid))
-    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id))
-    .limit(limit);
-  return rows;
+    .where(since === undefined ? eq(lotteryDraws.gameId, gid) : and(eq(lotteryDraws.gameId, gid), gte(lotteryDraws.drawDate, since)))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
 }
 
 /** One stored draw by its key (draw number, or the date for Thailand). Null when there is none. */
@@ -168,21 +170,23 @@ export async function getNeighbourKeys(code: GameCode, drawDate: string): Promis
 export type NumberHit = { drawKey: string; drawDate: string; tier: string; value: string };
 export type NumberSearch = { draws: number; prizes: number; hits: NumberHit[] };
 
-/** Every prize a 4-digit number has won, newest first, with the stored draw and prize counts needed for the chance note. */
-export async function searchFourD(values: string[]): Promise<NumberSearch | null> {
+/** Every prize a 4-digit number has won, newest first, with the draw and prize counts needed for the chance note. `period` limits all of it to draws between two dates (inclusive). */
+export async function searchFourD(values: string[], period?: { from: string; to: string }): Promise<NumberSearch | null> {
   const gid = await gameIdOf("sg_4d");
   if (gid === null) return null;
   const db = getDb();
+  const scope = period ? and(eq(lotteryDraws.gameId, gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : eq(lotteryDraws.gameId, gid);
   const hits = await db
     .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.value, values)))
+    .where(and(scope, inArray(lotteryResults.value, values)))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
   const [p] = await db
     .select({ n: sql<number>`count(*)` })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(eq(lotteryDraws.gameId, gid));
-  return { draws: await getDrawCount("sg_4d"), prizes: Number(p?.n ?? 0), hits };
+    .where(scope);
+  const [d] = await db.select({ n: sql<number>`count(*)` }).from(lotteryDraws).where(scope);
+  return { draws: Number(d?.n ?? 0), prizes: Number(p?.n ?? 0), hits };
 }

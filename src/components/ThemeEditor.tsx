@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { colorIssues, textOn, type ColorSet, type ColorToken, type Mode } from "@/lib/theme";
+import { colorIssues, deriveHover, textOn, type ColorSet, type ColorToken, type Mode } from "@/lib/theme";
 
 type Props = {
   appName: string;
@@ -11,6 +11,8 @@ type Props = {
   tokens: ColorToken[];
   groups: readonly string[];
   initial: Record<Mode, ColorSet>;
+  /** True while the primary-button hover color has not been set by hand, so it follows the primary color. */
+  autoHover: boolean;
   action: (formData: FormData) => Promise<void>;
   /** The style guide, drawn once and shown in the chosen mode with the colors being edited. */
   guide: ReactNode;
@@ -62,14 +64,25 @@ function ColorCell({ name, label, value, fallback, onChange }: CellProps) {
 }
 
 /** Color table with a live style guide. Nothing is saved until Save theme is pressed. */
-export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault, tokens, groups, initial, action, guide }: Props) {
+export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault, tokens, groups, initial, autoHover, action, guide }: Props) {
   const [colors, setColors] = useState<Record<Mode, ColorSet>>(initial);
   const [primary, setPrimary] = useState(primaryNow);
   const [previewMode, setPreviewMode] = useState<Mode>(mode);
+  const [follow, setFollow] = useState(autoHover);
+  const changePrimary = (value: string) => {
+    setPrimary(value);
+    if (follow && /^#[0-9a-f]{6}$/i.test(value)) {
+      setColors((c) => ({ dark: { ...c.dark, primaryHover: deriveHover(value, "dark") }, light: { ...c.light, primaryHover: deriveHover(value, "light") } }));
+    }
+  };
 
   const issues = useMemo(() => MODES.flatMap((m) => colorIssues(m, colors[m], primary)), [colors, primary]);
-  const setColor = (m: Mode, name: string, value: string) => setColors((c) => ({ ...c, [m]: { ...c[m], [name]: value } }));
+  const setColor = (m: Mode, name: string, value: string) => {
+    if (name === "primaryHover") setFollow(false);
+    setColors((c) => ({ ...c, [m]: { ...c[m], [name]: value } }));
+  };
   const resetAll = () => {
+    setFollow(true);
     setPrimary(primaryDefault);
     setColors({
       dark: Object.fromEntries(tokens.map((t) => [t.name, t.dark])),
@@ -117,7 +130,7 @@ export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault
                       <tr>
                         <td><strong>Primary color</strong><div className="muted">Buttons, active tabs and the toggle. One value for both modes.</div></td>
                         <td colSpan={2}>
-                          <ColorCell name="theme.primary" label="Primary color" value={primary} fallback={primaryDefault} onChange={setPrimary} />
+                          <ColorCell name="theme.primary" label="Primary color" value={primary} fallback={primaryDefault} onChange={changePrimary} />
                         </td>
                       </tr>
                     ) : null}

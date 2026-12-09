@@ -44,6 +44,7 @@ export function DrawSelect({ action, label, options, value, older, newer, go, fi
   useEffect(() => {
     if (!open) return;
     input.current?.focus();
+    root.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
     const away = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
@@ -123,6 +124,7 @@ export function DrawSelect({ action, label, options, value, older, newer, go, fi
                   <Link
                     className={`combo-item${i === active ? " active" : ""}${it.id === "search-all" ? " all" : ""}`}
                     href={it.href}
+                    prefetch={false}
                     aria-current={it.selected ? "true" : undefined}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => close(false)}

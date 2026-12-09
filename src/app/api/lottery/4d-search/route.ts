@@ -1,17 +1,24 @@
 import { lotteryAccess } from "@/lib/lottery/access";
-import { searchFourD } from "@/lib/lottery/read";
-import { countByTier, fourDExpected, otherOrders } from "@/lib/lottery/view";
+import { getDrawRange, searchFourD } from "@/lib/lottery/read";
+import { countByTier, defaultSearchPeriod, fourDExpected, monthEnd, otherOrders } from "@/lib/lottery/view";
 
 export const dynamic = "force-dynamic";
 
-const SHOWN = 100;
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export async function GET(request: Request): Promise<Response> {
   if ((await lotteryAccess()) === "off") return Response.json({ status: "off" }, { status: 404 });
   const number = new URL(request.url).searchParams.get("n") ?? "";
   if (!/^\d{4}$/.test(number)) return Response.json({ status: "bad-number" }, { status: 400 });
   const orders = otherOrders(number);
-  const found = await searchFourD([number, ...orders]);
+  const span = await getDrawRange("sg_4d");
+  if (!span) return Response.json({ status: "no-data" }, { status: 404 });
+  const params = new URL(request.url).searchParams;
+  const fallback = defaultSearchPeriod(span.to);
+  const fromMonth = params.get("from") ?? fallback.from;
+  const toMonth = params.get("to") ?? fallback.to;
+  if (!MONTH.test(fromMonth) || !MONTH.test(toMonth) || fromMonth > toMonth) return Response.json({ status: "bad-range" }, { status: 400 });
+  const found = await searchFourD([number, ...orders], { from: `${fromMonth}-01`, to: monthEnd(toMonth) });
   if (!found) return Response.json({ status: "no-data" }, { status: 404 });
   const same = found.hits.filter((h) => h.value === number);
   const other = found.hits.filter((h) => h.value !== number);
@@ -24,7 +31,7 @@ export async function GET(request: Request): Promise<Response> {
       expected: fourDExpected(found.prizes),
       total: same.length,
       tiers: countByTier(same),
-      hits: same.slice(0, SHOWN),
+      hits: same,
       order: {
         count: orders.length,
         total: other.length,
@@ -32,7 +39,7 @@ export async function GET(request: Request): Promise<Response> {
         counts: orders
           .map((n) => ({ number: n, count: other.filter((h) => h.value === n).length }))
           .sort((a, b) => b.count - a.count || a.number.localeCompare(b.number)),
-        hits: other.slice(0, SHOWN),
+        hits: other,
       },
     },
     { headers: { "cache-control": "no-store" } },

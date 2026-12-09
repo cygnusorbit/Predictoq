@@ -330,6 +330,37 @@ a.pagerbtn:hover { border-color: var(--text-muted); }
 .drawfind-row { display: flex; gap: var(--sp-2); }
 .drawfind-row .combo-search { flex: 1; margin: 0; }
 .drawfind-error { margin: 0; color: var(--down); font-size: var(--fs-sm); }
+/* 4D search results: range text, one-row pager and a joined rows-per-page bar. */
+.hitfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-3); }
+.hitrange { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.perpage { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.perpage-label { color: var(--text-muted); font-size: var(--fs-sm); }
+.segbar { display: inline-flex; overflow: hidden; background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.segbtn { min-width: var(--touch); min-height: var(--touch); padding: 0 var(--sp-3); border: 0; border-left: var(--border-width) solid var(--border); background: transparent; color: var(--text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.segbtn:first-child { border-left: 0; }
+.segbtn:hover { background: var(--surface); }
+.segbtn[aria-pressed="true"] { background: var(--brand-primary); color: var(--brand-primary-text); font-weight: 600; }
+.segbtn:focus-visible { outline: 2px solid var(--text-muted); outline-offset: -2px; }
+button.pagerbtn { font: inherit; cursor: pointer; }
+button.pagerbtn:hover:not(:disabled) { border-color: var(--text-muted); }
+button.pagerbtn:disabled { cursor: default; }
+/* 4D search period: label above, then [month][year] to [month][year] as two joined bars. */
+.periodrow { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); margin-top: var(--sp-3); }
+.periodlabel { color: var(--text-muted); font-size: var(--fs-sm); }
+.periodbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2) var(--sp-3); }
+.periodto { color: var(--text-muted); }
+.pairbar { display: inline-flex; overflow: hidden; background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.pairbar:hover { border-color: var(--text-muted); }
+.pickcell { position: relative; display: inline-flex; }
+.pickcell + .pickcell { border-left: var(--border-width) solid var(--border); }
+.pickcell select { min-height: var(--touch); min-width: 0; appearance: none; -webkit-appearance: none; -moz-appearance: none; padding: 0 calc(var(--sp-4) + var(--sp-5)) 0 var(--sp-4); font: inherit; color: var(--text); background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.pickcell select option { color: var(--text); background: var(--surface); }
+.pickcell::after { content: ""; position: absolute; right: var(--sp-4); top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.pickcell:focus-within { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Section heading with its filter in the right corner. */
+.sectionhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.sectionhead h2 { margin: 0; }
+.histfilter { display: flex; align-items: center; gap: var(--sp-2); margin: 0; }
 
 /* 4D number search: big centred digit boxes, answer slides down. */
 .numsearch { text-align: center; }
@@ -457,8 +488,8 @@ a.pagerbtn:hover { border-color: var(--text-muted); }
 .numpill { display: inline-block; margin: 0 2px; padding: 0 var(--sp-2); border: var(--border-width) solid var(--brand-secondary); border-radius: var(--radius-lg); color: var(--brand-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Prize counts: green when something won, red when nothing did. */
-.numresult > .tiercounts li strong { color: var(--up); }
-.numresult > .tiercounts li.zero strong { color: var(--down); }
+.numresult .nummain > .tiercounts li strong { color: var(--up); }
+.numresult .nummain > .tiercounts li.zero strong { color: var(--down); }
 
 /* Admin theme page: color table and live style guide. */
 .colortable td { vertical-align: middle; }
@@ -552,7 +583,7 @@ select.input, .input { box-sizing: border-box; }
 
 /* Numbers in the search results are plain text color; borders and boxes keep the green and red. */
 .numpill { color: var(--text); }
-.numresult > .tiercounts li strong, .numresult > .tiercounts li.zero strong { color: var(--text); }
+.numresult .nummain > .tiercounts li strong, .numresult .nummain > .tiercounts li.zero strong { color: var(--text); }
 .wingroup .tiercounts li:not(.sel), .zerogroup .tiercounts li { color: var(--text); }
 .wingroup .tiercounts li:not(.sel) .muted, .wingroup .tiercounts li:not(.sel) strong,
 .zerogroup .tiercounts li .muted, .zerogroup .tiercounts li strong { color: var(--text); }
@@ -570,5 +601,38 @@ select.input, .input { box-sizing: border-box; }
 .wingroup .tiercounts li.sel strong { background: var(--bg); border-color: var(--bg); color: var(--up); }
 
 .basisnote { margin: 0; font-size: var(--fs-sm); }
+/* 4D search result: summary on the right (1/4) of the hits table from 1100px; stacked above it on narrower screens. */
+.numsplit { display: grid; gap: var(--sp-4); }
+.nummain { min-width: 0; }
+.numaside .numheadline { font-size: var(--fs-md); }
+.numaside .basisnote { text-align: left; }
+@media (min-width: 1100px) {
+  .numsplit { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: start; }
+  .numaside { grid-column: 2; grid-row: 1; position: sticky; top: var(--sp-4); }
+  .nummain { grid-column: 1; grid-row: 1; }
+}
+/* Prize counts: left aligned, each count in a circle; tiers with a win use the warning color, tiers with none stay quiet. */
+.numresult .nummain > .tiercounts { justify-content: flex-start; }
+.numresult .nummain > .tiercounts li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.numresult .nummain > .tiercounts li strong { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 var(--sp-1); border: var(--border-width) solid var(--border); border-radius: 999px; font-variant-numeric: tabular-nums; line-height: 1; }
+.numresult .nummain > .tiercounts li:not(.zero) { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface-2)); }
+.numresult .nummain > .tiercounts li:not(.zero) strong { background: var(--warning); border-color: var(--warning); color: var(--bg); }
+.numresult .nummain > .tiercounts li.zero strong { color: var(--text-muted); }
+/* Prize counts stay on one line: compact chips; on very narrow screens the row scrolls sideways instead of wrapping. */
+.numresult .nummain > .tiercounts { flex-wrap: nowrap; gap: var(--sp-1); overflow-x: auto; }
+.numresult .nummain > .tiercounts li { flex: 0 0 auto; gap: var(--sp-1); padding: var(--sp-1) var(--sp-2); font-size: var(--fs-sm); white-space: nowrap; }
+.numresult .nummain > .tiercounts li strong { min-width: 20px; height: 20px; font-size: var(--fs-sm); }
 
 .rangenote { margin: 0; font-size: var(--fs-sm); }
+
+/* Earlier logo and icon versions: collapsed by default, one row each. */
+.versions summary { cursor: pointer; color: var(--text-muted); font-size: var(--fs-sm); }
+.versionlist { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.versionlist li { display: flex; align-items: center; gap: var(--sp-3); }
+.versionlist .muted { font-size: var(--fs-sm); min-width: 0; }
+.versionthumb { display: flex; align-items: center; justify-content: center; flex: none; width: var(--control-h); height: var(--control-h); padding: var(--sp-1); overflow: hidden; background: var(--bg); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.versionthumb img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* Add and Clear: the same height as every other button, centered beside Search. */
+.numsearch-side { justify-content: center; }
+.numsearch-side .btn { flex: none; height: var(--control-h); }

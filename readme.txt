@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.24
+Stable tag: 0.0.25
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,12 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.25 =
+* 4D chance note also gives the chance per draw in percent and "about once every N draws".
+* Admin > Theme: Logo and Icon keep a collapsed "Earlier versions" list with "Use this version".
+* Primary button hover color follows the saved primary color until it is set by hand.
+* Add and Clear on the 4D search use the common button height.
 
 = 0.0.24 =
 * Style Guide moved into Admin > Theme (live Dark/Light preview); /style-guide now redirects there.

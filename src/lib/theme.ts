@@ -31,6 +31,17 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** Mixes a color toward a target by `amount` (0 to 1). */
+function mixToward(hex: string, target: [number, number, number], amount: number): string {
+  const out = channels(hex).map((v, i) => Math.round(v + ((target[i] ?? v) - v) * amount));
+  return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Hover color for primary buttons when the admin has not set one: lighter than the primary on dark, darker on light. */
+export function deriveHover(primary: string, mode: Mode): string {
+  return isHexColor(primary) ? (mode === "dark" ? mixToward(primary, [255, 255, 255], 0.2) : mixToward(primary, [0, 0, 0], 0.2)) : primary;
+}
+
 const WHITE = "#ffffff";
 const BLACK = "#000000";
 

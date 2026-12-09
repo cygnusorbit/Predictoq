@@ -3,7 +3,7 @@ import { LotteryBalls } from "@/components/LotteryBalls";
 import { formatAmount, type DrawView } from "@/lib/lottery/view";
 import type { T } from "@/lib/t";
 
-const FILLED = new Set(["main", "first"]);
+const FILLED = new Set(["main"]);
 const TOP = ["first", "second", "third"];
 
 /** How many equal columns a row of numbers gets, so it fills the card: 10 become 5 + 5, up to 7 stay on one row. */
