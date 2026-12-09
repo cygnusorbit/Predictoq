@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, lte, sql } from "d
 import { getDb } from "@/lib/db/client";
 import { lotteryDraws, lotteryGames, lotteryPickSets, lotteryResults } from "@/lib/db/schema";
 import type { GameCode } from "@/lib/lottery/normalize";
-import { thaiTiersFor, buildDrawView, parsePickNumbers, type DrawView, type PickView, type StoredResult } from "@/lib/lottery/view";
+import { thaiTiersFor, totoGroup, buildDrawView, parsePickNumbers, type DrawView, type PickView, type StoredResult } from "@/lib/lottery/view";
 
 async function gameIdOf(code: GameCode): Promise<number | null> {
   const [g] = await getDb().select().from(lotteryGames).where(eq(lotteryGames.code, code));
@@ -192,30 +192,43 @@ export async function searchFourD(values: string[], period?: { from: string; to:
 }
 
 export type GameHit = { drawKey: string; drawDate: string; tier: string; value: string };
-export type GameSearch = { draws: number; hits: GameHit[] };
+export type PartialHit = { drawKey: string; drawDate: string; matched: number; value: string };
+export type GroupHit = { drawKey: string; drawDate: string; group: number; value: string; additional: string };
+export type GameSearch = { draws: number; hits: GameHit[]; partial?: PartialHit[]; groups?: GroupHit[] };
 
-/** Draws whose six main numbers include every chosen number (two-digit strings). Newest first. */
-export async function searchToto(values: string[]): Promise<GameSearch | null> {
+/** Draws whose six main numbers include every chosen number (two-digit strings). Newest first. With six chosen numbers, `groups` lists every draw that would have paid a prize. */
+export async function searchToto(values: string[], period?: { from: string; to: string }, additional?: string): Promise<GameSearch | null> {
   const gid = await gameIdOf("sg_toto");
   if (gid === null) return null;
   const db = getDb();
   const rows = await db
-    .select({ id: lotteryDraws.id, drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, value: lotteryResults.value })
+    .select({ id: lotteryDraws.id, drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(and(eq(lotteryDraws.gameId, gid), eq(lotteryResults.tier, "main")))
+    .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.tier, ["main", "additional"]), ...(period ? [gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)] : [])))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
-  const byDraw = new Map<number, { drawKey: string; drawDate: string; values: string[] }>();
+  const byDraw = new Map<number, { drawKey: string; drawDate: string; values: string[]; extra: string }>();
   for (const r of rows) {
-    const d = byDraw.get(r.id) ?? { drawKey: r.drawKey, drawDate: r.drawDate, values: [] };
-    d.values.push(r.value);
+    const d = byDraw.get(r.id) ?? { drawKey: r.drawKey, drawDate: r.drawDate, values: [], extra: "" };
+    if (r.tier === "additional") d.extra = r.value;
+    else d.values.push(r.value);
     byDraw.set(r.id, d);
   }
   const hits: GameHit[] = [];
+  const partial: PartialHit[] = [];
+  const groups: GroupHit[] = [];
   for (const d of byDraw.values()) {
-    if (values.every((v) => d.values.includes(v))) hits.push({ drawKey: d.drawKey, drawDate: d.drawDate, tier: "main", value: d.values.join(" ") });
+    if (additional && d.extra !== additional) continue;
+    const matched = values.filter((v) => d.values.includes(v)).length;
+    const shown = [...d.values].sort().join(" ");
+    if (matched === values.length) hits.push({ drawKey: d.drawKey, drawDate: d.drawDate, tier: "main", value: shown });
+    else if (matched >= 2) partial.push({ drawKey: d.drawKey, drawDate: d.drawDate, matched, value: shown });
+    if (values.length === 6) {
+      const group = totoGroup(matched, values.includes(d.extra));
+      if (group > 0) groups.push({ drawKey: d.drawKey, drawDate: d.drawDate, group, value: shown, additional: d.extra });
+    }
   }
-  return { draws: byDraw.size, hits };
+  return { draws: byDraw.size, hits, partial, groups };
 }
 
 /** Every Thai prize a number of 2, 3 or 6 digits has won, newest first. */
@@ -231,4 +244,31 @@ export async function searchThai(digits: string): Promise<GameSearch | null> {
     .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.tier, spec.tiers), eq(lotteryResults.value, digits)))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
   return { draws: await getDrawCount("th_glo"), hits };
+}
+
+/** The newest stored draws (key and date only), for the daily data check. */
+export async function getFreshnessRows(code: GameCode, limit = 60): Promise<{ drawKey: string; drawDate: string }[]> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return [];
+  return getDb()
+    .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate })
+    .from(lotteryDraws)
+    .where(eq(lotteryDraws.gameId, gid))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id))
+    .limit(limit);
+}
+
+export type ExportDraw = { drawKey: string; drawDate: string; details: string; results: { tier: string; position: number; value: string; prizeAmount: string | null }[] };
+
+/** Stored draws, oldest first, with every prize number, for the CSV export. Read in chunks. */
+export async function getDrawsForExport(code: GameCode, offset: number, limit: number): Promise<ExportDraw[]> {
+  const gid = await gameIdOf(code);
+  if (gid === null) return [];
+  const db = getDb();
+  const draws = await db.select().from(lotteryDraws).where(eq(lotteryDraws.gameId, gid)).orderBy(asc(lotteryDraws.drawDate), asc(lotteryDraws.id)).limit(limit).offset(offset);
+  if (draws.length === 0) return [];
+  const rows = await db.select().from(lotteryResults).where(inArray(lotteryResults.drawId, draws.map((d) => d.id)));
+  const byDraw = new Map<number, ExportDraw["results"]>();
+  for (const r of rows) byDraw.set(r.drawId, [...(byDraw.get(r.drawId) ?? []), { tier: r.tier, position: r.position, value: r.value, prizeAmount: r.prizeAmount }]);
+  return draws.map((d) => ({ drawKey: d.drawKey, drawDate: String(d.drawDate).slice(0, 10), details: d.details, results: (byDraw.get(d.id) ?? []).sort((a, b) => (a.tier === b.tier ? a.position - b.position : 0)) }));
 }

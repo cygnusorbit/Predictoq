@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { brandAssets } from "@/lib/db/schema";
 import { getSettingValues, getStoredSettings } from "@/lib/settings";
 import { checkPrimary, colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, defaultColors, deriveHover, isHexColor, MODE_BG, themeCss, type ColorSet, type Mode } from "@/lib/theme";
+import { typographyCss } from "@/lib/typography";
 import { toDbTime } from "@/lib/time";
 import type { AssetKind } from "@/lib/brandAsset";
 
@@ -63,7 +64,7 @@ export const getBrand = cache(async (): Promise<Brand> => {
     primaryText: check?.ok ? check.textCss : null,
     logoId,
     iconId,
-    css: themeCss(overrides),
+    css: [themeCss(overrides), typographyCss(values)].filter(Boolean).join("\n"),
   };
 });
 

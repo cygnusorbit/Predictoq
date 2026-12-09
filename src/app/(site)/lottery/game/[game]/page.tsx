@@ -153,6 +153,8 @@ export default async function GamePage({ params, searchParams }: Props) {
               <GameResultBox
                 title={t(`app.lottery.games.${code}`)}
                 heading={code === "th_glo" ? formatDrawDate(shown.drawDate) : `${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}`}
+                tiles={code === "sg_toto"}
+                extra={code === "sg_toto" && add ? { value: add, label: t("app.lottery.tier.additional") } : undefined}
                 top={
                   code === "sg_toto"
                     ? [0, 1, 2, 3, 4, 5].map((i) => ({ label: `#${i + 1}`, values: main[i] ? [main[i]!] : [] }))
@@ -164,7 +166,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                 }
                 groups={
                   code === "sg_toto"
-                    ? add ? [{ label: t("app.lottery.tier.additional"), values: [add] }] : []
+                    ? []
                     : [
                         { label: t("app.lottery.tier.last2"), values: tierValues("last2") },
                         { label: t("app.lottery.tier.near1"), values: tierValues("near1") },
@@ -198,6 +200,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             {cells && freq ? (
               <section className="panel stack" id="frequency">
                 <h2>{t("app.lottery.freqTitle")}</h2>
+                <p className="muted freqhint">{t("app.lottery.freqHint")}</p>
                 <FrequencyGrid cells={cells.cells} labels={{ above: t("app.lottery.freqAbove"), below: t("app.lottery.freqBelow"), near: t("app.lottery.freqNear") }} />
                 <p className="muted">{t("app.lottery.freqNote", { draws: freq.draws, expected: cells.expected.toFixed(1), sd: cells.sd.toFixed(1) })}</p>
               </section>
@@ -240,6 +243,8 @@ export default async function GamePage({ params, searchParams }: Props) {
             toMonth: t("app.lottery.searchToMonth"),
             toYear: t("app.lottery.searchToYear"),
             periodBad: t("app.lottery.searchPeriodBad"),
+            infoTitle: t("app.lottery.searchInfoTitle"),
+            infoClose: t("app.lottery.searchInfoClose"),
             colDraw: t("app.lottery.searchColDraw"),
             colDate: t("app.lottery.searchColDate"),
             colPrize: t("app.lottery.searchColPrize"),
@@ -274,6 +279,28 @@ export default async function GamePage({ params, searchParams }: Props) {
             <NumberSearch
               game={code === "sg_toto" ? "sg_toto" : "th_glo"}
               drawHref={`/lottery/game/${code}`}
+              toto={code === "sg_toto" ? {
+                span: searchSpan,
+                add: t("app.lottery.listAdd"),
+                listTitle: t("app.lottery.listTitle"),
+                listEmpty: t("app.lottery.listEmptyToto"),
+                remove: t("app.lottery.listRemove", { number: "{number}" }),
+                duplicate: t("app.lottery.listDuplicate", { number: "{number}" }),
+                period: t("app.lottery.searchPeriod"),
+                periodTo: t("app.lottery.searchPeriodTo"),
+                fromMonth: t("app.lottery.searchFromMonth"),
+                fromYear: t("app.lottery.searchFromYear"),
+                toMonth: t("app.lottery.searchToMonth"),
+                toYear: t("app.lottery.searchToYear"),
+                periodBad: t("app.lottery.searchPeriodBad"),
+                infoTitle: t("app.lottery.searchInfoTitle"),
+                infoClose: t("app.lottery.searchInfoClose"),
+                partialTitle: t("app.lottery.partialTitle"),
+                partialChip: t("app.lottery.partialChip", { matched: "{matched}", total: "{total}" }),
+                groupName: t("app.lottery.prizeGroup", { n: "{n}" }),
+                groupTitle: t("app.lottery.prizeGroupTitle"),
+                extraLabel: t("app.lottery.searchExtra"),
+              } : undefined}
               labels={{
                 title: t(`app.lottery.numSearch.${code}.title`),
                 help: t(`app.lottery.numSearch.${code}.help`),
@@ -287,6 +314,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                 none: t("app.lottery.searchNone", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
                 basis: t(`app.lottery.numSearch.${code}.basis`, { draws: "{draws}", perDraw: "{perDraw}", expected: "{expected}" }),
                 note: t("app.lottery.searchNote"),
+                emptyNote: t("app.lottery.searchEmptyNote"),
                 colDraw: t("app.lottery.searchColDraw"),
                 colDate: t("app.lottery.searchColDate"),
                 colNumber: t("app.lottery.searchColNumber"),
@@ -324,7 +352,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             />
           </div>
           {pageDraws.length === 0 ? <p className="muted">{t("app.lottery.historyEmpty")}</p> : (
-            <div className="drawgrid c3">
+            <div className={code === "sg_toto" ? "drawgrid c3 totogrid" : "drawgrid c3"}>
               {pageDraws.map((d) => <DrawBlock key={d.drawKey} draw={d} t={t} />)}
             </div>
           )}

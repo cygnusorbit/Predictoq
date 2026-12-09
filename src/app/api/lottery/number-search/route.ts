@@ -1,6 +1,8 @@
 import { lotteryAccess } from "@/lib/lottery/access";
 import { searchThai, searchToto } from "@/lib/lottery/read";
-import { parseTotoNumbers, thaiExpected, thaiTiersFor, totoExpected } from "@/lib/lottery/view";
+import { monthEnd, parseTotoNumbers, thaiExpected, thaiTiersFor, totoExpected } from "@/lib/lottery/view";
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +15,16 @@ export async function GET(request: Request): Promise<Response> {
   if (game === "sg_toto") {
     const values = parseTotoNumbers(n.split(","));
     if (!values) return Response.json({ status: "bad-number" }, { status: 400 });
-    const found = await searchToto(values);
+    const fromMonth = params.get("from");
+    const toMonth = params.get("to");
+    const ranged = fromMonth !== null && toMonth !== null;
+    if (ranged && (!MONTH.test(fromMonth) || !MONTH.test(toMonth) || fromMonth > toMonth)) return Response.json({ status: "bad-range" }, { status: 400 });
+    const x = params.get("x");
+    const extraValue = x === null || x === "" ? undefined : /^\d{1,2}$/.test(x) && Number(x) >= 1 && Number(x) <= 49 ? x.padStart(2, "0") : null;
+    if (extraValue === null || (extraValue !== undefined && values.includes(extraValue))) return Response.json({ status: "bad-number" }, { status: 400 });
+    const found = await searchToto(values, ranged ? { from: `${fromMonth}-01`, to: monthEnd(toMonth) } : undefined, extraValue);
     if (!found) return Response.json({ status: "no-data" }, { status: 404 });
-    return Response.json({ status: "ok", game, number: values.join(" "), count: values.length, draws: found.draws, expected: totoExpected(found.draws, values.length), hits: found.hits });
+    return Response.json({ status: "ok", game, number: values.join(" "), count: values.length, draws: found.draws, expected: extraValue ? totoExpected(found.draws, values.length) / (49 - values.length) : totoExpected(found.draws, values.length), extra: extraValue ?? null, hits: found.hits, partial: found.partial ?? [], groups: found.groups ?? [] });
   }
   if (game === "th_glo") {
     if (!/^\d+$/.test(n) || !thaiTiersFor(n.length)) return Response.json({ status: "bad-number" }, { status: 400 });

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { FILL_4D_EVENT } from "@/components/PickNumber";
+import { InfoIcon } from "@/components/Icons";
 import { HitTable } from "@/components/HitTable";
+import { InfoModal } from "@/components/InfoModal";
 import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 
 type Labels = {
@@ -28,6 +30,8 @@ type Labels = {
   toMonth: string;
   toYear: string;
   periodBad: string;
+  infoTitle: string;
+  infoClose: string;
   colDraw: string;
   colDate: string;
   colPrize: string;
@@ -316,22 +320,22 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
         <div className="slide-inner">
           {result ? (
             <div className="numresult stack">
-              <div className="numsplit">
-              <aside className="numaside stack">
+              <div className="tierbar">
+              <ul className="tiercounts">
+                {result.tiers.map((x) => (
+                  <li key={x.tier} className={`tier-${x.tier}${x.count === 0 ? " zero" : ""}`}>
+                    <span className="muted">{labels.tiers[x.tier] ?? x.tier}</span> <strong>{nf(x.count)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <InfoModal title={labels.infoTitle} closeLabel={labels.infoClose}>
               <p className="numheadline">{headline}</p>
               <p className="muted basisnote">{fill(labels.basis, { prizes: nf(result.prizes), draws: nf(result.draws), expected: result.expected.toFixed(1) })}</p>
               {result.draws > 0 && result.prizes > 0 ? (
                 <p className="muted basisnote">{fill(labels.odds, { pct: ((result.prizes / result.draws) / 100).toFixed(2), every: nf(Math.round(10000 / (result.prizes / result.draws))) })}</p>
               ) : null}
-              </aside>
-              <div className="nummain stack">
-              <ul className="tiercounts">
-                {result.tiers.map((x) => (
-                  <li key={x.tier} className={x.count === 0 ? "zero" : undefined}>
-                    <span className="muted">{labels.tiers[x.tier] ?? x.tier}</span> <strong>{nf(x.count)}</strong>
-                  </li>
-                ))}
-              </ul>
+              </InfoModal>
+              </div>
               {result.hits.length > 0 ? (
                 <HitTable
                   key={`hits-${result.number}`}
@@ -341,6 +345,7 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
                     date: h.drawDate,
                     number: result.number,
                     prize: labels.tiers[h.tier] ?? h.tier,
+                    tier: h.tier,
                     href: `${drawHref}?draw=${encodeURIComponent(h.drawKey)}&hit=${result.number}`,
                     numberClass: "hitnum",
                   }))}
@@ -349,14 +354,14 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
                   labels={labels}
                 />
               ) : null}
-              </div>
-              </div>
               <section className="orderbox stack" aria-label={labels.orderTitle}>
-                <h3>{labels.orderTitle}</h3>
+                <h3 className="h2">{labels.orderTitle}</h3>
                 {result.order.count === 0 ? (
                   <p>{labels.orderNone}</p>
                 ) : (
                   <>
+                    <div className="orderinfo">
+                      <InfoModal title={labels.infoTitle} closeLabel={labels.infoClose}>
                     <p className="numheadline">
                       {rich(result.order.total === 0 ? labels.orderZero : labels.orderFound, {
                         orders: nf(result.order.count),
@@ -366,6 +371,8 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
                       })}
                     </p>
                     <p className="muted basisnote">{fill(labels.orderBasis, { prizes: nf(result.prizes), orders: nf(result.order.count), expected: result.order.expected.toFixed(1) })}</p>
+                      </InfoModal>
+                    </div>
                     {result.order.counts.some((x) => x.count > 0) ? (
                       <div className="wingroup">
                         <strong className="wingroup-label">{labels.winner}</strong>
@@ -415,6 +422,7 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
                           date: h.drawDate,
                           number: h.value,
                           prize: labels.tiers[h.tier] ?? h.tier,
+                    tier: h.tier,
                           href: `${drawHref}?draw=${encodeURIComponent(h.drawKey)}&hit=${h.value}&ord=1`,
                           numberClass: "hitnum order",
                         }))}
@@ -426,7 +434,7 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
                   </>
                 )}
               </section>
-              <p className="muted">{labels.note}</p>
+              <p className="notice infonote" role="note"><InfoIcon /><span>{labels.note}</span></p>
             </div>
           ) : null}
         </div>

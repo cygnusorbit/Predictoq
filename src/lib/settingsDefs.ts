@@ -18,6 +18,16 @@ export type SettingDef = {
   note?: string;
 };
 
+/** Heading levels an admin can restyle: built-in size in px (16 px = 1 rem) and the weights that can be chosen. */
+export const HEADING_LEVELS = [
+  { tag: "h1", size: "26" },
+  { tag: "h2", size: "20" },
+  { tag: "h3", size: "16" },
+  { tag: "h4", size: "14" },
+  { tag: "h5", size: "13" },
+] as const;
+export const HEADING_WEIGHTS = ["400", "500", "600", "700", "800"];
+
 export const SETTING_DEFS: SettingDef[] = [
   { key: "site.maintenance", group: "Site", label: "Maintenance mode", description: "Shows a maintenance message to visitors. Admins can still sign in.", kind: "bool", factory: "0" },
   { key: "site.ticker", group: "Site", label: "Ticker strip", description: "Shows the strip of key numbers under the top bar.", kind: "bool", factory: "1" },
@@ -37,6 +47,10 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "admin.sessionMinutes", group: "Team sign-in", label: "Admin session length", description: "Minutes before a team member must sign in again.", kind: "number", factory: "480", min: 15, max: 1440, unit: "minutes" },
   { key: "admin.twoStep", group: "Team sign-in", label: "Require two-step sign-in", description: "Off by default. When on, team members without an authenticator app are sent to set it up before they can use the admin area. Members who set it up always give a code at sign-in, and can turn their own two-step off with their password.", kind: "bool", factory: "0" },
   { key: "lang.th", group: "Languages", label: "Thai", description: "Shows the Thai language switch on public pages.", kind: "bool", factory: "1", note: "Draft translation, needs a native review" },
+  ...HEADING_LEVELS.flatMap(({ tag, size }): SettingDef[] => [
+    { key: `font.${tag}Size`, group: "Fonts", label: `${tag.toUpperCase()} size`, description: `Text size of ${tag.toUpperCase()} headings across the site. The site converts px to rem (16 px = 1 rem), so browser text-size settings still apply.`, kind: "number", factory: size, min: 10, max: 72, unit: "px" },
+    { key: `font.${tag}Weight`, group: "Fonts", label: `${tag.toUpperCase()} weight`, description: `How bold ${tag.toUpperCase()} headings are. 400 is regular, 600 semi-bold, 800 extra bold.`, kind: "choice", factory: "600", options: HEADING_WEIGHTS },
+  ]),
   { key: "theme.appName", group: "Theme", label: "App name", description: "Shown as the text wordmark until a logo is uploaded.", kind: "text", factory: "Predictoq", maxLen: 40 },
   { key: "theme.primary", group: "Theme", label: "Primary color", description: "Buttons, active tabs and the toggle. Must stay readable.", kind: "text", factory: "#5b8def", pattern: "^#[0-9a-fA-F]{6}$" },
   ...(["dark", "light"] as const).flatMap((mode) =>

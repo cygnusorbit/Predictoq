@@ -298,3 +298,12 @@ export function parseTotoNumbers(raw: string[]): string[] | null {
   }
   return out.length >= 1 && out.length <= 6 ? out.sort() : null;
 }
+
+/** Prize group (1 to 7) a TOTO ticket of six numbers wins, or 0 for none. Group 2, 4 and 6 need the additional number. */
+export function totoGroup(matched: number, extra: boolean): number {
+  if (matched === 6) return 1;
+  if (matched === 5) return extra ? 2 : 3;
+  if (matched === 4) return extra ? 4 : 5;
+  if (matched === 3) return extra ? 6 : 7;
+  return 0;
+}

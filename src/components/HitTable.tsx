@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { pageWindow } from "@/lib/lottery/view";
 
 export const PER_PAGE_CHOICES = [25, 50, 100] as const;
+
+export type Ball = { v: string; hit: boolean; extra?: boolean };
 
 export type HitRow = {
   key: string;
@@ -12,8 +14,11 @@ export type HitRow = {
   date: string;
   number: string;
   prize: string;
+  tier: string;
   href: string;
   numberClass: string;
+  /** When set, the number cell shows one box per number instead of a single tile. */
+  balls?: Ball[];
   rowClass?: string;
 };
 type Labels = {
@@ -65,8 +70,21 @@ export function HitTable({ rows, perPage, onPerPage, labels }: Props) {
               <tr key={r.key} className={r.rowClass}>
                 <td><Link href={r.href}>{r.draw}</Link></td>
                 <td>{r.date}</td>
-                <td><span className={r.numberClass}>{r.number}</span></td>
-                <td>{r.prize}</td>
+                <td>
+                  {r.balls ? (
+                    <span className="tboxes" role="img" aria-label={r.number}>
+                      {r.balls.map((b, i) => (
+                        <Fragment key={i}>
+                          {b.extra ? <span aria-hidden="true" className="tplus">+</span> : null}
+                          <span aria-hidden="true" className={`tbox${b.hit ? " hit" : ""}${b.extra ? " extra" : ""}`}>{b.v}</span>
+                        </Fragment>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className={r.numberClass}>{r.number}</span>
+                  )}
+                </td>
+                <td><span className={`prizetag tier-${r.tier}`}>{r.prize}</span></td>
               </tr>
             ))}
           </tbody>

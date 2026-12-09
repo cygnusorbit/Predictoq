@@ -74,13 +74,13 @@ export type ColorToken = {
   cssVar: string;
   label: string;
   help: string;
-  group: "Brand" | "Status" | "Surfaces" | "States" | "Text";
+  group: "Brand" | "Status" | "Prize ranks" | "Surfaces" | "States" | "Text";
   /** Built-in values. A test keeps these equal to src/styles/tokens.css. */
   dark: string;
   light: string;
 };
 
-export const COLOR_GROUPS = ["Brand", "Status", "Surfaces", "States", "Text"] as const;
+export const COLOR_GROUPS = ["Brand", "Status", "Prize ranks", "Surfaces", "States", "Text"] as const;
 
 /** Every color an admin can change per mode. Primary is separate: one value for both modes. */
 export const COLOR_TOKENS: ColorToken[] = [
@@ -98,6 +98,11 @@ export const COLOR_TOKENS: ColorToken[] = [
   { name: "active", cssVar: "--active", label: "Pressed", help: "Background while a button or clickable number is pressed.", group: "States", dark: "#2a313d", light: "#d6dae2" },
   { name: "text", cssVar: "--text", label: "Text", help: "Main text.", group: "Text", dark: "#e8ebf0", light: "#14181f" },
   { name: "textMuted", cssVar: "--text-muted", label: "Muted text", help: "Labels and notes.", group: "Text", dark: "#8b94a3", light: "#5b6574" },
+  { name: "prizeFirst", cssVar: "--prize-first", label: "First prize", help: "Shared colour. Outline of the First prize chip and the Prize column tag in the 4D search, and the Prize column tag for Thailand First prize.", group: "Prize ranks", dark: "#f5c542", light: "#a67c00" },
+  { name: "prizeSecond", cssVar: "--prize-second", label: "Second prize", help: "Shared colour. Outline of the Second prize chip and the Prize column tag in the 4D search, and the Prize column tag for Thailand Second prize.", group: "Prize ranks", dark: "#c3cad5", light: "#667085" },
+  { name: "prizeThird", cssVar: "--prize-third", label: "Third prize", help: "Shared colour. Outline of the Third prize chip and the Prize column tag in the 4D search, and the Prize column tag for Thailand Third prize.", group: "Prize ranks", dark: "#d98f4e", light: "#a15c1f" },
+  { name: "prizeStarter", cssVar: "--prize-starter", label: "Starter prize", help: "Outline of the Starter chip and the Prize column tag in the 4D search.", group: "Prize ranks", dark: "#a78bfa", light: "#6d4ae0" },
+  { name: "prizeConsolation", cssVar: "--prize-consolation", label: "Consolation prize", help: "Outline of the Consolation chip and the Prize column tag in the 4D search.", group: "Prize ranks", dark: "#2dd4bf", light: "#0f8b7d" },
 ];
 
 export type ColorSet = Record<string, string>;
@@ -129,7 +134,7 @@ export function colorIssues(mode: Mode, colors: ColorSet, primary: string): stri
     need("textMuted", bg, MIN_TEXT_CONTRAST);
   }
   for (const bg of ["hover", "active"]) need("text", bg, MIN_TEXT_CONTRAST);
-  for (const fg of ["secondary", "primaryHover", "up", "down", "warning", "info"]) need(fg, "bg", MIN_UI_CONTRAST);
+  for (const fg of ["secondary", "primaryHover", "up", "down", "warning", "info", "prizeFirst", "prizeSecond", "prizeThird", "prizeStarter", "prizeConsolation"]) need(fg, "bg", MIN_UI_CONTRAST);
   const check = checkPrimary(primary, mode, all.bg);
   if (!check.ok) issues.push(`${mode}: ${check.error}`);
   return issues;

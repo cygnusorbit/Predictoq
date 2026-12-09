@@ -26,7 +26,7 @@ export type AddReport = { added: number; skipped: number; conflicts: string[] };
  * Stores draws. Safe to run again: a draw already stored is skipped.
  * A stored draw whose numbers differ from the new copy is NOT overwritten; it is reported as a conflict.
  */
-export async function addLotteryDraws(inputs: DrawInput[], collectedAt = new Date().toISOString()): Promise<AddReport> {
+export async function addLotteryDraws(inputs: DrawInput[], collectedAt = new Date().toISOString(), dryRun = false): Promise<AddReport> {
   const db = getDb();
   const gameId = await ensureLotteryGames();
   const report: AddReport = { added: 0, skipped: 0, conflicts: [] };
@@ -55,6 +55,10 @@ export async function addLotteryDraws(inputs: DrawInput[], collectedAt = new Dat
       if (have !== undefined) {
         if (storedPrints.get(have) !== fingerprint(d.results)) report.conflicts.push(`${code} ${d.drawKey}`);
         else report.skipped += 1;
+        continue;
+      }
+      if (dryRun) {
+        report.added += 1;
         continue;
       }
       const [res] = await db.insert(lotteryDraws).values({

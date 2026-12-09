@@ -4,6 +4,7 @@ import { recordFlags } from "@/lib/checks";
 import { formatHealthNote } from "@/lib/health";
 import { sendTelegram } from "@/lib/notify";
 import { runCollectors } from "@/lib/runner";
+import { runFreshnessJob } from "@/lib/lottery/freshnessJob";
 import { runPicksJob } from "@/lib/lottery/picksJob";
 import { createCftcCollector } from "@/lib/collectors/cftc";
 import { createMarsCollector } from "@/lib/collectors/mars";
@@ -36,7 +37,9 @@ export async function runDaily(opts: DailyOptions): Promise<DailyOutcome> {
   let newFlags = 0;
   for (const code of opts.seriesCodes) newFlags += await recordFlags(code);
 
-  const picks = opts.lotteryPicks ? await runPicksJob(opts.now ?? new Date()) : "";
+  const picks = opts.lotteryPicks
+    ? [await runFreshnessJob(opts.now ?? new Date()), await runPicksJob(opts.now ?? new Date())].join("\n")
+    : "";
   const note = [formatHealthNote(results, newFlags, opts.locale ?? "en"), picks].filter((s) => s !== "").join("\n");
 
   let telegramSent = false;

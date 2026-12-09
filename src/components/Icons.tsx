@@ -15,3 +15,7 @@ export const UserIcon = () => (
 export const TicketIcon = () => (
   <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M9 10h6" /><path d="M9 14h6" /></svg>
 );
+
+export const InfoIcon = () => (
+  <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
+);

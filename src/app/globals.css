@@ -12,10 +12,13 @@ body {
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--brand-primary); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-h1, h2, h3 { margin: 0; font-weight: 600; }
-h1 { font-size: var(--fs-2xl); }
-h2 { font-size: var(--fs-xl); }
-h3 { font-size: var(--fs-lg); }
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 { margin: 0; }
+/* Heading size and weight come from Admin > Settings > Fonts (--hN-size, --hN-weight); the second value is the built-in look. */
+h1, .h1 { font-size: var(--h1-size, var(--fs-2xl)); font-weight: var(--h1-weight, 600); }
+h2, .h2 { font-size: var(--h2-size, var(--fs-xl)); font-weight: var(--h2-weight, 600); }
+h3, .h3 { font-size: var(--h3-size, var(--fs-lg)); font-weight: var(--h3-weight, 600); }
+h4, .h4 { font-size: var(--h4-size, var(--fs-md)); font-weight: var(--h4-weight, 600); }
+h5, .h5 { font-size: var(--h5-size, var(--fs-sm)); font-weight: var(--h5-weight, 600); }
 p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .muted { color: var(--text-muted); }
@@ -488,8 +491,8 @@ button.pagerbtn:disabled { cursor: default; }
 .numpill { display: inline-block; margin: 0 2px; padding: 0 var(--sp-2); border: var(--border-width) solid var(--brand-secondary); border-radius: var(--radius-lg); color: var(--brand-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Prize counts: green when something won, red when nothing did. */
-.numresult .nummain > .tiercounts li strong { color: var(--up); }
-.numresult .nummain > .tiercounts li.zero strong { color: var(--down); }
+.numresult .tierbar > .tiercounts li strong { color: var(--up); }
+.numresult .tierbar > .tiercounts li.zero strong { color: var(--down); }
 
 /* Admin theme page: color table and live style guide. */
 .colortable td { vertical-align: middle; }
@@ -583,7 +586,7 @@ select.input, .input { box-sizing: border-box; }
 
 /* Numbers in the search results are plain text color; borders and boxes keep the green and red. */
 .numpill { color: var(--text); }
-.numresult .nummain > .tiercounts li strong, .numresult .nummain > .tiercounts li.zero strong { color: var(--text); }
+.numresult .tierbar > .tiercounts li strong, .numresult .tierbar > .tiercounts li.zero strong { color: var(--text); }
 .wingroup .tiercounts li:not(.sel), .zerogroup .tiercounts li { color: var(--text); }
 .wingroup .tiercounts li:not(.sel) .muted, .wingroup .tiercounts li:not(.sel) strong,
 .zerogroup .tiercounts li .muted, .zerogroup .tiercounts li strong { color: var(--text); }
@@ -601,27 +604,50 @@ select.input, .input { box-sizing: border-box; }
 .wingroup .tiercounts li.sel strong { background: var(--bg); border-color: var(--bg); color: var(--up); }
 
 .basisnote { margin: 0; font-size: var(--fs-sm); }
-/* 4D search result: summary on the right (1/4) of the hits table from 1100px; stacked above it on narrower screens. */
-.numsplit { display: grid; gap: var(--sp-4); }
-.nummain { min-width: 0; }
-.numaside .numheadline { font-size: var(--fs-md); }
-.numaside .basisnote { text-align: left; }
-@media (min-width: 1100px) {
-  .numsplit { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: start; }
-  .numaside { grid-column: 2; grid-row: 1; position: sticky; top: var(--sp-4); }
-  .nummain { grid-column: 1; grid-row: 1; }
-}
+/* 4D search result: prize counts with the info button at the right end of the row, and the info modal. */
+.tierbar { display: flex; align-items: center; gap: var(--sp-2); }
+.tierbar > .tiercounts { flex: 1 1 auto; min-width: 0; }
+.infobtn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: auto; padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.infobtn svg { width: 100%; height: 100%; }
+.infobtn::after { content: ""; position: absolute; inset: -8px; }
+.infobtn:hover { color: var(--text); }
+.infobtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.infodialog { width: calc(100% - var(--sp-5) * 2); max-width: 520px; padding: 0; color: var(--text); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.infodialog::backdrop { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.infodialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-bottom: var(--border-width) solid var(--border); }
+.infodialog-head h3 { margin: 0; }
+.infodialog-body { padding: var(--sp-4); text-align: left; }
+.infodialog .basisnote { text-align: left; }
+.infoclose { min-width: var(--touch); min-height: var(--touch); padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: var(--radius); font-size: var(--fs-lg); cursor: pointer; }
+.infoclose:hover { color: var(--text); background: var(--hover); }
+.infoclose:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Order box: info button in its top right corner; the title keeps clear of it. */
+.orderbox { position: relative; }
+.orderinfo { position: absolute; top: var(--sp-3); right: var(--sp-3); }
+.orderinfo .infobtn { margin-left: 0; }
+.orderbox > h3 { padding-inline: calc(28px + var(--sp-3)); }
+.infodialog .numheadline { padding: var(--sp-3) var(--sp-4); text-align: left; border: var(--border-width) solid var(--border); background: var(--surface-2); }
 /* Prize counts: left aligned, each count in a circle; tiers with a win use the warning color, tiers with none stay quiet. */
-.numresult .nummain > .tiercounts { justify-content: flex-start; }
-.numresult .nummain > .tiercounts li { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.numresult .nummain > .tiercounts li strong { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 var(--sp-1); border: var(--border-width) solid var(--border); border-radius: 999px; font-variant-numeric: tabular-nums; line-height: 1; }
-.numresult .nummain > .tiercounts li:not(.zero) { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface-2)); }
-.numresult .nummain > .tiercounts li:not(.zero) strong { background: var(--warning); border-color: var(--warning); color: var(--bg); }
-.numresult .nummain > .tiercounts li.zero strong { color: var(--text-muted); }
+.numresult .tierbar > .tiercounts { justify-content: flex-start; }
+.numresult .tierbar > .tiercounts li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.numresult .tierbar > .tiercounts li strong { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 var(--sp-1); border: var(--border-width) solid var(--border); border-radius: 999px; font-variant-numeric: tabular-nums; line-height: 1; }
+/* Each prize tier has its own outline (Admin > Theme > Prize ranks); every chip gets the same light tint of its color. Tiers with none stay dimmed. */
+.numresult .tierbar > .tiercounts li { border-color: var(--rank, var(--border)); background: color-mix(in srgb, var(--rank, var(--surface-2)) 14%, var(--surface-2)); }
+.tier-first { --rank: var(--prize-first); }
+.tier-second { --rank: var(--prize-second); }
+.tier-third { --rank: var(--prize-third); }
+.tier-starter { --rank: var(--prize-starter); }
+.tier-consolation { --rank: var(--prize-consolation); }
+/* Prize name in the results tables: same outline and tint as the prize-count chips. */
+.prizetag { display: inline-block; padding: var(--sp-1) var(--sp-2); border: var(--border-width) solid var(--rank, var(--border)); border-radius: var(--radius); background: color-mix(in srgb, var(--rank, var(--surface-2)) 14%, var(--surface-2)); font-size: var(--fs-sm); white-space: nowrap; }
+.numresult .tierbar > .tiercounts li:not(.zero) strong { background: var(--warning); border-color: var(--warning); color: var(--bg); }
+.numresult .tierbar > .tiercounts li.zero strong { color: var(--text-muted); }
+.numresult .tierbar > .tiercounts li:not(.zero) .muted { color: var(--text); }
 /* Prize counts stay on one line: compact chips; on very narrow screens the row scrolls sideways instead of wrapping. */
-.numresult .nummain > .tiercounts { flex-wrap: nowrap; gap: var(--sp-1); overflow-x: auto; }
-.numresult .nummain > .tiercounts li { flex: 0 0 auto; gap: var(--sp-1); padding: var(--sp-1) var(--sp-2); font-size: var(--fs-sm); white-space: nowrap; }
-.numresult .nummain > .tiercounts li strong { min-width: 20px; height: 20px; font-size: var(--fs-sm); }
+.numresult .tierbar > .tiercounts { flex-wrap: nowrap; gap: var(--sp-1); overflow-x: auto; }
+.numresult .tierbar > .tiercounts li { flex: 0 0 auto; gap: var(--sp-1); padding: var(--sp-1) var(--sp-2); font-size: var(--fs-sm); white-space: nowrap; }
+.numresult .tierbar > .tiercounts li strong { min-width: 20px; height: 20px; font-size: var(--fs-sm); }
+@media (max-width: 600px) { .numresult .tierbar > .tiercounts { flex-wrap: wrap; overflow-x: visible; } }
 
 .rangenote { margin: 0; font-size: var(--fs-sm); }
 
@@ -641,3 +667,85 @@ select.input, .input { box-sizing: border-box; }
 .prizenote { margin: 0; padding: var(--sp-3) var(--sp-4); border-top: var(--border-width) solid var(--border); }
 .drawbox > .tablewrap { border-top: var(--border-width) solid var(--border); }
 .prize .pickable { align-self: center; }
+
+/* TOTO main numbers: one row of rounded tiles in the secondary color. */
+.prizes3.tiles { grid-template-columns: repeat(6, minmax(0, 1fr)) auto minmax(0, 1fr); gap: var(--sp-2); align-items: center; }
+.prizes3.tiles .prize { align-items: center; justify-content: center; gap: 0; aspect-ratio: 1 / 1; padding: var(--sp-1); background: var(--brand-secondary); color: var(--brand-secondary-text); border-radius: var(--radius); }
+.prizes3.tiles .prizelabel { font-size: var(--fs-xs, var(--fs-sm)); color: var(--brand-secondary-text); opacity: 0.75; }
+.prizes3.tiles .prizenum { font-size: clamp(var(--fs-md), 3.4vw, var(--fs-xl)); color: var(--brand-secondary-text); }
+
+/* TOTO result tables: one box per number. Searched numbers are highlighted; the additional number is a circle. */
+.tboxes { display: inline-flex; flex-wrap: nowrap; gap: var(--sp-1); }
+.tbox { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 var(--sp-1); box-sizing: border-box; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.tbox.extra { width: 32px; padding: 0; border-radius: 50%; }
+.tbox.hit { color: var(--bg); background: var(--warning); border-color: var(--warning); }
+/* tboxes-phone: smaller boxes on narrow screens; the table scrolls sideways instead of stacking the numbers. */
+@media (max-width: 600px) {
+  .tbox { min-width: 26px; height: 26px; font-size: var(--fs-sm); }
+  .tbox.extra { width: 26px; }
+}
+/* numresult-scroll: a wide results table scrolls inside its panel instead of being clipped. */
+.numresult, .numresult .stack, .slide-inner, .hitset { min-width: 0; max-width: 100%; }
+.numresult { grid-template-columns: minmax(0, 1fr); }
+.numresult .tablewrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* TOTO additional number: always a circle. */
+.numgrid.circles { display: flex; justify-content: center; }
+.numgrid.circles li .pickable { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; box-sizing: border-box; color: var(--text); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: 50%; }
+.drawgrid .tierrow.extrarow .ballrow { display: flex; width: auto; }
+.drawgrid .tierrow.extrarow .ball { width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+
+/* history-boxes: draw history numbers are outlined rounded squares with no fill; the additional number is a larger outlined circle. */
+.drawgrid .tierrow .ball:not(.plain) { height: auto; aspect-ratio: 1 / 1; color: var(--text); background: none; border: var(--border-width) solid var(--brand-primary); border-radius: var(--radius); }
+.drawgrid .tierrow.extrarow .ball { color: var(--text); background: none; border: var(--border-width) solid var(--text-muted); border-radius: 50%; font-size: var(--fs-md, var(--fs-sm)); }
+
+/* Plus sign between the six numbers and the additional number. */
+.tplus { display: inline-flex; align-items: center; padding: 0 var(--sp-1); font-weight: 600; color: var(--text-muted); }
+
+/* Additional number: a circle as tall as the tiles, after a + on the same row. */
+.prizes3.tiles .tplus { padding: 0; font-size: var(--fs-xl, var(--fs-lg)); }
+.prizes3.tiles .prize.extra { box-sizing: border-box; color: var(--text); background: var(--surface-2); border: 2px solid var(--brand-secondary); border-radius: 50%; }
+.prizes3.tiles .prize.extra .prizenum { padding: 0; line-height: 1; color: var(--text); }
+
+/* TOTO number boxes (two digits each): true squares. */
+.digitbox.square { width: clamp(28px, 8vw, 80px); aspect-ratio: 1 / 1; line-height: 1; min-height: 0; align-self: flex-start; font-size: clamp(var(--fs-xl), 5.5vw, 2.25rem); }
+
+/* Optional additional number in the TOTO search: a circle after a +. */
+.digitrow .tplus { align-self: center; font-size: var(--fs-2xl); }
+.digitbox.square.extra { border-radius: 50%; }
+
+/* Frequency grid cells are buttons that fill the search boxes. */
+.heat { padding: 0; }
+.heatbtn { display: flex; flex-direction: column; align-items: center; width: 100%; padding: var(--sp-1) 0; font: inherit; color: inherit; line-height: inherit; background: none; border: 0; border-radius: var(--radius); cursor: pointer; font-variant-numeric: inherit; }
+.heatbtn:hover { background: var(--hover); }
+.heatbtn:active { background: var(--active); }
+.heatbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* TOTO draw history: same tiles as the latest-draw card, two cards per row so the numbers stay readable. */
+.drawtiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto minmax(0, 1fr); gap: var(--sp-2); align-items: center; }
+.dtile { display: flex; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 1 / 1; box-sizing: border-box; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; font-size: clamp(var(--fs-md), 3.4vw, var(--fs-xl)); color: var(--brand-secondary-text); background: var(--brand-secondary); border-radius: var(--radius); }
+.dtile.extra { color: var(--text); background: var(--surface-2); border: 2px solid var(--brand-secondary); border-radius: 50%; }
+.drawtiles .tplus { padding: 0; font-size: var(--fs-xl, var(--fs-lg)); }
+@media (min-width: 600px) { .dtile { font-size: clamp(var(--fs-sm), 2.2vw, var(--fs-xl)); } }
+@media (min-width: 900px) { .drawgrid.totogrid.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hint under the frequency title sits close to it. */
+.freqhint { margin-top: calc(var(--sp-1) - var(--sp-4) - var(--sp-3)); }
+
+/* TOTO My numbers: each saved set is one line of small bordered boxes. */
+.savedtiles { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; width: 100%; min-width: 0; container-type: inline-size; }
+.stile { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; max-width: 24px; aspect-ratio: 1 / 1; box-sizing: border-box; font-size: clamp(0.4rem, 6cqw, var(--fs-xs)); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--text); background: none; border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.stile.extra { border: 2px solid var(--brand-secondary); border-radius: 50%; }
+.savedtiles .tplus { flex: 0 0 auto; padding: 0; font-size: clamp(0.5rem, 7cqw, var(--fs-md)); }
+.totosearch .numlist-pick { display: flex; align-items: center; min-width: 0; padding: 0 var(--sp-1); }
+.totosearch .numlist-del { min-width: 28px; font-size: var(--fs-lg); }
+.totosearch.numsearch .numlist { padding: var(--sp-2); }
+.totosearch .numlist-pick, .totosearch .numlist-del { min-height: calc(var(--touch) * 0.7); padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+
+/* Note under search results: a boxed notice with an icon, with room above it. */
+.infonote { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-5) 0 0; text-align: left; font-size: var(--fs-md); color: var(--text-muted); }
+.infonote svg { flex: 0 0 auto; width: 20px; height: 20px; color: var(--brand-primary); }
+
+/* Lottery data import */
+.importerrors { margin: 0; padding-left: var(--sp-5); max-height: 20rem; overflow: auto; color: var(--down); }
+.importerrors li { margin-bottom: var(--sp-1); }

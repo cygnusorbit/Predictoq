@@ -19,6 +19,11 @@
   --down: #f6465d;
   --warning: #f0b429;
   --info: #5b8def;
+  --prize-first: #f5c542;
+  --prize-second: #c3cad5;
+  --prize-third: #d98f4e;
+  --prize-starter: #a78bfa;
+  --prize-consolation: #2dd4bf;
   --focus: #8fb2ff;
   --overlay: rgba(0, 0, 0, 0.55);
 
@@ -69,6 +74,11 @@
   --down: #d6283f;
   --warning: #b7791f;
   --info: #3a6fd8;
+  --prize-first: #a67c00;
+  --prize-second: #667085;
+  --prize-third: #a15c1f;
+  --prize-starter: #6d4ae0;
+  --prize-consolation: #0f8b7d;
   --focus: #1f4fb8;
   --overlay: rgba(20, 24, 31, 0.35);
 }
