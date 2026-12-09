@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, lte, sql } from "d
 import { getDb } from "@/lib/db/client";
 import { lotteryDraws, lotteryGames, lotteryPickSets, lotteryResults } from "@/lib/db/schema";
 import type { GameCode } from "@/lib/lottery/normalize";
-import { buildDrawView, parsePickNumbers, type DrawView, type PickView, type StoredResult } from "@/lib/lottery/view";
+import { thaiTiersFor, buildDrawView, parsePickNumbers, type DrawView, type PickView, type StoredResult } from "@/lib/lottery/view";
 
 async function gameIdOf(code: GameCode): Promise<number | null> {
   const [g] = await getDb().select().from(lotteryGames).where(eq(lotteryGames.code, code));
@@ -189,4 +189,46 @@ export async function searchFourD(values: string[], period?: { from: string; to:
     .where(scope);
   const [d] = await db.select({ n: sql<number>`count(*)` }).from(lotteryDraws).where(scope);
   return { draws: Number(d?.n ?? 0), prizes: Number(p?.n ?? 0), hits };
+}
+
+export type GameHit = { drawKey: string; drawDate: string; tier: string; value: string };
+export type GameSearch = { draws: number; hits: GameHit[] };
+
+/** Draws whose six main numbers include every chosen number (two-digit strings). Newest first. */
+export async function searchToto(values: string[]): Promise<GameSearch | null> {
+  const gid = await gameIdOf("sg_toto");
+  if (gid === null) return null;
+  const db = getDb();
+  const rows = await db
+    .select({ id: lotteryDraws.id, drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, value: lotteryResults.value })
+    .from(lotteryResults)
+    .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
+    .where(and(eq(lotteryDraws.gameId, gid), eq(lotteryResults.tier, "main")))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
+  const byDraw = new Map<number, { drawKey: string; drawDate: string; values: string[] }>();
+  for (const r of rows) {
+    const d = byDraw.get(r.id) ?? { drawKey: r.drawKey, drawDate: r.drawDate, values: [] };
+    d.values.push(r.value);
+    byDraw.set(r.id, d);
+  }
+  const hits: GameHit[] = [];
+  for (const d of byDraw.values()) {
+    if (values.every((v) => d.values.includes(v))) hits.push({ drawKey: d.drawKey, drawDate: d.drawDate, tier: "main", value: d.values.join(" ") });
+  }
+  return { draws: byDraw.size, hits };
+}
+
+/** Every Thai prize a number of 2, 3 or 6 digits has won, newest first. */
+export async function searchThai(digits: string): Promise<GameSearch | null> {
+  const gid = await gameIdOf("th_glo");
+  const spec = thaiTiersFor(digits.length);
+  if (gid === null || !spec) return null;
+  const db = getDb();
+  const hits = await db
+    .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
+    .from(lotteryResults)
+    .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
+    .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.tier, spec.tiers), eq(lotteryResults.value, digits)))
+    .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
+  return { draws: await getDrawCount("th_glo"), hits };
 }

@@ -259,7 +259,21 @@
       "listRemove": "Remove {number}",
       "listDuplicate": "{number} is already in My numbers.",
       "searchNote": "Pattern in past draws, not a prediction.",
-      "findNone": "No draw found. Try a draw number or a date like 05/12/2026."
+      "findNone": "No draw found. Try a draw number or a date like 05/12/2026.",
+      "numSearch": {
+        "sg_toto": {
+          "title": "Search TOTO numbers",
+          "help": "Enter 1 to 6 numbers from 1 to 49 to see every draw that included all of them.",
+          "incomplete": "Enter 1 to 6 different numbers from 1 to 49.",
+          "basis": "How {expected} is worked out: {draws} draws, each with the chance that your chosen numbers all land among the six winning numbers. The additional number is not counted."
+        },
+        "th_glo": {
+          "title": "Search Thai lottery numbers",
+          "help": "Enter 2, 3 or 6 digits to see every time they won a prize.",
+          "incomplete": "Enter 2, 3 or 6 digits.",
+          "basis": "How {expected} is worked out: each draw has {perDraw} prize numbers of this length, and each has a 1 in 10 chance per digit. {perDraw} ÷ 10^digits × {draws} draws = {expected}."
+        }
+      }
     }
   }
 }

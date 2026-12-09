@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.25
+Stable tag: 0.0.26
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,11 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.26 =
+* TOTO and Thailand result pages now use the 4D card layout, with clickable numbers and a number search (TOTO 1 to 6 numbers, Thailand 2, 3 or 6 digits).
+* Navigation cleanup: the top bar no longer repeats the side menu.
+* Placeholder logo and icon ready to upload on /admin/theme.
 
 = 0.0.25 =
 * 4D chance note also gives the chance per draw in percent and "about once every N draws".

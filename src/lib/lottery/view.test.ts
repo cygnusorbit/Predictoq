@@ -6,7 +6,13 @@ import {
   extremes,
   formatAmount,
   formatDrawDate,
+  choose,
   countByTier,
+  parseTotoNumbers,
+  thaiExpected,
+  thaiTiersFor,
+  totoChance,
+  totoExpected,
   fourDExpected,
   otherOrders,
   pageWindow,
@@ -173,5 +179,31 @@ describe("yearsBetween", () => {
   it("is 0 for bad dates or the wrong order", () => {
     expect(yearsBetween("nope", "2026-12-06")).toBe(0);
     expect(yearsBetween("2026-12-06", "2014-01-01")).toBe(0);
+  });
+});
+
+describe("number search maths", () => {
+  it("counts combinations", () => {
+    expect(choose(49, 6)).toBe(13983816);
+    expect(choose(6, 2)).toBe(15);
+  });
+  it("gives the TOTO chance for k numbers", () => {
+    expect(totoChance(1)).toBeCloseTo(6 / 49, 10);
+    expect(1 / totoChance(6)).toBe(13983816);
+    expect(totoExpected(100, 1)).toBeCloseTo(12.2449, 3);
+  });
+  it("knows which Thai tiers a number can match", () => {
+    expect(thaiTiersFor(6)?.perDraw).toBe(168);
+    expect(thaiTiersFor(3)?.tiers).toEqual(["last3f", "last3b"]);
+    expect(thaiTiersFor(2)?.tiers).toEqual(["last2"]);
+    expect(thaiTiersFor(4)).toBeNull();
+    expect(thaiExpected(245, 2)).toBeCloseTo(2.45, 5);
+    expect(thaiExpected(245, 3)).toBeCloseTo(0.98, 5);
+  });
+  it("parses TOTO numbers", () => {
+    expect(parseTotoNumbers(["7", "12", ""])).toEqual(["07", "12"]);
+    expect(parseTotoNumbers(["50"])).toBeNull();
+    expect(parseTotoNumbers(["07", "7"])).toBeNull();
+    expect(parseTotoNumbers([""])).toBeNull();
   });
 });

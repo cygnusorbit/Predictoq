@@ -636,3 +636,8 @@ select.input, .input { box-sizing: border-box; }
 /* Add and Clear: the same height as every other button, centered beside Search. */
 .numsearch-side { justify-content: center; }
 .numsearch-side .btn { flex: none; height: var(--control-h); }
+
+/* TOTO and Thailand result cards share the 4D card layout */
+.prizenote { margin: 0; padding: var(--sp-3) var(--sp-4); border-top: var(--border-width) solid var(--border); }
+.drawbox > .tablewrap { border-top: var(--border-width) solid var(--border); }
+.prize .pickable { align-self: center; }

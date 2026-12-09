@@ -37,11 +37,6 @@ export function Shell({ children, ticker, brand, t, locale, showLang, showLotter
           </NavLink>
           <span className="appver">v{APP_VERSION}</span>
         </div>
-        <nav className="topnav" aria-label="Main">
-          <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
-          <NavLink href="/library">{t("app.nav.library")}</NavLink>
-          {showLottery ? <NavLink href="/lottery">{t("app.nav.lottery")}</NavLink> : null}
-        </nav>
         <span className="grow" />
         {showLang ? <LangSwitch locale={locale} label={t("app.lang.label")} /> : null}
         {showAdmin ? <NavLink href="/admin">{t("app.nav.admin")}</NavLink> : null}

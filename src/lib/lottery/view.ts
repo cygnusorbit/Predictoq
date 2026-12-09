@@ -250,3 +250,51 @@ export function monthEnd(month: string): string {
 export function defaultSearchPeriod(newest: string, years = 10): { from: string; to: string } {
   return { from: monthsBefore(newest, years * 12).slice(0, 7), to: newest.slice(0, 7) };
 }
+
+/** Ways to choose k items from n. */
+export function choose(n: number, k: number): number {
+  if (k < 0 || k > n) return 0;
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+
+/** Chance that k chosen TOTO numbers (1-49) are all among the 6 drawn: C(6,k) / C(49,k). */
+export function totoChance(k: number): number {
+  return k < 1 || k > 6 ? 0 : choose(6, k) / choose(49, k);
+}
+
+/** How many draws out of `draws` would contain all k chosen numbers by chance. */
+export function totoExpected(draws: number, k: number): number {
+  return draws * totoChance(k);
+}
+
+/** Thai prize tiers a number of 2, 3 or 6 digits can match, and how many numbers of that kind each draw has. */
+export function thaiTiersFor(digits: number): { tiers: string[]; perDraw: number } | null {
+  if (digits === 6) return { tiers: ["first", "second", "third", "fourth", "fifth", "near1"], perDraw: 168 };
+  if (digits === 3) return { tiers: ["last3f", "last3b"], perDraw: 4 };
+  if (digits === 2) return { tiers: ["last2"], perDraw: 1 };
+  return null;
+}
+
+/** Times a number of `digits` digits would be expected to win over `draws` draws by chance. */
+export function thaiExpected(draws: number, digits: number): number {
+  const t = thaiTiersFor(digits);
+  return t ? (draws * t.perDraw) / 10 ** digits : 0;
+}
+
+/** Parse "07, 12 5" into distinct numbers 1-49, or null when anything is invalid. */
+export function parseTotoNumbers(raw: string[]): string[] | null {
+  const out: string[] = [];
+  for (const r of raw) {
+    const v = r.trim();
+    if (v === "") continue;
+    if (!/^\d{1,2}$/.test(v)) return null;
+    const n = Number(v);
+    if (n < 1 || n > 49) return null;
+    const padded = String(n).padStart(2, "0");
+    if (out.includes(padded)) return null;
+    out.push(padded);
+  }
+  return out.length >= 1 && out.length <= 6 ? out.sort() : null;
+}

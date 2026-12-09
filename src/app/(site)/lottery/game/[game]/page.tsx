@@ -5,11 +5,12 @@ import { Pager } from "@/components/DrawHistoryControls";
 import { DrawSelect } from "@/components/DrawSelect";
 import { FourDResultBox } from "@/components/FourDResultBox";
 import { FourDSearch } from "@/components/FourDSearch";
+import { GameResultBox } from "@/components/GameResultBox";
+import { NumberSearch } from "@/components/NumberSearch";
 import { HistoryFilter } from "@/components/HistoryFilter";
 import { FrequencyGrid } from "@/components/FrequencyGrid";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { TotoResult } from "@/components/TotoResult";
 import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, gameFromParam } from "@/lib/lottery/countries";
 import { lotteryAccess } from "@/lib/lottery/access";
 import { getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getTotoFrequency } from "@/lib/lottery/read";
@@ -149,21 +150,29 @@ export default async function GamePage({ params, searchParams }: Props) {
                 }}
               />
             ) : (
-              <section className="panel stack">
-                <div className="drawhead">
-                  <strong>{code === "th_glo" ? shown.drawDate : t("app.lottery.drawNo", { no: shown.drawKey })}</strong>
-                  {code === "th_glo" ? null : <span className="muted">{shown.drawDate}</span>}
-                </div>
-                {code === "sg_toto" ? (
-                  <TotoResult main={main} additional={add} additionalLabel={t("app.lottery.tier.additional")} toggleLabel={t("app.lottery.showAdditional")} />
-                ) : (
-                  shown.tiers.map((tr) => (
-                    <div className="tierrow" key={tr.tier}>
-                      <span className="tierlabel muted">{t(`app.lottery.tier.${tr.tier}`)}</span>
-                      <span className="ballrow">{tr.values.map((v, i) => <span key={`${v}-${i}`} className={tr.tier === "first" ? "ball" : "ball plain"}>{v}</span>)}</span>
-                    </div>
-                  ))
-                )}
+              <GameResultBox
+                title={t(`app.lottery.games.${code}`)}
+                heading={code === "th_glo" ? formatDrawDate(shown.drawDate) : `${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}`}
+                top={
+                  code === "sg_toto"
+                    ? [0, 1, 2, 3, 4, 5].map((i) => ({ label: `#${i + 1}`, values: main[i] ? [main[i]!] : [] }))
+                    : [
+                        { label: t("app.lottery.tier.first"), values: tierValues("first") },
+                        { label: t("app.lottery.tier.last3f"), values: tierValues("last3f") },
+                        { label: t("app.lottery.tier.last3b"), values: tierValues("last3b") },
+                      ]
+                }
+                groups={
+                  code === "sg_toto"
+                    ? add ? [{ label: t("app.lottery.tier.additional"), values: [add] }] : []
+                    : [
+                        { label: t("app.lottery.tier.last2"), values: tierValues("last2") },
+                        { label: t("app.lottery.tier.near1"), values: tierValues("near1") },
+                        { label: t("app.lottery.tier.second"), values: tierValues("second") },
+                        { label: t("app.lottery.tier.third"), values: tierValues("third") },
+                      ]
+                }
+              >
                 {shown.groups.length > 0 ? (
                   <div className="tablewrap">
                     <table className="table">
@@ -182,8 +191,8 @@ export default async function GamePage({ params, searchParams }: Props) {
                     </table>
                   </div>
                 ) : null}
-                {code === "th_glo" ? <p className="muted">{t("app.lottery.lowerTiersNote")}</p> : null}
-              </section>
+                {code === "th_glo" ? <p className="muted prizenote">{t("app.lottery.lowerTiersNote")}</p> : null}
+              </GameResultBox>
             )}
 
             {cells && freq ? (
@@ -260,6 +269,37 @@ export default async function GamePage({ params, searchParams }: Props) {
             },
           }}
         />
+          ) : null}
+          {code !== "sg_4d" ? (
+            <NumberSearch
+              game={code === "sg_toto" ? "sg_toto" : "th_glo"}
+              drawHref={`/lottery/game/${code}`}
+              labels={{
+                title: t(`app.lottery.numSearch.${code}.title`),
+                help: t(`app.lottery.numSearch.${code}.help`),
+                box: t("app.lottery.searchDigit", { n: "{n}" }),
+                button: t("app.lottery.searchButton"),
+                clear: t("app.lottery.listClear"),
+                incomplete: t(`app.lottery.numSearch.${code}.incomplete`),
+                failed: t("app.lottery.searchFailed"),
+                found: t("app.lottery.searchFound", { number: "{number}", count: "{count}", draws: "{draws}", expected: "{expected}" }),
+                foundOne: t("app.lottery.searchFoundOne", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
+                none: t("app.lottery.searchNone", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
+                basis: t(`app.lottery.numSearch.${code}.basis`, { draws: "{draws}", perDraw: "{perDraw}", expected: "{expected}" }),
+                note: t("app.lottery.searchNote"),
+                colDraw: t("app.lottery.searchColDraw"),
+                colDate: t("app.lottery.searchColDate"),
+                colNumber: t("app.lottery.searchColNumber"),
+                colPrize: t("app.lottery.searchColPrize"),
+                range: t("app.lottery.searchRange", { from: "{from}", to: "{to}", count: "{count}" }),
+                perPage: t("app.lottery.searchPerPage"),
+                prev: t("app.lottery.pagePrev"),
+                next: t("app.lottery.pageNext"),
+                pageOf: t("app.lottery.pageOf", { page: "{page}", pages: "{pages}" }),
+                pagination: t("app.lottery.searchPagination"),
+                tiers: Object.fromEntries(["main", "first", "second", "third", "fourth", "fifth", "last2", "last3f", "last3b", "near1"].map((k) => [k, t(`app.lottery.tier.${k}`)])),
+              }}
+            />
           ) : null}
         </>
       )}
