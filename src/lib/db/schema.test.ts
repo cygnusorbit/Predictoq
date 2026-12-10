@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { getDb, closeDb } from "@/lib/db/client";
 import { migrateDb } from "@/lib/db/migrate";
+import { assertTestDatabase } from "@/test/guard";
 
 const TABLES = [
   "sources",
@@ -13,6 +14,7 @@ const TABLES = [
 ];
 
 beforeAll(async () => {
+  assertTestDatabase();
   await migrateDb();
   const db = getDb();
   await db.execute(sql`SET FOREIGN_KEY_CHECKS = 0`);

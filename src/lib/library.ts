@@ -1,8 +1,11 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { fromDbTime } from "@/lib/time";
+import { SERIES_PAGES } from "@/lib/seriesConfig";
 
 export type LibraryEntry = {
+  /** Official page for this exact series, when we have one. */
+  seriesUrl: string | null;
   seriesCode: string;
   seriesName: string;
   unit: string;
@@ -46,6 +49,7 @@ export async function getLibrary(): Promise<LibraryEntry[]> {
   `);
   return (rows as unknown as Row[]).map((r) => ({
     ...r,
+    seriesUrl: SERIES_PAGES[r.seriesCode] ?? null,
     lastCollectedAt: r.lastCollectedAt ? fromDbTime(r.lastCollectedAt) : null,
   }));
 }

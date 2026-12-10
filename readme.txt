@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.27
+Stable tag: 0.0.28
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,16 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.28 =
+* Lottery verification: per-game report (prize counts, digit lengths, draw-number holes, date order, unusual gaps, draws to check by hand) on Admin > Lottery data and `npm run verify-lottery`. Only verified draws count in pages and statistics.
+* Thailand: draws before 1 Sep 2015 (no front-3 prize, 4 back-3 numbers) are accepted. A file can be imported as a third-party archive (huayreview.net, CC BY 4.0): saved apart from official GLO draws, with its own count, export and verification, and not shown on the site.
+* Layout fixes: Admin > Lottery data import form tidied (labels above fields, one control height); Thailand result card now fills its column, so Third prize numbers are no longer cut off, and prize groups stack on phones.
+* Malaysia: Magnum 4D, Magnum Life and Magnum Powerball are read from the operator's published results (three new games). `npm run update-magnum` fetches the latest draws; the daily job fetches the last 30 days when lottery update is on, and a failed fetch never stops the run.
+* Holiday calendar: US energy market holidays now come from rules (2022 to 2035) in src/lib/holidays.ts instead of a fixed list.
+* Data Library: every series links to its own official source page.
+* Test safety: tests stop unless the database name contains "test" and the host is local, so a test run can never empty the live database.
+* Local development uses its own database (predictor_dev, set in the git-ignored .env.local), separate from the test database that the tests empty.
 
 = 0.0.27 =
 * Admin > Lottery data: import a vendor CSV (check first, then save), download stored draws as CSV, blank templates for TOTO, 4D and Thailand.

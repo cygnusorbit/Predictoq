@@ -129,7 +129,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           />
           <div className="resultrow">
           <div className="stack">
-          <div className={code === "sg_4d" ? "stack" : "splitwide"}>
+          <div className={code === "sg_toto" ? "splitwide" : "stack"}>
             {code === "sg_4d" ? (
               <FourDResultBox
                 title={t("app.lottery.games.sg_4d")}
@@ -186,7 +186,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                           <tr key={g.group}>
                             <td>{g.group}</td>
                             <td className="num">{formatAmount(g.amount) ?? t("app.lottery.noWinner")}</td>
-                            <td className="num">{g.winners ?? "-"}</td>
+                            <td className="num">{g.winners === null || g.winners === undefined ? "-" : g.winners.toLocaleString("en-US")}</td>
                           </tr>
                         ))}
                       </tbody>

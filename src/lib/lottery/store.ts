@@ -2,14 +2,17 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { lotteryDraws, lotteryGames, lotteryResults } from "@/lib/db/schema";
 import { toDbTime } from "@/lib/time";
-import { fingerprint, type DrawInput, type GameCode } from "@/lib/lottery/normalize";
+import { fingerprint, type DrawInput, type GameCode, type MagnumGameCode } from "@/lib/lottery/normalize";
 
 export const LOTTERY_GAMES: Array<{
-  code: GameCode; country: string; name: string; timezone: string; sourceName: string; sourceUrl: string;
+  code: GameCode | MagnumGameCode; country: string; name: string; timezone: string; sourceName: string; sourceUrl: string;
 }> = [
   { code: "sg_toto", country: "SG", name: "Singapore TOTO", timezone: "Asia/Singapore", sourceName: "Singapore Pools", sourceUrl: "https://www.singaporepools.com.sg/" },
   { code: "sg_4d", country: "SG", name: "Singapore 4D", timezone: "Asia/Singapore", sourceName: "Singapore Pools", sourceUrl: "https://www.singaporepools.com.sg/" },
   { code: "th_glo", country: "TH", name: "Thai Government Lottery", timezone: "Asia/Bangkok", sourceName: "Government Lottery Office (GLO)", sourceUrl: "https://www.glo.or.th/" },
+  { code: "my_magnum_4d", country: "MY", name: "Magnum 4D", timezone: "Asia/Kuala_Lumpur", sourceName: "Magnum 4D", sourceUrl: "https://www.magnum4d.my/results/draw-results" },
+  { code: "my_magnum_life", country: "MY", name: "Magnum Life", timezone: "Asia/Kuala_Lumpur", sourceName: "Magnum 4D", sourceUrl: "https://www.magnum4d.my/results/draw-results" },
+  { code: "my_magnum_powerball", country: "MY", name: "Magnum Powerball", timezone: "Asia/Kuala_Lumpur", sourceName: "Magnum 4D", sourceUrl: "https://www.magnum4d.my/results/draw-results" },
 ];
 
 /** Makes sure every game row exists; returns code -> id. */
@@ -23,10 +26,24 @@ export async function ensureLotteryGames(): Promise<Map<string, number>> {
 export type AddReport = { added: number; skipped: number; conflicts: string[] };
 
 /**
+ * Where an imported file comes from. "official" draws are shown on the site and in statistics.
+ * Third-party archive draws are saved with their own status, so they stay apart from official data until someone decides otherwise.
+ */
+export const IMPORT_SOURCES: Record<string, { status: string; label?: string }> = {
+  official: { status: "verified" },
+  huayreview: { status: "third_party", label: "huayreview.net (CC BY 4.0)" },
+};
+
+/**
  * Stores draws. Safe to run again: a draw already stored is skipped.
  * A stored draw whose numbers differ from the new copy is NOT overwritten; it is reported as a conflict.
  */
-export async function addLotteryDraws(inputs: DrawInput[], collectedAt = new Date().toISOString(), dryRun = false): Promise<AddReport> {
+export async function addLotteryDraws(
+  inputs: DrawInput[],
+  collectedAt = new Date().toISOString(),
+  dryRun = false,
+  opts: { status?: string; source?: string } = {},
+): Promise<AddReport> {
   const db = getDb();
   const gameId = await ensureLotteryGames();
   const report: AddReport = { added: 0, skipped: 0, conflicts: [] };
@@ -65,8 +82,8 @@ export async function addLotteryDraws(inputs: DrawInput[], collectedAt = new Dat
         gameId: gid,
         drawKey: d.drawKey,
         drawDate: d.drawDate,
-        status: "verified",
-        details: JSON.stringify(d.details),
+        status: opts.status ?? "verified",
+        details: JSON.stringify(opts.source ? { ...d.details, source: opts.source } : d.details),
         collectedAt: stamp,
       });
       const drawId = res.insertId;
@@ -79,7 +96,7 @@ export async function addLotteryDraws(inputs: DrawInput[], collectedAt = new Dat
   return report;
 }
 
-export type GameCount = { code: string; draws: number; first: string | null; last: string | null; results: number };
+export type GameCount = { code: string; draws: number; archive: number; first: string | null; last: string | null; results: number };
 
 /** What is stored now, for checking an import. */
 export async function lotteryCounts(): Promise<GameCount[]> {
@@ -90,13 +107,17 @@ export async function lotteryCounts(): Promise<GameCount[]> {
     const [d] = await db
       .select({ n: sql<number>`count(*)`, first: sql<string | null>`min(${lotteryDraws.drawDate})`, last: sql<string | null>`max(${lotteryDraws.drawDate})` })
       .from(lotteryDraws)
-      .where(eq(lotteryDraws.gameId, g.id));
+      .where(and(eq(lotteryDraws.gameId, g.id), eq(lotteryDraws.status, "verified")));
+    const [a] = await db
+      .select({ n: sql<number>`count(*)` })
+      .from(lotteryDraws)
+      .where(and(eq(lotteryDraws.gameId, g.id), eq(lotteryDraws.status, "third_party")));
     const [r] = await db
       .select({ n: sql<number>`count(*)` })
       .from(lotteryResults)
       .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
       .where(and(eq(lotteryDraws.gameId, g.id)));
-    out.push({ code: g.code, draws: Number(d?.n ?? 0), first: d?.first ?? null, last: d?.last ?? null, results: Number(r?.n ?? 0) });
+    out.push({ code: g.code, draws: Number(d?.n ?? 0), archive: Number(a?.n ?? 0), first: d?.first ?? null, last: d?.last ?? null, results: Number(r?.n ?? 0) });
   }
   return out;
 }

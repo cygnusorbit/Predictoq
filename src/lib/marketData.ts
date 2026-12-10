@@ -55,7 +55,7 @@ export const getMarketRows = cache(async (): Promise<MarketRow[]> => {
         unit: entry.unit,
         group: groupOf(entry.seriesCode),
         sourceName: entry.sourceName,
-        pageUrl: entry.pageUrl,
+        pageUrl: entry.seriesUrl ?? entry.pageUrl,
         schedule: entry.schedule,
         latestDate: s?.latestDate ?? entry.latestObsDate,
         last: s?.last ?? null,

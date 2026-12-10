@@ -51,7 +51,7 @@ export default async function LibraryPage() {
                 {entries.map((e) => (
                   <tr key={e.seriesCode}>
                     <td>
-                      <div>{e.seriesName}</div>
+                      <div>{e.seriesUrl ? <a href={e.seriesUrl} target="_blank" rel="noopener noreferrer">{e.seriesName}</a> : e.seriesName}</div>
                       <div className="muted">{e.seriesCode} · {e.unit}</div>
                     </td>
                     <td className="minw">

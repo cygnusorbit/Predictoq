@@ -15,11 +15,12 @@ export async function GET(request: Request): Promise<Response> {
   const game = params.get("game");
   if (!isCsvGame(game)) return Response.json({ status: "bad-game" }, { status: 400 });
   const template = params.get("template") === "1";
+  const set = params.get("set") === "archive" ? "archive" : "official";
 
   let body = "\uFEFF" + exportCsv(game, [], true);
   if (!template) {
     for (let offset = 0; ; offset += CHUNK) {
-      const part = await getDrawsForExport(game, offset, CHUNK);
+      const part = await getDrawsForExport(game, offset, CHUNK, set);
       if (part.length === 0) break;
       body += exportCsv(game, part, false);
       if (part.length < CHUNK) break;
@@ -29,7 +30,7 @@ export async function GET(request: Request): Promise<Response> {
   return new Response(body, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="predictoq-${game}-${template ? "template" : day}.csv"`,
+      "content-disposition": `attachment; filename="predictoq-${game}${set === "archive" ? "-archive" : ""}-${template ? "template" : day}.csv"`,
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
     },

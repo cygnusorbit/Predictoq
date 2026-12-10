@@ -6,6 +6,7 @@ import { sendTelegram } from "@/lib/notify";
 import { runCollectors } from "@/lib/runner";
 import { runFreshnessJob } from "@/lib/lottery/freshnessJob";
 import { runPicksJob } from "@/lib/lottery/picksJob";
+import { runMagnumUpdate } from "@/lib/lottery/magnumUpdate";
 import { createCftcCollector } from "@/lib/collectors/cftc";
 import { createMarsCollector } from "@/lib/collectors/mars";
 import { createNassCollector } from "@/lib/collectors/nass";
@@ -15,6 +16,8 @@ export type DailyOptions = {
   collectors: Collector[];
   /** Lock and score the lottery pick lists as part of the run (set from the environment, off in tests). */
   lotteryPicks?: boolean;
+  /** Fetch new Magnum 4D (Malaysia) draws as part of the run (set from the environment, off in tests: it uses the network). */
+  lotteryUpdate?: boolean;
   seriesCodes: string[];
   locale?: string;
   now?: Date;
@@ -40,7 +43,8 @@ export async function runDaily(opts: DailyOptions): Promise<DailyOutcome> {
   const picks = opts.lotteryPicks
     ? [await runFreshnessJob(opts.now ?? new Date()), await runPicksJob(opts.now ?? new Date())].join("\n")
     : "";
-  const note = [formatHealthNote(results, newFlags, opts.locale ?? "en"), picks].filter((s) => s !== "").join("\n");
+  const updates = opts.lotteryUpdate ? await runMagnumUpdate(opts.now ?? new Date()) : "";
+  const note = [formatHealthNote(results, newFlags, opts.locale ?? "en"), updates, picks].filter((s) => s !== "").join("\n");
 
   let telegramSent = false;
   if (opts.telegram) {
@@ -66,6 +70,7 @@ export function dailyOptionsFromEnv(env: NodeJS.ProcessEnv = process.env): Daily
     seriesCodes: EIA_DAILY_SERIES,
     locale: env.NOTE_LOCALE ?? "en",
     lotteryPicks: true,
+    lotteryUpdate: true,
     telegram:
       env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
         ? { token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }

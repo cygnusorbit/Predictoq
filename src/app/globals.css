@@ -749,3 +749,18 @@ select.input, .input { box-sizing: border-box; }
 /* Lottery data import */
 .importerrors { margin: 0; padding-left: var(--sp-5); max-height: 20rem; overflow: auto; color: var(--down); }
 .importerrors li { margin-bottom: var(--sp-1); }
+
+/* Import form: labels sit above their controls, fields share one row and wrap on narrow screens. */
+.importgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3) var(--sp-4); align-items: end; }
+.importgrid select.input, .importgrid input[type="file"].input { flex: none; width: 100%; box-sizing: border-box; }
+.importbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; padding-top: var(--sp-3); border-top: var(--border-width) solid var(--border); }
+
+/* Result card: a prize group may shrink inside the card, so its numbers wrap instead of being cut off. */
+.prizegroup { min-width: 0; }
+
+/* Result card on phones: prize groups stack, so six-digit numbers get the full card width and never touch the cell edge. */
+@media (max-width: 480px) {
+  .prizes2 { grid-template-columns: 1fr; }
+  .prizegroup + .prizegroup { border-left: 0; border-top: var(--border-width) solid var(--border); }
+  .prizegroup { padding: var(--sp-3) var(--sp-4); }
+}

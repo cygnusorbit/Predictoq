@@ -11,6 +11,7 @@ type Result = {
 /** Check or import a vendor CSV. The slide is on by default, so a file is only checked until it is switched off. */
 export function LotteryImportForm({ games }: { games: Game[] }) {
   const [game, setGame] = useState(games[0]?.code ?? "");
+  const [source, setSource] = useState("official");
   const [checkOnly, setCheckOnly] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -22,6 +23,7 @@ export function LotteryImportForm({ games }: { games: Game[] }) {
     const data = new FormData(form);
     data.set("game", game);
     data.set("save", checkOnly ? "0" : "1");
+    data.set("source", game === "th_glo" ? source : "official");
     setBusy(true);
     setMessage(null);
     setResult(null);
@@ -47,23 +49,33 @@ export function LotteryImportForm({ games }: { games: Game[] }) {
 
   return (
     <form className="stack" onSubmit={submit}>
-      <div className="row">
-        <label className="stack">
-          <span className="muted">Game</span>
-          <select className="input" value={game} onChange={(e) => setGame(e.target.value)} aria-label="Game">
+      <div className="importgrid">
+        <div className="field">
+          <label htmlFor="imp-game">Game</label>
+          <select id="imp-game" className="input" value={game} onChange={(e) => setGame(e.target.value)}>
             {games.map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </select>
-        </label>
-        <label className="stack">
-          <span className="muted">CSV file</span>
-          <input className="input" type="file" name="file" accept=".csv,text/csv" required />
-        </label>
+        </div>
+        {game === "th_glo" ? (
+          <div className="field">
+            <label htmlFor="imp-source">Source of the file</label>
+            <select id="imp-source" className="input" value={source} onChange={(e) => setSource(e.target.value)}>
+              <option value="official">Official (GLO)</option>
+              <option value="huayreview">Third-party archive (huayreview.net)</option>
+            </select>
+          </div>
+        ) : null}
+        <div className="field">
+          <label htmlFor="imp-file">CSV file</label>
+          <input id="imp-file" className="input" type="file" name="file" accept=".csv,text/csv" required />
+        </div>
       </div>
-      <div className="row">
-        <button type="button" role="switch" aria-checked={checkOnly} aria-label="Check only, do not save" className="toggle" onClick={() => setCheckOnly((v) => !v)} />
-        <span>{checkOnly ? "Check only: nothing is saved" : "Save valid draws to the database"}</span>
-      </div>
-      <div className="row">
+      {game === "th_glo" && source === "huayreview" ? <p className="muted">Saved as third-party archive: kept apart from official GLO draws and not shown on the site or in statistics.</p> : null}
+      <div className="importbar">
+        <div className="row">
+          <button type="button" role="switch" aria-checked={checkOnly} aria-label="Check only, do not save" className="toggle" onClick={() => setCheckOnly((v) => !v)} />
+          <span>{checkOnly ? "Check only: nothing is saved" : "Save valid draws to the database"}</span>
+        </div>
         <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>{checkOnly ? "Check file" : "Import file"}</button>
       </div>
       {message ? <p className="drawfind-error" role="alert">{message}</p> : null}

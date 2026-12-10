@@ -10,6 +10,7 @@ import {
   type ThaiRaw,
   type TotoRaw,
 } from "../src/lib/lottery/normalize";
+import { normalizeMagnumAll, type MagnumRaw } from "../src/lib/lottery/magnum";
 import { addLotteryDraws, lotteryCounts } from "../src/lib/lottery/store";
 
 /**
@@ -35,6 +36,12 @@ const batches = [
   { label: "Singapore 4D", file: "singapore-4d.json", run: normalizeAll<FourDRaw>(load<FourDRaw>("singapore-4d.json"), normalize4d) },
   { label: "Thailand GLO", file: "thailand-draws.json", run: normalizeAll<ThaiRaw>(load<ThaiRaw>("thailand-draws.json"), normalizeThai) },
 ];
+// Magnum 4D (Malaysia) is optional: it is imported once .patch-backups/collect-magnum.mjs has produced its file.
+if (existsSync(`${DIR}/magnum-draws.json`)) {
+  batches.push({ label: "Malaysia Magnum (4D, Life, Powerball)", file: "magnum-draws.json", run: normalizeMagnumAll(load<MagnumRaw>("magnum-draws.json")) });
+} else {
+  console.log("Malaysia Magnum: magnum-draws.json not found, skipped (run .patch-backups/collect-magnum.mjs first).");
+}
 
 let failed = false;
 const all: DrawInput[] = [];
@@ -62,7 +69,8 @@ if (report.conflicts.length > 0) {
   console.log(`CONFLICT (stored copy differs, not changed): ${report.conflicts.join(", ")}`);
 }
 console.log("Stored now:");
-const expected = new Map(batches.map((b, i) => [["sg_toto", "sg_4d", "th_glo"][i]!, b.run.draws.length]));
+const expected = new Map<string, number>();
+for (const d of all) expected.set(d.gameCode, (expected.get(d.gameCode) ?? 0) + 1);
 for (const c of await lotteryCounts()) {
   const want = expected.get(c.code);
   const ok = want === undefined || c.draws >= want;

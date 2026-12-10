@@ -99,6 +99,17 @@ describe("Thailand", () => {
     bad.data.last2!.number![0]!.value = "123";
     expect(() => normalizeThai(bad)).toThrow(/last2/);
   });
+  it("accepts the older structure before September 2015 and rejects it after", () => {
+    const old = thai();
+    old.date = "2012-05-02";
+    delete old.data.last3f;
+    old.data.last3b = { price: "4000.00", number: [1, 2, 3, 4].map((n) => ({ round: n, value: String(n).padStart(3, "0") })) };
+    const d = normalizeThai(old);
+    expect(d.results).toHaveLength(173);
+    expect(d.details.era).toBe("before-2015-09");
+    expect(() => normalizeThai({ ...old, date: "2015-09-01" })).toThrow(/last3f/);
+    expect(() => normalizeThai({ ...thai(), date: "2012-05-02" })).toThrow(/last3f/);
+  });
 });
 
 describe("helpers", () => {

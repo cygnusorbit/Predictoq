@@ -4,6 +4,9 @@
  */
 export type GameCode = "sg_toto" | "sg_4d" | "th_glo";
 
+/** Malaysia, Magnum 4D. Kept apart from GameCode so the site pages (which list every GameCode) are unchanged until the Malaysia pages are built. */
+export type MagnumGameCode = "my_magnum_4d" | "my_magnum_life" | "my_magnum_powerball";
+
 export type PrizeResult = {
   tier: string;
   position: number;
@@ -12,7 +15,7 @@ export type PrizeResult = {
 };
 
 export type DrawInput = {
-  gameCode: GameCode;
+  gameCode: GameCode | MagnumGameCode;
   drawKey: string;
   drawDate: string; // YYYY-MM-DD, the official draw date
   details: Record<string, unknown>;
@@ -163,13 +166,28 @@ export const THAI_TIERS: Record<string, { count: number; digits: number }> = {
   near1: { count: 2, digits: 6 },
 };
 
+/** Before this date the front-3 prize did not exist and the back-3 prize had 4 numbers instead of 2. */
+export const THAI_FRONT3_FROM = "2015-09-01";
+
+/** Count and digit length a Thai tier must have on a given draw date. */
+export function thaiRule(tier: string, date: string): { count: number; digits: number } | undefined {
+  const base = THAI_TIERS[tier];
+  if (!base) return undefined;
+  if (date < THAI_FRONT3_FROM) {
+    if (tier === "last3f") return { count: 0, digits: 3 };
+    if (tier === "last3b") return { count: 4, digits: 3 };
+  }
+  return base;
+}
+
 export function normalizeThai(raw: ThaiRaw): DrawInput {
   if (typeof raw.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !isRealDate(raw.date)) {
     throw new LotteryDataError(`GLO: bad date ${String(raw.date)}`);
   }
   const label = `GLO ${raw.date}`;
   const results: PrizeResult[] = [];
-  for (const [tier, rule] of Object.entries(THAI_TIERS)) {
+  for (const tier of Object.keys(THAI_TIERS)) {
+    const rule = thaiRule(tier, raw.date)!;
     const block = raw.data?.[tier];
     const nums = block?.number ?? [];
     if (nums.length !== rule.count) throw new LotteryDataError(`${label}: ${tier} needs ${rule.count} numbers, found ${nums.length}`);
@@ -184,7 +202,7 @@ export function normalizeThai(raw: ThaiRaw): DrawInput {
   }
   results.sort((a, b) => (a.tier === b.tier ? a.position - b.position : 0));
   const period = Array.isArray(raw.period) ? raw.period.filter((x) => Number.isInteger(x)) : [];
-  return { gameCode: "th_glo", drawKey: raw.date, drawDate: raw.date, details: { period }, results };
+  return { gameCode: "th_glo", drawKey: raw.date, drawDate: raw.date, details: { period, ...(raw.date < THAI_FRONT3_FROM ? { era: "before-2015-09" } : {}) }, results };
 }
 
 /** Same draw, same text. Used to spot a stored draw that now disagrees with a fresh copy. */

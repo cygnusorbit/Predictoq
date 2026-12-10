@@ -1,4 +1,5 @@
 import type { SourceInput } from "@/lib/store";
+import { usEnergyHolidaysRange } from "@/lib/holidays";
 
 export type EiaSeriesConfig = {
   /** EIA APIv2 route, without /data. */
@@ -100,14 +101,11 @@ export const EIA_SOURCE: SourceInput = {
  * Fill from observed source data; 2026 US list below.
  * Until filled, a holiday shows up as a "gap" flag, which is safe (it only warns).
  */
-const US_ENERGY_HOLIDAYS_2026 = [
-  "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25",
-  "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
-]; // US market holidays; confirmed live: no EIA spot price on 2026-11-26. Re-check the others against EIA data when they pass.
+const US_ENERGY_HOLIDAYS = usEnergyHolidaysRange(2022, 2035); // rule-based (see holidays.ts); 2026 matches the list confirmed against EIA data
 
 export const SERIES_HOLIDAYS: Record<string, string[]> = {
-  WTI_SPOT: US_ENERGY_HOLIDAYS_2026,
-  HENRY_HUB_SPOT: US_ENERGY_HOLIDAYS_2026,
+  WTI_SPOT: US_ENERGY_HOLIDAYS,
+  HENRY_HUB_SPOT: US_ENERGY_HOLIDAYS,
 };
 
 
@@ -172,4 +170,25 @@ export const EIA_FUTURES_LABELS: Record<string, { name: string; unit: string; ma
   FUT_WTI_C2: { name: "NYMEX WTI crude, contract 2 (research only)", unit: "USD per barrel", marketTimezone: "America/New_York" },
   FUT_HH_C1: { name: "NYMEX natural gas, contract 1 (research only)", unit: "USD per MMBtu", marketTimezone: "America/New_York" },
   FUT_HH_C2: { name: "NYMEX natural gas, contract 2 (research only)", unit: "USD per MMBtu", marketTimezone: "America/New_York" },
+};
+
+/**
+ * The official page for each series itself (not just the source home page), shown in the Data Library.
+ * Each address was opened and checked on 2026-12-10. Government pages only; never an API address or a key.
+ * Research-only series (EIA futures) are not listed on purpose.
+ */
+export const SERIES_PAGES: Record<string, string> = {
+  WTI_SPOT: "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm",
+  HENRY_HUB_SPOT: "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm",
+  CRUDE_STOCKS_US: "https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm",
+  NATGAS_STORAGE_L48: "https://www.eia.gov/dnav/ng/ng_stor_wkly_s1_w.htm",
+  ILLINOIS_CORN_CASH_CHICAGO: "https://mymarketnews.ams.usda.gov/viewReport/3192",
+  CORN_CONDITION_EXCELLENT: "https://esmis.nal.usda.gov/publication/crop-progress",
+  CORN_CONDITION_GOOD: "https://esmis.nal.usda.gov/publication/crop-progress",
+  CFTC_WTI_NONCOMM_NET: "https://www.cftc.gov/dea/futures/deanymesf.htm",
+  CFTC_WTI_OPEN_INTEREST: "https://www.cftc.gov/dea/futures/deanymesf.htm",
+  CFTC_NATGAS_NONCOMM_NET: "https://www.cftc.gov/dea/futures/deanymesf.htm",
+  CFTC_NATGAS_OPEN_INTEREST: "https://www.cftc.gov/dea/futures/deanymesf.htm",
+  CFTC_CORN_NONCOMM_NET: "https://www.cftc.gov/dea/futures/deacbtsf.htm",
+  CFTC_CORN_OPEN_INTEREST: "https://www.cftc.gov/dea/futures/deacbtsf.htm",
 };

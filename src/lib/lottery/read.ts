@@ -9,9 +9,12 @@ async function gameIdOf(code: GameCode): Promise<number | null> {
   return g?.id ?? null;
 }
 
+/** Only verified draws count in pages and statistics. */
+const visible = (gid: number) => and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.status, "verified"));
+
 /** Only draws for one game, optionally between two dates (inclusive). */
 const inPeriod = (gid: number, period?: { from: string; to: string }) =>
-  period ? and(eq(lotteryDraws.gameId, gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : eq(lotteryDraws.gameId, gid);
+  period ? and(visible(gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : visible(gid);
 
 /** Newest draws first. `tiers` picks which prize tiers come back (default: the summary tiers). `period` limits them to a date range. */
 export async function getRecentDraws(code: GameCode, limit: number, tiers?: string[], offset = 0, period?: { from: string; to: string }): Promise<DrawView[]> {
@@ -46,7 +49,7 @@ export async function getDrawRange(code: GameCode): Promise<{ from: string; to: 
   const [row] = await getDb()
     .select({ from: sql<string | null>`min(${lotteryDraws.drawDate})`, to: sql<string | null>`max(${lotteryDraws.drawDate})` })
     .from(lotteryDraws)
-    .where(eq(lotteryDraws.gameId, gid));
+    .where(visible(gid));
   return row?.from && row?.to ? { from: String(row.from).slice(0, 10), to: String(row.to).slice(0, 10) } : null;
 }
 
@@ -58,7 +61,7 @@ export async function getTotoFrequency(): Promise<{ draws: number; counts: Map<n
     .select({ value: lotteryResults.value, n: sql<number>`count(*)` })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(and(eq(lotteryDraws.gameId, gid), eq(lotteryResults.tier, "main")))
+    .where(and(visible(gid), eq(lotteryResults.tier, "main")))
     .groupBy(lotteryResults.value);
   const counts = new Map<number, number>();
   for (const r of rows) counts.set(Number(r.value), Number(r.n));
@@ -130,7 +133,7 @@ export async function getDrawList(code: GameCode, since?: string): Promise<Array
   return getDb()
     .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate })
     .from(lotteryDraws)
-    .where(since === undefined ? eq(lotteryDraws.gameId, gid) : and(eq(lotteryDraws.gameId, gid), gte(lotteryDraws.drawDate, since)))
+    .where(since === undefined ? visible(gid) : and(visible(gid), gte(lotteryDraws.drawDate, since)))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
 }
 
@@ -139,7 +142,7 @@ export async function getDrawByKey(code: GameCode, key: string, tiers?: string[]
   const gid = await gameIdOf(code);
   if (gid === null) return null;
   const db = getDb();
-  const [d] = await db.select().from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.drawKey, key)));
+  const [d] = await db.select().from(lotteryDraws).where(and(visible(gid), eq(lotteryDraws.drawKey, key)));
   if (!d) return null;
   const rows = await db.select().from(lotteryResults).where(eq(lotteryResults.drawId, d.id));
   return buildDrawView(code, d.drawKey, d.drawDate, d.details, rows.map((r) => ({ tier: r.tier, position: r.position, value: r.value })), tiers);
@@ -152,7 +155,7 @@ export async function getDrawKeyByDate(code: GameCode, date: string): Promise<st
   const [row] = await getDb()
     .select({ drawKey: lotteryDraws.drawKey })
     .from(lotteryDraws)
-    .where(and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.drawDate, date)))
+    .where(and(visible(gid), eq(lotteryDraws.drawDate, date)))
     .limit(1);
   return row?.drawKey ?? null;
 }
@@ -162,8 +165,8 @@ export async function getNeighbourKeys(code: GameCode, drawDate: string): Promis
   const gid = await gameIdOf(code);
   if (gid === null) return { older: null, newer: null };
   const db = getDb();
-  const [older] = await db.select({ k: lotteryDraws.drawKey }).from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), lt(lotteryDraws.drawDate, drawDate))).orderBy(desc(lotteryDraws.drawDate)).limit(1);
-  const [newer] = await db.select({ k: lotteryDraws.drawKey }).from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), gt(lotteryDraws.drawDate, drawDate))).orderBy(asc(lotteryDraws.drawDate)).limit(1);
+  const [older] = await db.select({ k: lotteryDraws.drawKey }).from(lotteryDraws).where(and(visible(gid), lt(lotteryDraws.drawDate, drawDate))).orderBy(desc(lotteryDraws.drawDate)).limit(1);
+  const [newer] = await db.select({ k: lotteryDraws.drawKey }).from(lotteryDraws).where(and(visible(gid), gt(lotteryDraws.drawDate, drawDate))).orderBy(asc(lotteryDraws.drawDate)).limit(1);
   return { older: older?.k ?? null, newer: newer?.k ?? null };
 }
 
@@ -175,7 +178,7 @@ export async function searchFourD(values: string[], period?: { from: string; to:
   const gid = await gameIdOf("sg_4d");
   if (gid === null) return null;
   const db = getDb();
-  const scope = period ? and(eq(lotteryDraws.gameId, gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : eq(lotteryDraws.gameId, gid);
+  const scope = period ? and(visible(gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : visible(gid);
   const hits = await db
     .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
     .from(lotteryResults)
@@ -205,7 +208,7 @@ export async function searchToto(values: string[], period?: { from: string; to: 
     .select({ id: lotteryDraws.id, drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.tier, ["main", "additional"]), ...(period ? [gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)] : [])))
+    .where(and(visible(gid), inArray(lotteryResults.tier, ["main", "additional"]), ...(period ? [gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)] : [])))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
   const byDraw = new Map<number, { drawKey: string; drawDate: string; values: string[]; extra: string }>();
   for (const r of rows) {
@@ -241,7 +244,7 @@ export async function searchThai(digits: string): Promise<GameSearch | null> {
     .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryResults.tier, spec.tiers), eq(lotteryResults.value, digits)))
+    .where(and(visible(gid), inArray(lotteryResults.tier, spec.tiers), eq(lotteryResults.value, digits)))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
   return { draws: await getDrawCount("th_glo"), hits };
 }
@@ -253,7 +256,7 @@ export async function getFreshnessRows(code: GameCode, limit = 60): Promise<{ dr
   return getDb()
     .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate })
     .from(lotteryDraws)
-    .where(eq(lotteryDraws.gameId, gid))
+    .where(visible(gid))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id))
     .limit(limit);
 }
@@ -261,11 +264,11 @@ export async function getFreshnessRows(code: GameCode, limit = 60): Promise<{ dr
 export type ExportDraw = { drawKey: string; drawDate: string; details: string; results: { tier: string; position: number; value: string; prizeAmount: string | null }[] };
 
 /** Stored draws, oldest first, with every prize number, for the CSV export. Read in chunks. */
-export async function getDrawsForExport(code: GameCode, offset: number, limit: number): Promise<ExportDraw[]> {
+export async function getDrawsForExport(code: GameCode, offset: number, limit: number, set: "official" | "archive" = "official"): Promise<ExportDraw[]> {
   const gid = await gameIdOf(code);
   if (gid === null) return [];
   const db = getDb();
-  const draws = await db.select().from(lotteryDraws).where(eq(lotteryDraws.gameId, gid)).orderBy(asc(lotteryDraws.drawDate), asc(lotteryDraws.id)).limit(limit).offset(offset);
+  const draws = await db.select().from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.status, set === "archive" ? "third_party" : "verified"))).orderBy(asc(lotteryDraws.drawDate), asc(lotteryDraws.id)).limit(limit).offset(offset);
   if (draws.length === 0) return [];
   const rows = await db.select().from(lotteryResults).where(inArray(lotteryResults.drawId, draws.map((d) => d.id)));
   const byDraw = new Map<number, ExportDraw["results"]>();
