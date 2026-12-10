@@ -3,13 +3,21 @@
 import { useState } from "react";
 
 type Game = { code: string; name: string };
+/** Texts built on the server in the admin's language. Templates keep {n}-style holes that fill() replaces. */
+export type ImportLabels = {
+  game: string; source: string; sourceOfficial: string; sourceHuay: string; file: string; archiveNote: string;
+  switchLabel: string; checkOnlyOn: string; checkOnlyOff: string; btnCheck: string; btnImport: string;
+  errNotAllowed: string; errTooBig: string; errNoFile: string; errFailed: string; errFailedShort: string;
+  noDraws: string; problems: string; imported: string; valid: string; more: string; conflictsLabel: string;
+};
+const fill = (text: string, vars: Record<string, string | number>): string => text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 type Result = {
   status: string; saved: boolean; file: string; rows: number; errorCount: number; errors: string[];
   added: number; skipped: number; conflicts: string[];
 };
 
 /** Check or import a vendor CSV. The slide is on by default, so a file is only checked until it is switched off. */
-export function LotteryImportForm({ games }: { games: Game[] }) {
+export function LotteryImportForm({ games, labels }: { games: Game[]; labels: ImportLabels }) {
   const [game, setGame] = useState(games[0]?.code ?? "");
   const [source, setSource] = useState("official");
   const [checkOnly, setCheckOnly] = useState(true);
@@ -29,54 +37,54 @@ export function LotteryImportForm({ games }: { games: Game[] }) {
     setResult(null);
     try {
       const res = await fetch("/api/admin/lottery-import", { method: "POST", body: data });
-      if (res.status === 403) throw new Error("You are not allowed to import data. Sign in again.");
-      if (res.status === 413) throw new Error("The file is larger than 10 MB. Split it and send it in parts.");
-      if (res.status === 400) throw new Error("Choose a game and a CSV file.");
-      if (!res.ok) throw new Error("The import could not be completed. Try again.");
+      if (res.status === 403) throw new Error(labels.errNotAllowed);
+      if (res.status === 413) throw new Error(labels.errTooBig);
+      if (res.status === 400) throw new Error(labels.errNoFile);
+      if (!res.ok) throw new Error(labels.errFailed);
       setResult((await res.json()) as Result);
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "The import could not be completed.");
+      setMessage(err instanceof Error ? err.message : labels.errFailedShort);
     } finally {
       setBusy(false);
     }
   };
 
   const verdict = (r: Result): string => {
-    if (r.status === "problems") return r.rows === 0 && r.errorCount === 0 ? "No draws found in the file." : `${r.errorCount} problem(s) found. Nothing was saved. Fix the rows below and upload the file again.`;
-    if (r.saved) return `Imported ${r.added} new draw(s). ${r.skipped} already stored, ${r.conflicts.length} that disagree with what is stored (left unchanged).`;
-    return `File is valid: ${r.rows} draw(s). Would add ${r.added}, ${r.skipped} already stored, ${r.conflicts.length} disagree with what is stored. Nothing was saved yet.`;
+    if (r.status === "problems") return r.rows === 0 && r.errorCount === 0 ? labels.noDraws : fill(labels.problems, { n: r.errorCount });
+    if (r.saved) return fill(labels.imported, { added: r.added, skipped: r.skipped, conflicts: r.conflicts.length });
+    return fill(labels.valid, { rows: r.rows, added: r.added, skipped: r.skipped, conflicts: r.conflicts.length });
   };
 
   return (
     <form className="stack" onSubmit={submit}>
       <div className="importgrid">
         <div className="field">
-          <label htmlFor="imp-game">Game</label>
+          <label htmlFor="imp-game">{labels.game}</label>
           <select id="imp-game" className="input" value={game} onChange={(e) => setGame(e.target.value)}>
             {games.map((g) => <option key={g.code} value={g.code}>{g.name}</option>)}
           </select>
         </div>
         {game === "th_glo" ? (
           <div className="field">
-            <label htmlFor="imp-source">Source of the file</label>
+            <label htmlFor="imp-source">{labels.source}</label>
             <select id="imp-source" className="input" value={source} onChange={(e) => setSource(e.target.value)}>
-              <option value="official">Official (GLO)</option>
-              <option value="huayreview">Third-party archive (huayreview.net)</option>
+              <option value="official">{labels.sourceOfficial}</option>
+              <option value="huayreview">{labels.sourceHuay}</option>
             </select>
           </div>
         ) : null}
         <div className="field">
-          <label htmlFor="imp-file">CSV file</label>
+          <label htmlFor="imp-file">{labels.file}</label>
           <input id="imp-file" className="input" type="file" name="file" accept=".csv,text/csv" required />
         </div>
       </div>
-      {game === "th_glo" && source === "huayreview" ? <p className="muted">Saved as third-party archive: kept apart from official GLO draws and not shown on the site or in statistics.</p> : null}
+      {game === "th_glo" && source === "huayreview" ? <p className="muted">{labels.archiveNote}</p> : null}
       <div className="importbar">
         <div className="row">
-          <button type="button" role="switch" aria-checked={checkOnly} aria-label="Check only, do not save" className="toggle" onClick={() => setCheckOnly((v) => !v)} />
-          <span>{checkOnly ? "Check only: nothing is saved" : "Save valid draws to the database"}</span>
+          <button type="button" role="switch" aria-checked={checkOnly} aria-label={labels.switchLabel} className="toggle" onClick={() => setCheckOnly((v) => !v)} />
+          <span>{checkOnly ? labels.checkOnlyOn : labels.checkOnlyOff}</span>
         </div>
-        <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>{checkOnly ? "Check file" : "Import file"}</button>
+        <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>{checkOnly ? labels.btnCheck : labels.btnImport}</button>
       </div>
       {message ? <p className="drawfind-error" role="alert">{message}</p> : null}
       {result ? (
@@ -85,10 +93,10 @@ export function LotteryImportForm({ games }: { games: Game[] }) {
           {result.errors.length > 0 ? (
             <ul className="importerrors">
               {result.errors.map((er, i) => <li key={i}>{er}</li>)}
-              {result.errorCount > result.errors.length ? <li className="muted">and {result.errorCount - result.errors.length} more</li> : null}
+              {result.errorCount > result.errors.length ? <li className="muted">{fill(labels.more, { n: result.errorCount - result.errors.length })}</li> : null}
             </ul>
           ) : null}
-          {result.conflicts.length > 0 ? <p className="muted">Disagreeing draws (kept as stored): {result.conflicts.join(", ")}</p> : null}
+          {result.conflicts.length > 0 ? <p className="muted">{fill(labels.conflictsLabel, { list: result.conflicts.join(", ") })}</p> : null}
         </div>
       ) : null}
     </form>

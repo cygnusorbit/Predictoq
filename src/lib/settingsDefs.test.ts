@@ -108,3 +108,13 @@ describe("theme color settings", () => {
     expect(validateSetting(def("theme.light.down"), "red").ok).toBe(false);
   });
 });
+
+describe("scrolling ticker settings", () => {
+  it("scrolls by default, with a loop time of 10 to 300 seconds", () => {
+    expect(def("site.tickerScroll").factory).toBe("1");
+    expect(def("site.tickerSeconds").factory).toBe("40");
+    expect(validateSetting(def("site.tickerSeconds"), "60")).toEqual({ ok: true, value: "60" });
+    expect(validateSetting(def("site.tickerSeconds"), "9").ok).toBe(false);
+    expect(validateSetting(def("site.tickerSeconds"), "301").ok).toBe(false);
+  });
+});

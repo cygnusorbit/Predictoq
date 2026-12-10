@@ -9,9 +9,15 @@ import { getCurrentUser } from "@/lib/auth/current";
 import { verifyPassword } from "@/lib/auth/password";
 import { createLimiter } from "@/lib/auth/rateLimit";
 import { readSecret } from "@/lib/auth/session";
+import { getT } from "@/lib/t";
+import { tr } from "@/lib/adminT";
 import { decryptSecret, encryptSecret, evaluateFactor, generateRecoveryCodes, generateSecret, hashRecoveryCode, verifyTotp } from "@/lib/auth/totp";
 
 export type CodesState = { error?: string; codes?: string[] };
+
+async function msg(key: string, fallback: string): Promise<string> {
+  return tr(await getT(), `admin.security.${key}`, fallback);
+}
 
 const limiter = createLimiter(5, 15 * 60 * 1000);
 
@@ -35,11 +41,11 @@ export async function startEnrol(): Promise<void> {
 
 export async function confirmEnrol(_prev: CodesState, formData: FormData): Promise<CodesState> {
   const { user, secret, row } = await me();
-  if (row.totpEnabled === 1 || !row.totpSecret) return { error: "Start the set-up again." };
-  if (!limiter.allow(`enrol:${user.id}`)) return { error: "Too many attempts. Wait 15 minutes." };
+  if (row.totpEnabled === 1 || !row.totpSecret) return { error: await msg("err.restart", "Start the set-up again.") };
+  if (!limiter.allow(`enrol:${user.id}`)) return { error: await msg("flash.wait", "Too many attempts. Wait 15 minutes.") };
   const plain = decryptSecret(row.totpSecret, secret);
   const step = plain ? verifyTotp(plain, String(formData.get("code") ?? ""), Date.now(), null) : null;
-  if (step === null) return { error: "That code is not correct. Check the app and try the next code." };
+  if (step === null) return { error: await msg("err.enrolBad", "That code is not correct. Check the app and try the next code.") };
   const codes = generateRecoveryCodes();
   await getDb()
     .update(users)
@@ -51,10 +57,10 @@ export async function confirmEnrol(_prev: CodesState, formData: FormData): Promi
 
 export async function regenerateCodes(_prev: CodesState, formData: FormData): Promise<CodesState> {
   const { user, secret, row } = await me();
-  if (row.totpEnabled !== 1) return { error: "Two-step is not on." };
-  if (!limiter.allow(`regen:${user.id}`)) return { error: "Too many attempts. Wait 15 minutes." };
+  if (row.totpEnabled !== 1) return { error: await msg("err.notOn", "Two-step is not on.") };
+  if (!limiter.allow(`regen:${user.id}`)) return { error: await msg("flash.wait", "Too many attempts. Wait 15 minutes.") };
   const factor = evaluateFactor(row, String(formData.get("code") ?? ""), secret);
-  if (!factor) return { error: "That code is not correct, or it was already used." };
+  if (!factor) return { error: await msg("flash.bad", "That code is not correct, or it was already used.") };
   const codes = generateRecoveryCodes();
   await getDb()
     .update(users)

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { LotteryBalls } from "@/components/LotteryBalls";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { ALL_GAMES, CHANCE_ONE_IN, GAME_SLUG, gameFromParam } from "@/lib/lottery/countries";
-import { lotteryAccess } from "@/lib/lottery/access";
+import { CHANCE_ONE_IN, GAME_SLUG, PICK_GAMES, gameFromParam, hasPicks } from "@/lib/lottery/countries";
+import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
 import { getRecordByMethod, getUpcomingPicks } from "@/lib/lottery/read";
 import { TOTO_EXPECTED_MATCHES } from "@/lib/lottery/view";
 import { getT } from "@/lib/t";
@@ -16,7 +17,11 @@ export default async function PicksPage({ searchParams }: Props) {
   const { game } = await searchParams;
   const [access, t] = await Promise.all([lotteryAccess(), getT()]);
   if (access === "off") return <LotteryOff t={t} />;
-  const code = gameFromParam(game) ?? ALL_GAMES[0]!;
+  const asked = gameFromParam(game);
+  const gameSwitch = await gameAccessAll();
+  const pickGames = PICK_GAMES.filter((g) => gameSwitch[g] !== "off");
+  if (pickGames.length === 0) notFound();
+  const code = asked !== undefined && hasPicks(asked) && pickGames.includes(asked) ? asked : pickGames[0]!;
   const today = new Date().toISOString().slice(0, 10);
   const [picks, record] = await Promise.all([getUpcomingPicks(code, today), getRecordByMethod(code)]);
   const byDate = new Map<string, typeof picks>();
@@ -31,7 +36,7 @@ export default async function PicksPage({ searchParams }: Props) {
       <p className="muted">{t("app.lottery.picksIntro")}</p>
       <p className="muted">{t("app.lottery.picksNotOfficial")}</p>
       <nav className="tabs" aria-label="Games">
-        {ALL_GAMES.map((g) => (
+        {pickGames.map((g) => (
           <Link key={g} href={`/lottery/picks?game=${GAME_SLUG[g]}`} aria-current={g === code ? "page" : undefined}>{t(`app.lottery.shortGames.${g}`)}</Link>
         ))}
       </nav>
@@ -61,7 +66,7 @@ export default async function PicksPage({ searchParams }: Props) {
         <aside className="stack">
           <section className="notice">
             <strong>{t("app.lottery.chanceTitle")}</strong>
-            <p>{t(`app.lottery.chance.${code}`, { n: CHANCE_ONE_IN[code].toLocaleString("en-US") })}</p>
+            {CHANCE_ONE_IN[code] === undefined ? null : <p>{t(`app.lottery.chance.${code}`, { n: CHANCE_ONE_IN[code].toLocaleString("en-US") })}</p>}
             <p className="muted">{t("app.lottery.chanceNote")}</p>
           </section>
           <section className="panel stack">

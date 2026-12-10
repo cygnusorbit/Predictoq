@@ -1,3 +1,4 @@
+import { ALL_GAMES, gameSettingKey } from "@/lib/lottery/countries";
 import { COLOR_TOKENS } from "@/lib/theme";
 
 export type SettingDef = {
@@ -28,13 +29,33 @@ export const HEADING_LEVELS = [
 ] as const;
 export const HEADING_WEIGHTS = ["400", "500", "600", "700", "800"];
 
+const GAME_LABELS: Record<(typeof ALL_GAMES)[number], string> = {
+  sg_toto: "Singapore TOTO",
+  sg_4d: "Singapore 4D",
+  th_glo: "Thai Government Lottery",
+  my_magnum_4d: "Magnum 4D (Malaysia)",
+  my_magnum_life: "Magnum Life (Malaysia)",
+  my_magnum_powerball: "Magnum Powerball (Malaysia, history only)",
+};
+
 export const SETTING_DEFS: SettingDef[] = [
   { key: "site.maintenance", group: "Site", label: "Maintenance mode", description: "Shows a maintenance message to visitors. Admins can still sign in.", kind: "bool", factory: "0" },
   { key: "site.ticker", group: "Site", label: "Ticker strip", description: "Shows the strip of key numbers under the top bar.", kind: "bool", factory: "1" },
+  { key: "site.tickerScroll", group: "Site", label: "Ticker scrolls", description: "Makes the ticker strip scroll slowly from right to left. It pauses when the pointer is over it, and stays still for visitors whose device asks for reduced motion.", kind: "bool", factory: "1" },
+  { key: "site.tickerSeconds", group: "Site", label: "Ticker loop time", description: "Seconds the ticker takes to scroll once through all its numbers. A bigger number is slower.", kind: "number", factory: "40", min: 10, max: 300, unit: "seconds" },
+  { key: "site.tickerTips", group: "Site", label: "Ticker tips and updates", description: "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Admin, Ticker.", kind: "bool", factory: "1" },
   { key: "site.sparklines", group: "Site", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
   { key: "modules.markets", group: "Modules", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
   { key: "modules.library", group: "Modules", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
   { key: "modules.lottery", group: "Modules", label: "Lottery pages", description: "Turns the Lottery pages on or off. Keep off until the data is loaded.", kind: "bool", factory: "0" },
+  ...ALL_GAMES.map((code): SettingDef => ({
+    key: gameSettingKey(code),
+    group: "Lottery games",
+    label: GAME_LABELS[code],
+    description: "Shows this game to visitors. When off, the game is hidden from the lottery pages, its search and its picks. Signed-in team members can still open it, marked as hidden. Data collection is not affected.",
+    kind: "bool",
+    factory: "1",
+  })),
   { key: "lottery.drawListMonths", group: "Lottery results", label: "Draw dropdown period", description: "How many months of draws the date dropdown lists, counted back from the newest draw. Older draws can still be found by typing a draw number or date in its search box. Use 0 to list every draw.", kind: "number", factory: "3", min: 0, max: 240, unit: "months" },
   { key: "lottery.picksSchedule", group: "Lottery picks", label: "Make pick lists", description: "When the daily job locks new data-only lists for upcoming TOTO draws. Weekly locks them on Mondays. Earlier lists are still scored every day unless this is off.", kind: "choice", factory: "daily", options: ["off", "daily", "weekly"] },
   { key: "lottery.picksDraws", group: "Lottery picks", label: "Draws ahead", description: "How many upcoming draws get lists. TOTO is drawn on Monday and Thursday.", kind: "number", factory: "2", min: 1, max: 6, unit: "draws" },
@@ -78,29 +99,29 @@ export function findDef(key: string): SettingDef | undefined {
   return SETTING_DEFS.find((d) => d.key === key);
 }
 
-export type Validation = { ok: true; value: string } | { ok: false; error: string };
+export type Validation = { ok: true; value: string } | { ok: false; error: string; code?: string; args?: Record<string, string | number> };
 
 /** Checks a submitted value against the setting's type and allowed range. */
 export function validateSetting(def: SettingDef, raw: string): Validation {
   if (def.kind === "bool") {
     if (raw === "1" || raw === "0") return { ok: true, value: raw };
-    return { ok: false, error: `${def.label}: must be on or off` };
+    return { ok: false, error: `${def.label}: must be on or off`, code: "mustBool" };
   }
   if (def.kind === "choice") {
-    return def.options?.includes(raw) ? { ok: true, value: raw } : { ok: false, error: `${def.label}: choose one of ${(def.options ?? []).join(", ")}` };
+    return def.options?.includes(raw) ? { ok: true, value: raw } : { ok: false, error: `${def.label}: choose one of ${(def.options ?? []).join(", ")}`, code: "choose", args: { options: (def.options ?? []).join(", ") } };
   }
   if (def.kind === "text") {
     const value = raw.trim();
-    if (value.length === 0) return { ok: false, error: `${def.label}: cannot be empty` };
-    if (def.maxLen !== undefined && value.length > def.maxLen) return { ok: false, error: `${def.label}: at most ${def.maxLen} characters` };
-    if (def.pattern !== undefined && !new RegExp(def.pattern).test(value)) return { ok: false, error: `${def.label}: not in the expected format` };
+    if (value.length === 0) return { ok: false, error: `${def.label}: cannot be empty`, code: "empty" };
+    if (def.maxLen !== undefined && value.length > def.maxLen) return { ok: false, error: `${def.label}: at most ${def.maxLen} characters`, code: "maxLen", args: { n: def.maxLen } };
+    if (def.pattern !== undefined && !new RegExp(def.pattern).test(value)) return { ok: false, error: `${def.label}: not in the expected format`, code: "format" };
     return { ok: true, value: def.key === "theme.primary" || /^theme\.(dark|light)\./.test(def.key) ? value.toLowerCase() : value };
   }
   const text = raw.trim();
-  if (!/^-?\d+(\.\d+)?$/.test(text)) return { ok: false, error: `${def.label}: must be a number` };
+  if (!/^-?\d+(\.\d+)?$/.test(text)) return { ok: false, error: `${def.label}: must be a number`, code: "number" };
   const n = Number(text);
-  if (def.min !== undefined && n < def.min) return { ok: false, error: `${def.label}: must be at least ${def.min}` };
-  if (def.max !== undefined && n > def.max) return { ok: false, error: `${def.label}: must be at most ${def.max}` };
+  if (def.min !== undefined && n < def.min) return { ok: false, error: `${def.label}: must be at least ${def.min}`, code: "min", args: { n: def.min } };
+  if (def.max !== undefined && n > def.max) return { ok: false, error: `${def.label}: must be at most ${def.max}`, code: "max", args: { n: def.max } };
   return { ok: true, value: String(n) };
 }
 

@@ -99,6 +99,24 @@ export const settings = mysqlTable("settings", {
   updatedBy: varchar("updated_by", { length: 200 }).notNull().default(""),
 });
 
+/** Tips and updates shown after the numbers in the scrolling ticker. Edited in Admin > Ticker. */
+export const tickerNotes = mysqlTable("ticker_notes", {
+  id: int("id").autoincrement().primaryKey(),
+  // "tip" or "update"
+  kind: varchar("kind", { length: 10 }).notNull().default("tip"),
+  textEn: varchar("text_en", { length: 200 }).notNull(),
+  // Empty means: show the English text.
+  textTh: varchar("text_th", { length: 400 }).notNull().default(""),
+  enabled: int("enabled").notNull().default(1),
+  // "" (always), "lottery" (lottery pages on) or "malaysia" (lottery on and a Malaysian game on).
+  requires: varchar("requires", { length: 20 }).notNull().default(""),
+  startsOn: date("starts_on", { mode: "string" }),
+  endsOn: date("ends_on", { mode: "string" }),
+  sortOrder: int("sort_order").notNull().default(0),
+  updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+  updatedBy: varchar("updated_by", { length: 200 }).notNull().default(""),
+});
+
 export const auditLog = mysqlTable(
   "audit_log",
   {

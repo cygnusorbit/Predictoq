@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { LotteryBalls } from "@/components/LotteryBalls";
+import { COUNTRY_OF, numberGame } from "@/lib/lottery/countries";
 import { formatAmount, type DrawView } from "@/lib/lottery/view";
 import type { T } from "@/lib/t";
 
@@ -15,8 +16,9 @@ export function DrawBlock({ draw, t, children }: { draw: DrawView; t: T; childre
   const top = TOP.flatMap((k) => draw.tiers.filter((tr) => tr.tier === k));
   const rest = draw.tiers.filter((tr) => !TOP.includes(tr.tier));
   const mainTier = draw.tiers.find((tr) => tr.tier === "main");
-  const extraTier = draw.tiers.find((tr) => tr.tier === "additional");
-  const tiles = draw.gameCode === "sg_toto" && mainTier !== undefined;
+  const rule = numberGame(draw.gameCode);
+  const extraTier = rule ? draw.tiers.find((tr) => tr.tier === rule.bonusTier) : undefined;
+  const tiles = rule !== undefined && mainTier !== undefined;
   return (
     <div className="drawrow">
       <div className="drawhead">
@@ -28,15 +30,20 @@ export function DrawBlock({ draw, t, children }: { draw: DrawView; t: T; childre
             <span className="muted">{draw.drawDate}</span>
           </>
         )}
-        {jackpot ? <span className="muted">{t("app.lottery.jackpot", { amount: jackpot })}</span> : null}
+        {jackpot ? <span className="muted">{t(COUNTRY_OF[draw.gameCode] === "my" ? "app.lottery.jackpotMy" : "app.lottery.jackpot", { amount: jackpot })}</span> : null}
       </div>
       {tiles ? (
-        <div className="drawtiles" role="img" aria-label={`${mainTier.values.join(" ")}${extraTier ? ` + ${extraTier.values[0]}` : ""}`}>
+        <div
+          className={rule.pick > 6 ? "drawtiles dense" : "drawtiles"}
+          style={{ "--cols": rule.pick, "--extras": rule.bonus } as CSSProperties}
+          role="img"
+          aria-label={`${mainTier.values.join(" ")}${extraTier ? ` + ${extraTier.values.join(" ")}` : ""}`}
+        >
           {mainTier.values.map((v, i) => <span key={`${v}-${i}`} className="dtile" aria-hidden="true">{v}</span>)}
           {extraTier ? (
             <>
               <span className="tplus" aria-hidden="true">+</span>
-              <span className="dtile extra" aria-hidden="true">{extraTier.values[0]}</span>
+              {extraTier.values.map((v, i) => <span key={`${v}-${i}`} className="dtile extra" aria-hidden="true">{v}</span>)}
             </>
           ) : null}
         </div>

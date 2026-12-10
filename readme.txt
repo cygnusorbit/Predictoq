@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.29
+Stable tag: 0.0.30
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,18 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.30 =
+* Malaysia (Magnum 4D, Magnum Life, Magnum Powerball) lottery pages and data pipeline.
+* Per-game lottery on/off switch: Admin > Settings > Lottery games, with country tabs and emoji flags. Needs `npm run migrate`.
+* Scrolling ticker with admin-editable tips and updates (Admin > Ticker). New table ticker_notes (migration 0005_ticker_notes). Built-in tips show until the first note is added.
+* Admin > Languages page with a red dot in the admin menu when Thai text is missing or broken.
+* Admin area translated (English and Thai): all pages, menu, login and security. New helper tr() with admin.* message keys. Thai is a draft for review at the end of the project.
+* Admin header: language switch, user icon and role button linking to the new Admin > Profile page. Email removed from the header.
+* Fix: TOTO prize groups showed raw keys (Group 1 to Group 7). They now use the app.lottery.prizeGroup text.
+* Fix: tr() showed English for texts with placeholders such as {label}. It now fills them correctly.
+* Fix: `npm run migrate` read only .env, so it could migrate a different database from the app. It now reads .env.local first, like Next.js.
+* Lottery data page: game names use the same translated names as the public site.
 
 = 0.0.29 =
 * EIA spot days with no published price (Columbus Day, Veterans Day, one-off gaps) are listed per series and no longer raise gap warnings.

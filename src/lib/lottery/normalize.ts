@@ -2,10 +2,13 @@
  * Turns the three collected sources into one draw shape and checks every draw.
  * Pure code: no database, so it is fully testable. Bad data throws LotteryDataError.
  */
-export type GameCode = "sg_toto" | "sg_4d" | "th_glo";
-
-/** Malaysia, Magnum 4D. Kept apart from GameCode so the site pages (which list every GameCode) are unchanged until the Malaysia pages are built. */
+/** Malaysia, the Magnum games: 4D, Magnum Life and Magnum Powerball (Powerball ended in April 2018). */
 export type MagnumGameCode = "my_magnum_4d" | "my_magnum_life" | "my_magnum_powerball";
+
+export type GameCode = "sg_toto" | "sg_4d" | "th_glo" | MagnumGameCode;
+
+/** The games the first collectors, importers and verifier were written for (Singapore and Thailand). */
+export type ClassicGameCode = Exclude<GameCode, MagnumGameCode>;
 
 export type PrizeResult = {
   tier: string;
@@ -15,7 +18,7 @@ export type PrizeResult = {
 };
 
 export type DrawInput = {
-  gameCode: GameCode | MagnumGameCode;
+  gameCode: GameCode;
   drawKey: string;
   drawDate: string; // YYYY-MM-DD, the official draw date
   details: Record<string, unknown>;

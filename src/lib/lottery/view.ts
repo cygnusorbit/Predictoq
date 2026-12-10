@@ -17,6 +17,9 @@ export const SUMMARY_TIERS: Record<GameCode, string[]> = {
   sg_toto: ["main", "additional"],
   sg_4d: ["first", "second", "third"],
   th_glo: ["first", "last3f", "last3b", "last2"],
+  my_magnum_4d: ["first", "second", "third"],
+  my_magnum_life: ["main", "bonus"],
+  my_magnum_powerball: ["ball"],
 };
 
 /** Tiers shown on a game page (Thai fourth and fifth prizes are stored, not shown yet). */
@@ -24,9 +27,53 @@ export const PAGE_TIERS: Record<GameCode, string[]> = {
   sg_toto: ["main", "additional"],
   sg_4d: ["first", "second", "third", "starter", "consolation"],
   th_glo: ["first", "second", "third", "last3f", "last3b", "last2", "near1"],
+  my_magnum_4d: ["first", "second", "third", "special", "consolation"],
+  my_magnum_life: ["main", "bonus"],
+  my_magnum_powerball: ["ball"],
 };
 
-function readDetails(text: string): { jackpot: string | null; groups: PrizeGroup[] } {
+/** Magnum keeps each prize amount under its own key. These become prize rows: [row name, amount key, winners key]. */
+/**
+ * Magnum does not store the mgold and 4D Jackpot Gold numbers. Its own results page builds them from the first, second and third prize,
+ * so the same is done here (checked against five draws read from the live page, see malaysiaGold.test.ts).
+ */
+export function mgoldNumber(first: string, second: string, third: string): string | null {
+  return [first, second, third].every((v) => /^\d{4}$/.test(v)) ? `${first.slice(2)}${second.slice(2)}${third.slice(2)}` : null;
+}
+
+/** The 2-digit golden number (00 to 19) of 4D Jackpot Gold: "1" when the first prize starts with 5 or more, else "0", then its second digit. */
+export function goldenNumber(first: string): string | null {
+  return /^\d{4}$/.test(first) ? `${Number(first[0]) > 4 ? 1 : 0}${first[1]}` : null;
+}
+
+type MagnumRow = [string, string, string?];
+const MAGNUM_4D_ROWS: MagnumRow[] = [
+  ["jackpot1", "jackpot1", "jackpotWinners1"],
+  ["jackpot2", "jackpot2", "jackpotWinners2"],
+  ["mgold", "mgold"],
+  ["goldJackpot1", "goldJackpot1", "goldJackpotWinners1"],
+  ["goldJackpot2", "goldJackpot2", "goldJackpotWinners2"],
+];
+
+/** Magnum Powerball (last drawn in April 2018) has two jackpots. Jackpot 1 winners are stored in three parts (1a, 1b, 1c) whose meaning is not confirmed, so no winner count is shown for it. */
+const MAGNUM_POWERBALL_ROWS: MagnumRow[] = [
+  ["powerJackpot1", "jackpot1"],
+  ["powerJackpot2", "jackpot2", "winners2"],
+];
+
+const MAGNUM_ROWS: Partial<Record<GameCode, MagnumRow[]>> = { my_magnum_4d: MAGNUM_4D_ROWS, my_magnum_powerball: MAGNUM_POWERBALL_ROWS };
+
+function magnumGroups(d: Record<string, unknown>, rows: MagnumRow[]): PrizeGroup[] {
+  return rows.flatMap(([group, amountKey, winnersKey]) => {
+    const amount = d[amountKey];
+    if (typeof amount !== "string") return [];
+    const raw = winnersKey === undefined ? undefined : d[winnersKey];
+    const winners = typeof raw === "string" ? Number(raw) : Number.NaN;
+    return [{ group, amount, winners: Number.isFinite(winners) ? winners : null }];
+  });
+}
+
+function readDetails(text: string, gameCode: GameCode): { jackpot: string | null; groups: PrizeGroup[] } {
   try {
     const d = JSON.parse(text) as { jackpot?: unknown; groups?: unknown };
     const groups = Array.isArray(d.groups)
@@ -36,7 +83,8 @@ function readDetails(text: string): { jackpot: string | null; groups: PrizeGroup
           return [{ group: x.group, amount: typeof x.amount === "string" ? x.amount : null, winners: typeof x.winners === "number" ? x.winners : null }];
         })
       : [];
-    return { jackpot: typeof d.jackpot === "string" ? d.jackpot : null, groups };
+    const magnumRows = MAGNUM_ROWS[gameCode];
+    return { jackpot: typeof d.jackpot === "string" ? d.jackpot : null, groups: magnumRows ? magnumGroups(d as Record<string, unknown>, magnumRows) : groups };
   } catch {
     return { jackpot: null, groups: [] };
   }
@@ -56,7 +104,7 @@ export function buildDrawView(
       values: results.filter((r) => r.tier === tier).sort((a, b) => a.position - b.position).map((r) => r.value),
     }))
     .filter((t) => t.values.length > 0);
-  const d = readDetails(detailsText);
+  const d = readDetails(detailsText, gameCode);
   return { gameCode, drawKey, drawDate, tiers, jackpot: d.jackpot, groups: d.groups };
 }
 
@@ -95,13 +143,13 @@ export type FreqMark = "above" | "below" | "near";
 export type FreqCell = { n: number; count: number; mark: FreqMark };
 export type Frequency = { cells: FreqCell[]; expected: number; sd: number };
 
-/** How often each of the 49 numbers was drawn, marked against chance: more than one standard deviation above or below the average. */
-export function frequencyCells(counts: Map<number, number>, draws: number): Frequency {
-  const p = 6 / TOTO_COUNT;
+/** How often each number of the game was drawn, marked against chance: more than one standard deviation above or below the average. TOTO is 6 of 49 unless another rule is given. */
+export function frequencyCells(counts: Map<number, number>, draws: number, rule: { pick: number; of: number } = { pick: 6, of: TOTO_COUNT }): Frequency {
+  const p = rule.pick / rule.of;
   const expected = draws * p;
   const sd = Math.sqrt(draws * p * (1 - p));
   const cells: FreqCell[] = [];
-  for (let n = 1; n <= TOTO_COUNT; n++) {
+  for (let n = 1; n <= rule.of; n++) {
     const count = counts.get(n) ?? 0;
     const mark: FreqMark = draws === 0 ? "near" : count > expected + sd ? "above" : count < expected - sd ? "below" : "near";
     cells.push({ n, count, mark });
@@ -206,9 +254,10 @@ export function fourDExpected(prizes: number): number {
 
 export const FOURD_TIER_ORDER = ["first", "second", "third", "starter", "consolation"] as const;
 
-/** Count hits per prize tier, in prize order, zeros included. */
-export function countByTier(hits: Array<{ tier: string }>): Array<{ tier: string; count: number }> {
-  return FOURD_TIER_ORDER.map((tier) => ({ tier, count: hits.filter((h) => h.tier === tier).length }));
+/** Count hits per prize tier, in prize order, zeros included. The fourth group is "starter" in Singapore and "special" for Magnum. */
+export function countByTier(hits: Array<{ tier: string }>, group: "starter" | "special" = "starter"): Array<{ tier: string; count: number }> {
+  const order = FOURD_TIER_ORDER.map((tier) => (tier === "starter" ? group : tier));
+  return order.map((tier) => ({ tier, count: hits.filter((h) => h.tier === tier).length }));
 }
 
 /** Every other order of the same digits (1234 gives 23 more numbers). Empty when all digits are the same. */
@@ -259,15 +308,22 @@ export function choose(n: number, k: number): number {
   return Math.round(r);
 }
 
-/** Chance that k chosen TOTO numbers (1-49) are all among the 6 drawn: C(6,k) / C(49,k). */
-export function totoChance(k: number): number {
-  return k < 1 || k > 6 ? 0 : choose(6, k) / choose(49, k);
+type NumberSpread = { pick: number; of: number };
+const TOTO_SPREAD: NumberSpread = { pick: 6, of: 49 };
+
+/** Chance that k chosen numbers are all among the `pick` numbers drawn from 1 to `of`: C(pick,k) / C(of,k). */
+export function numbersChance(k: number, rule: NumberSpread): number {
+  return k < 1 || k > rule.pick ? 0 : choose(rule.pick, k) / choose(rule.of, k);
 }
 
 /** How many draws out of `draws` would contain all k chosen numbers by chance. */
-export function totoExpected(draws: number, k: number): number {
-  return draws * totoChance(k);
+export function numbersExpected(draws: number, k: number, rule: NumberSpread): number {
+  return draws * numbersChance(k, rule);
 }
+
+/** The same two figures for TOTO (6 of 49). */
+export const totoChance = (k: number): number => numbersChance(k, TOTO_SPREAD);
+export const totoExpected = (draws: number, k: number): number => numbersExpected(draws, k, TOTO_SPREAD);
 
 /** Thai prize tiers a number of 2, 3 or 6 digits can match, and how many numbers of that kind each draw has. */
 export function thaiTiersFor(digits: number): { tiers: string[]; perDraw: number } | null {
@@ -283,21 +339,24 @@ export function thaiExpected(draws: number, digits: number): number {
   return t ? (draws * t.perDraw) / 10 ** digits : 0;
 }
 
-/** Parse "07, 12 5" into distinct numbers 1-49, or null when anything is invalid. */
-export function parseTotoNumbers(raw: string[]): string[] | null {
+/** Parse "07, 12 5" into distinct two-digit numbers from 1 to `rule.of`, at most `rule.pick` of them, or null when anything is invalid. */
+export function parseNumbers(raw: string[], rule: NumberSpread): string[] | null {
   const out: string[] = [];
   for (const r of raw) {
     const v = r.trim();
     if (v === "") continue;
     if (!/^\d{1,2}$/.test(v)) return null;
     const n = Number(v);
-    if (n < 1 || n > 49) return null;
+    if (n < 1 || n > rule.of) return null;
     const padded = String(n).padStart(2, "0");
     if (out.includes(padded)) return null;
     out.push(padded);
   }
-  return out.length >= 1 && out.length <= 6 ? out.sort() : null;
+  return out.length >= 1 && out.length <= rule.pick ? out.sort() : null;
 }
+
+/** The same for TOTO (1 to 6 numbers from 1 to 49). */
+export const parseTotoNumbers = (raw: string[]): string[] | null => parseNumbers(raw, TOTO_SPREAD);
 
 /** Prize group (1 to 7) a TOTO ticket of six numbers wins, or 0 for none. Group 2, 4 and 6 need the additional number. */
 export function totoGroup(matched: number, extra: boolean): number {

@@ -8,7 +8,7 @@ import { FILL_NUM_EVENT } from "@/components/PickNumber";
 import { InfoIcon } from "@/components/Icons";
 import { formatDrawDate } from "@/lib/lottery/view";
 
-type Game = "sg_toto" | "th_glo";
+type Game = "sg_toto" | "my_magnum_life" | "th_glo";
 type Hit = { drawKey: string; drawDate: string; tier: string; value: string };
 type PartialRow = { drawKey: string; drawDate: string; matched: number; value: string };
 type GroupRow = { drawKey: string; drawDate: string; group: number; value: string; additional: string };
@@ -25,9 +25,12 @@ type TotoExtra = PeriodLabels & {
   span: Span; add: string; listTitle: string; listEmpty: string; remove: string; duplicate: string;
   periodBad: string; infoTitle: string; infoClose: string; partialTitle: string; partialChip: string; groupName: string; groupTitle: string; extraLabel: string;
 };
-type Props = { game: Game; drawHref: string; labels: Labels; toto?: TotoExtra };
+/** How a numbers game is drawn: `pick` numbers from 1 to `of`, plus `bonus` more. TOTO (6 of 49, one additional) when left out. */
+type Rule = { pick: number; of: number; bonus: number };
+type Props = { game: Game; drawHref: string; labels: Labels; toto?: TotoExtra; rule?: Rule };
 
-const STORE_KEY = "predictoq.toto.numbers";
+/** TOTO keeps the original key, so lists saved before Magnum Life was added stay. Every other game has its own list. */
+const storeKeyFor = (game: Game): string => (game === "sg_toto" ? "predictoq.toto.numbers" : `predictoq.${game}.numbers`);
 const MAX_SAVED = 30;
 const EMPTY_PERIOD: Period = { fm: "01", fy: "2000", tm: "12", ty: "2000" };
 
@@ -53,10 +56,14 @@ function SavedTiles({ value }: { value: string }) {
   );
 }
 
-export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
-  const toto = game === "sg_toto";
+export function NumberSearch({ game, drawHref, labels, toto: extra, rule }: Props) {
+  const toto = game !== "th_glo";
   const mirror = toto && extra !== undefined;
-  const [boxes, setBoxes] = useState<string[]>(Array(6).fill(""));
+  const pick = rule?.pick ?? 6;
+  const highest = rule?.of ?? 49;
+  const hasExtra = (rule?.bonus ?? 1) === 1;
+  const storeKey = storeKeyFor(game);
+  const [boxes, setBoxes] = useState<string[]>(Array(pick).fill(""));
   const [extraBox, setExtraBox] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Found | null>(null);
@@ -75,22 +82,22 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
   useEffect(() => {
     if (!mirror) return;
     try {
-      const raw = window.localStorage.getItem(STORE_KEY);
+      const raw = window.localStorage.getItem(storeKey);
       const list: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && /^\d{2}( \d{2}){0,5}( \+ \d{2})?$/.test(x)))).slice(0, MAX_SAVED));
+      if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && new RegExp(`^\\d{2}( \\d{2}){0,${pick - 1}}( \\+ \\d{2})?$`).test(x)))).slice(0, MAX_SAVED));
     } catch {
       // keep the empty list
     }
     setLoaded(true);
-  }, [mirror]);
+  }, [mirror, storeKey, pick]);
   useEffect(() => {
     if (!mirror || !loaded) return;
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+      window.localStorage.setItem(storeKey, JSON.stringify(saved));
     } catch {
       // the list still works for this visit
     }
-  }, [saved, loaded, mirror]);
+  }, [saved, loaded, mirror, storeKey]);
 
   useEffect(() => {
     const onFill = (e: Event) => {
@@ -101,7 +108,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
         const at = cur.findIndex((b) => b === "");
         if (at !== -1) {
           setBoxes((now) => now.map((b, j) => (j === at ? v : b)));
-        } else if (mirror) {
+        } else if (mirror && hasExtra) {
           setExtraBox(String(Number(v)));
         } else {
           return;
@@ -114,20 +121,20 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
     };
     window.addEventListener(FILL_NUM_EVENT, onFill);
     return () => window.removeEventListener(FILL_NUM_EVENT, onFill);
-  }, [toto, mirror]);
+  }, [toto, mirror, hasExtra]);
 
   const set = (i: number, raw: string) => {
     const v = raw.replace(/\D/g, "").slice(0, toto ? 2 : 1);
     setBoxes((cur) => cur.map((b, j) => (j === i ? v : b)));
     setError(null);
-    if (v.length === (toto ? 2 : 1) && i < (mirror ? 6 : 5)) refs.current[i + 1]?.focus();
+    if (v.length === (toto ? 2 : 1) && i < (mirror && hasExtra ? pick : pick - 1)) refs.current[i + 1]?.focus();
   };
 
   const query = (): string | null => {
     const filled = boxes.filter((b) => b !== "");
     if (toto) {
       const nums = filled.map((b) => Number(b));
-      if (nums.length < 1 || nums.some((n) => n < 1 || n > 49) || new Set(nums).size !== nums.length) return null;
+      if (nums.length < 1 || nums.some((n) => n < 1 || n > highest) || new Set(nums).size !== nums.length) return null;
       return nums.map((n) => String(n).padStart(2, "0")).join(",");
     }
     const joined = boxes.join("");
@@ -139,7 +146,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
     if (extraBox === "") return "";
     const n = Number(extraBox);
     const main = boxes.filter((b) => b !== "").map(Number);
-    if (n < 1 || n > 49 || main.includes(n)) return null;
+    if (n < 1 || n > highest || main.includes(n)) return null;
     return String(n).padStart(2, "0");
   };
 
@@ -169,7 +176,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
     void run(n, range, x);
   };
 
-  const clear = () => { setBoxes(Array(6).fill("")); setExtraBox(""); setResult(null); setError(null); refs.current[0]?.focus(); };
+  const clear = () => { setBoxes(Array(pick).fill("")); setExtraBox(""); setResult(null); setError(null); refs.current[0]?.focus(); };
 
   // Changing the period updates an open result straight away.
   const change = (patch: Partial<Period>) => {
@@ -186,13 +193,13 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
     if (saved.includes(key)) { setError(fill(extra.duplicate, { number: key })); return; }
     setError(null);
     setSaved((s) => [key, ...s].slice(0, MAX_SAVED));
-    setBoxes(Array(6).fill(""));
+    setBoxes(Array(pick).fill(""));
     setExtraBox("");
     refs.current[0]?.focus();
   };
   const searchSaved = (key: string) => {
     const [main = "", x = ""] = key.split(" + ");
-    setBoxes(Array.from({ length: 6 }, (_, i) => main.split(" ")[i] ?? ""));
+    setBoxes(Array.from({ length: pick }, (_, i) => main.split(" ")[i] ?? ""));
     setExtraBox(x);
     void run(main.split(" ").join(","), range, x);
   };
@@ -230,7 +237,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
       href: `${drawHref}?draw=${encodeURIComponent(p.drawKey)}`,
       numberClass: "hitnum order",
     }));
-  const grouped = mirror && result?.count === 6 && result.groups !== undefined;
+  const grouped = mirror && game === "sg_toto" && result?.count === 6 && result.groups !== undefined;
   const groupList = result?.groups ?? [];
   const groupRank = (g: number): string => (g === 1 ? "first" : g === 2 ? "second" : g === 3 ? "third" : "group");
   const groupRows: HitRow[] = groupList
@@ -274,11 +281,11 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
                 onKeyDown={(e) => { if (e.key === "Backspace" && b === "" && i > 0) refs.current[i - 1]?.focus(); }}
               />
             ))}
-            {mirror ? (
+            {mirror && hasExtra ? (
               <>
                 <span className="tplus" aria-hidden="true">+</span>
                 <input
-                  ref={(el) => { refs.current[6] = el; }}
+                  ref={(el) => { refs.current[pick] = el; }}
                   className="digitbox square extra"
                   inputMode="numeric"
                   autoComplete="off"
@@ -288,7 +295,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra }: Props) {
                   title={extra.extraLabel}
                   aria-invalid={error !== null && extraBox !== "" && queryExtra() === null}
                   onChange={(e) => { setExtraBox(e.target.value.replace(/\D/g, "").slice(0, 2)); setError(null); }}
-                  onKeyDown={(e) => { if (e.key === "Backspace" && extraBox === "") refs.current[5]?.focus(); }}
+                  onKeyDown={(e) => { if (e.key === "Backspace" && extraBox === "") refs.current[pick - 1]?.focus(); }}
                 />
               </>
             ) : null}

@@ -36,6 +36,13 @@
       "when": 1796785849982,
       "tag": "0004_lottery_store",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796888992342,
+      "tag": "0005_ticker_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -8,11 +8,17 @@ import { activateAsset, deactivateAssets, saveAsset } from "@/lib/brand";
 import { inspectImage, isAssetKind } from "@/lib/brandAsset";
 import { deleteSetting, getSettingValues, saveSetting } from "@/lib/settings";
 import { findDef, validateSetting } from "@/lib/settingsDefs";
+import { getT } from "@/lib/t";
+import { tr } from "@/lib/adminT";
 import { colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, deriveHover, type ColorSet, type Mode } from "@/lib/theme";
 
 function back(query: string): never {
   revalidatePath("/", "layout");
   redirect(`/admin/theme?${query}`);
+}
+
+async function msg(key: string, fallback: string): Promise<string> {
+  return tr(await getT(), `admin.theme.err.${key}`, fallback);
 }
 
 function fail(message: string): never {
@@ -73,9 +79,9 @@ export async function saveTheme(formData: FormData): Promise<void> {
 export async function uploadBrand(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
   const kind = String(formData.get("kind") ?? "");
-  if (!isAssetKind(kind)) fail("Choose logo or icon.");
+  if (!isAssetKind(kind)) fail(await msg("kind", "Choose logo or icon."));
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) fail("Choose a file to upload.");
+  if (!(file instanceof File) || file.size === 0) fail(await msg("file", "Choose a file to upload."));
   const maxKb = Number((await getSettingValues())["theme.logoMaxKb"] ?? "200");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const result = inspectImage(kind, bytes, maxKb * 1024);
@@ -89,8 +95,8 @@ export async function useVersion(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
   const kind = String(formData.get("kind") ?? "");
   const id = Number(formData.get("id"));
-  if (!isAssetKind(kind) || !Number.isInteger(id)) fail("That version is not valid.");
-  if (!(await activateAsset(kind, id))) fail("That version was not found.");
+  if (!isAssetKind(kind) || !Number.isInteger(id)) fail(await msg("versionBad", "That version is not valid."));
+  if (!(await activateAsset(kind, id))) fail(await msg("versionMissing", "That version was not found."));
   await writeAudit(actor.email, "brand_activate", kind, `version ${id}`);
   back(`saved=${kind}`);
 }
@@ -98,7 +104,7 @@ export async function useVersion(formData: FormData): Promise<void> {
 export async function removeBrand(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
   const kind = String(formData.get("kind") ?? "");
-  if (!isAssetKind(kind)) fail("Choose logo or icon.");
+  if (!isAssetKind(kind)) fail(await msg("kind", "Choose logo or icon."));
   await deactivateAssets(kind);
   await writeAudit(actor.email, "brand_remove", kind);
   back(`saved=${kind}`);

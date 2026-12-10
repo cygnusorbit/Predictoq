@@ -2,17 +2,24 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { tr } from "@/lib/adminT";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings, saveSetting } from "@/lib/settings";
+import { COUNTRIES } from "@/lib/lottery/countries";
 import { checkAccuracyRange, groupSlug, HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+import { defLabel } from "@/lib/settingsText";
+import { getT } from "@/lib/t";
 
 export async function saveSettings(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
+  const t = await getT();
   const intent = String(formData.get("intent") ?? "save");
   const wanted = String(formData.get("tab") ?? "");
   const tab = SETTING_DEFS.some((d) => !HIDDEN_GROUPS.includes(d.group) && groupSlug(d.group) === wanted) ? wanted : "";
-  const tabQuery = tab ? `&tab=${tab}` : "";
+  const wantedCountry = String(formData.get("country") ?? "");
+  const countryQuery = tab && COUNTRIES.some((c) => c.slug === wantedCountry) ? `&country=${wantedCountry}` : "";
+  const tabQuery = tab ? `&tab=${tab}${countryQuery}` : "";
   const stored = await getStoredSettings();
   const errors: string[] = [];
   const changes: { key: string; value: string; before: string; asDefault: boolean }[] = [];
@@ -30,7 +37,7 @@ export async function saveSettings(formData: FormData): Promise<void> {
       if (raw === null) continue;
       const result = validateSetting(def, String(raw));
       if (!result.ok) {
-        errors.push(result.error);
+        errors.push(tr(t, `admin.settings.err.${result.code ?? "invalid"}`, result.error, { label: defLabel(t, def), ...result.args }));
         continue;
       }
       next = result.value;
@@ -44,7 +51,15 @@ export async function saveSettings(formData: FormData): Promise<void> {
       Number(finalValue("alerts.threshold", "90")),
       Number(finalValue("alerts.maxAccuracy", "100")),
     );
-    if (rangeError) errors.push(rangeError);
+    if (rangeError) {
+      const min = Number(finalValue("alerts.threshold", "90"));
+      const max = Number(finalValue("alerts.maxAccuracy", "100"));
+      errors.push(
+        Number.isFinite(min) && Number.isFinite(max)
+          ? tr(t, "admin.settings.err.rangeOrder", rangeError, { min, max })
+          : tr(t, "admin.settings.err.rangeNumbers", rangeError),
+      );
+    }
   }
 
   if (errors.length > 0) redirect(`/admin/settings?error=${encodeURIComponent(errors.join(" | "))}${tabQuery}`);

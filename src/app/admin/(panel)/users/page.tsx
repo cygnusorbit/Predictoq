@@ -3,6 +3,8 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { requirePermission } from "@/lib/auth/current";
 import { can, ROLES } from "@/lib/auth/roles";
+import { getT } from "@/lib/t";
+import { tr } from "@/lib/adminT";
 import { changeRole, createUser, resetTwoStep, setStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -23,17 +25,21 @@ const TEAM_ROLES = ROLES.filter((r) => r !== "customer");
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const me = await requirePermission("users.view");
   const { msg } = await searchParams;
-  const flash = msg ? MESSAGES[msg] : undefined;
+  const t = await getT();
+  const roleName = (r: string): string => tr(t, `admin.users.role.${r}`, r);
+  const statusName = (s: string): string => tr(t, `admin.users.statusValue.${s}`, s);
+  const found = msg ? MESSAGES[msg] : undefined;
+  const flash = found && msg ? { ...found, text: tr(t, `admin.users.msg.${msg}`, found.text) } : undefined;
   const manage = can(me.role, "users.manage");
   const rows = await getDb().select().from(users).orderBy(asc(users.id)).catch((): (typeof users.$inferSelect)[] => []);
   return (
     <div className="stack">
-      <h1>Users</h1>
+      <h1>{tr(t, "admin.users.title", "Users")}</h1>
       {flash ? <div className={`notice ${flash.bad ? "bad" : "good"}`} role="status">{flash.text}</div> : null}
       <section className="panel">
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Two-step</th><th>Last sign-in (UTC)</th></tr></thead>
+            <thead><tr><th>{tr(t, "admin.users.col.email", "Email")}</th><th>{tr(t, "admin.users.col.name", "Name")}</th><th>{tr(t, "admin.users.col.role", "Role")}</th><th>{tr(t, "admin.users.col.status", "Status")}</th><th>{tr(t, "admin.users.col.twoStep", "Two-step")}</th><th>{tr(t, "admin.users.col.lastLogin", "Last sign-in (UTC)")}</th></tr></thead>
             <tbody>
               {rows.map((u) => (
                 <tr key={u.id}>
@@ -43,13 +49,13 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {manage && u.id !== me.id && u.role !== "customer" ? (
                       <form action={changeRole} className="row">
                         <input type="hidden" name="id" value={u.id} />
-                        <select name="role" defaultValue={u.role} className="input" aria-label={`Role for ${u.email}`}>
-                          {TEAM_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                        <select name="role" defaultValue={u.role} className="input" aria-label={tr(t, "admin.users.roleFor", "Role for {email}", { email: u.email })}>
+                          {TEAM_ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
                         </select>
-                        <button type="submit" className="btn">Save</button>
+                        <button type="submit" className="btn">{tr(t, "admin.users.save", "Save")}</button>
                       </form>
                     ) : (
-                      <span className="badge">{u.role}</span>
+                      <span className="badge">{roleName(u.role)}</span>
                     )}
                   </td>
                   <td>
@@ -57,19 +63,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       <form action={setStatus} className="row">
                         <input type="hidden" name="id" value={u.id} />
                         <input type="hidden" name="status" value={u.status === "active" ? "suspended" : "active"} />
-                        <span className={`badge ${u.status === "active" ? "good" : "warn"}`}>{u.status}</span>
-                        <button type="submit" className="btn">{u.status === "active" ? "Suspend" : "Activate"}</button>
+                        <span className={`badge ${u.status === "active" ? "good" : "warn"}`}>{statusName(u.status)}</span>
+                        <button type="submit" className="btn">{u.status === "active" ? tr(t, "admin.users.suspend", "Suspend") : tr(t, "admin.users.activate", "Activate")}</button>
                       </form>
                     ) : (
-                      <span className={`badge ${u.status === "active" ? "good" : "warn"}`}>{u.status}</span>
+                      <span className={`badge ${u.status === "active" ? "good" : "warn"}`}>{statusName(u.status)}</span>
                     )}
                   </td>
                   <td>
-                    <span className={`badge ${u.totpEnabled === 1 ? "good" : "warn"}`}>{u.totpEnabled === 1 ? "on" : "off"}</span>
+                    <span className={`badge ${u.totpEnabled === 1 ? "good" : "warn"}`}>{u.totpEnabled === 1 ? tr(t, "admin.users.on", "on") : tr(t, "admin.users.off", "off")}</span>
                     {manage && u.id !== me.id && u.totpEnabled === 1 ? (
                       <form action={resetTwoStep} className="row">
                         <input type="hidden" name="id" value={u.id} />
-                        <button type="submit" className="btn">Reset</button>
+                        <button type="submit" className="btn">{tr(t, "admin.users.reset", "Reset")}</button>
                       </form>
                     ) : null}
                   </td>
@@ -82,17 +88,17 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       </section>
       {manage ? (
         <section className="panel">
-          <h2>Add team member</h2>
+          <h2>{tr(t, "admin.users.addTitle", "Add team member")}</h2>
           <form action={createUser} className="stack" style={{ maxWidth: 420 }}>
-            <div className="field"><label htmlFor="n-email">Email</label><input id="n-email" name="email" type="email" className="input" required /></div>
-            <div className="field"><label htmlFor="n-name">Name</label><input id="n-name" name="name" className="input" /></div>
-            <div className="field"><label htmlFor="n-role">Role</label>
+            <div className="field"><label htmlFor="n-email">{tr(t, "admin.users.col.email", "Email")}</label><input id="n-email" name="email" type="email" className="input" required /></div>
+            <div className="field"><label htmlFor="n-name">{tr(t, "admin.users.col.name", "Name")}</label><input id="n-name" name="name" className="input" /></div>
+            <div className="field"><label htmlFor="n-role">{tr(t, "admin.users.col.role", "Role")}</label>
               <select id="n-role" name="role" className="input" defaultValue="editor">
-                {TEAM_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                {TEAM_ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
               </select>
             </div>
-            <div className="field"><label htmlFor="n-pw">Temporary password (12+ characters)</label><input id="n-pw" name="password" type="password" autoComplete="new-password" minLength={12} className="input" required /></div>
-            <button type="submit" className="btn primary">Add</button>
+            <div className="field"><label htmlFor="n-pw">{tr(t, "admin.users.tempPassword", "Temporary password (12+ characters)")}</label><input id="n-pw" name="password" type="password" autoComplete="new-password" minLength={12} className="input" required /></div>
+            <button type="submit" className="btn primary">{tr(t, "admin.users.add", "Add")}</button>
           </form>
         </section>
       ) : null}

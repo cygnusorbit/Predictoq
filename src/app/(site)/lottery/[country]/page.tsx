@@ -4,9 +4,9 @@ import { DrawBlock } from "@/components/DrawBlock";
 import { LotteryBalls } from "@/components/LotteryBalls";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { CHANCE_ONE_IN, GAME_SLUG, findCountry } from "@/lib/lottery/countries";
-import { lotteryAccess } from "@/lib/lottery/access";
-import { getPickRecord, getPicksForDates, getRecentDraws, getTotoFrequency } from "@/lib/lottery/read";
+import { CHANCE_ONE_IN, GAME_SLUG, findCountry, hasPicks, numberGame } from "@/lib/lottery/countries";
+import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
+import { getNumberFrequency, getPickRecord, getPicksForDates, getRecentDraws } from "@/lib/lottery/read";
 import {
   MIN_SCORED_LISTS,
   TOTO_EXPECTED_MATCHES,
@@ -31,11 +31,16 @@ export default async function CountryPage({ params, searchParams }: Props) {
   const [access, t] = await Promise.all([lotteryAccess(), getT()]);
   if (access === "off") return <LotteryOff t={t} />;
 
-  const code = c.games.find((g) => GAME_SLUG[g] === game) ?? c.games[0]!;
+  const gameSwitch = await gameAccessAll();
+  const shownGames = c.games.filter((g) => gameSwitch[g] !== "off");
+  if (shownGames.length === 0) notFound();
+  const code = shownGames.find((g) => GAME_SLUG[g] === game) ?? shownGames[0]!;
+  const chanceOne = CHANCE_ONE_IN[code];
   const [draws, record] = await Promise.all([getRecentDraws(code, RECENT), getPickRecord(code)]);
   const picks = code === "sg_toto" ? await getPicksForDates(code, draws.map((d) => d.drawDate)) : new Map();
-  const freq = code === "sg_toto" ? await getTotoFrequency() : null;
-  const cells = freq ? frequencyCells(freq.counts, freq.draws) : null;
+  const numberRule = numberGame(code);
+  const freq = numberRule ? await getNumberFrequency(code) : null;
+  const cells = freq && numberRule ? frequencyCells(freq.counts, freq.draws, numberRule) : null;
   const ext = cells ? extremes(cells.cells) : null;
   const within = cells ? cells.cells.filter((x) => x.mark === "near").length : 0;
   const ratingOk = code === "sg_toto" && record.avgMatched !== null && record.scored >= MIN_SCORED_LISTS;
@@ -48,20 +53,22 @@ export default async function CountryPage({ params, searchParams }: Props) {
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1>{t(`app.lottery.countries.${c.slug}`)}</h1>
         <nav className="row" aria-label="Games">
-          {c.games.length > 1
-            ? c.games.map((g) => (
+          {shownGames.length > 1
+            ? shownGames.map((g) => (
                 <Link key={g} className={g === code ? "btn primary" : "btn"} href={`/lottery/${c.slug}?game=${GAME_SLUG[g]}`} aria-current={g === code ? "page" : undefined}>
                   {t(`app.lottery.shortGames.${g}`)}
                 </Link>
               ))
             : null}
-          <Link className="btn" href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.nextPicks")}</Link>
+          {hasPicks(code) ? <Link className="btn" href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.nextPicks")}</Link> : null}
         </nav>
       </div>
       {access === "preview" ? <LotteryPreview t={t} /> : null}
+      {gameSwitch[code] === "preview" ? <div className="notice" role="status">{t("app.lottery.hiddenNotice")}</div> : null}
       <p className="disclaimer">{t("app.lottery.fun")}</p>
       <OfficialSource code={code} t={t} />
 
+      {hasPicks(code) ? (
       <div className="grid three">
         <div className="panel stack">
           <span className="muted">{t("app.lottery.ratingTitle")}</span>
@@ -96,6 +103,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
           <div className="muted">{t("app.lottery.avgNote", { chance: TOTO_EXPECTED_MATCHES.toFixed(2) })}</div>
         </div>
       </div>
+      ) : null}
 
       <div className="split">
         <section className="panel stack">
@@ -116,7 +124,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
               </DrawBlock>
             );
           })}
-          {draws.length > 0 ? <p className="muted">{t("app.lottery.tickNote")}</p> : null}
+          {draws.length > 0 && hasPicks(code) ? <p className="muted">{t("app.lottery.tickNote")}</p> : null}
         </section>
 
         <aside className="stack">
@@ -126,21 +134,25 @@ export default async function CountryPage({ params, searchParams }: Props) {
               <>
                 <p>{t("app.lottery.tipMost", { n: ext.most.n, count: ext.most.count, expected: cells.expected.toFixed(1) })}</p>
                 <p>{t("app.lottery.tipLeast", { n: ext.least.n, count: ext.least.count })}</p>
-                <p>{t("app.lottery.tipSpread", { within })}</p>
+                <p>{t("app.lottery.tipSpread", { within, total: cells.cells.length })}</p>
               </>
             ) : null}
             <p>{t("app.lottery.tipBudget")}</p>
           </section>
-          <section className="notice">
-            <strong>{t("app.lottery.nextTitle")}</strong>
-            <p>{t("app.lottery.nextText")}</p>
-            <p className="muted">{t(`app.lottery.chance.${code}`, { n: CHANCE_ONE_IN[code].toLocaleString("en-US") })}</p>
-            <Link className="btn primary" href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.viewPicks")}</Link>
-          </section>
-          <section className="panel stack">
-            <h3>{t("app.lottery.howTitle")}</h3>
-            <p className="muted">{t("app.lottery.howText")}</p>
-          </section>
+          {hasPicks(code) || chanceOne !== undefined ? (
+            <section className="notice">
+              <strong>{t(hasPicks(code) ? "app.lottery.nextTitle" : "app.lottery.chanceTitle")}</strong>
+              {hasPicks(code) ? <p>{t("app.lottery.nextText")}</p> : null}
+              {chanceOne === undefined ? null : <p className="muted">{t(`app.lottery.chance.${code}`, { n: chanceOne.toLocaleString("en-US") })}</p>}
+              {hasPicks(code) ? <Link className="btn primary" href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.viewPicks")}</Link> : null}
+            </section>
+          ) : null}
+          {hasPicks(code) ? (
+            <section className="panel stack">
+              <h3>{t("app.lottery.howTitle")}</h3>
+              <p className="muted">{t("app.lottery.howText")}</p>
+            </section>
+          ) : null}
         </aside>
       </div>
     </div>

@@ -11,10 +11,10 @@ import { HistoryFilter } from "@/components/HistoryFilter";
 import { FrequencyGrid } from "@/components/FrequencyGrid";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, gameFromParam } from "@/lib/lottery/countries";
-import { lotteryAccess } from "@/lib/lottery/access";
-import { getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getTotoFrequency } from "@/lib/lottery/read";
-import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
+import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isFourD, numberGame } from "@/lib/lottery/countries";
+import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
+import { getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
+import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, goldenNumber, mgoldNumber, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
 import { getSettingValues } from "@/lib/settings";
 import { getLocale, getT } from "@/lib/t";
 
@@ -32,6 +32,8 @@ export default async function GamePage({ params, searchParams }: Props) {
   if (!code) notFound();
   const [access, t, locale] = await Promise.all([lotteryAccess(), getT(), getLocale()]);
   if (access === "off") return <LotteryOff t={t} />;
+  const gameSwitch = await gameAccess(code);
+  if (gameSwitch === "off") notFound();
 
   const [draws, total, range, settingValues] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawRange(code), getSettingValues()]);
   const listMonths = Number(settingValues["lottery.drawListMonths"]);
@@ -72,8 +74,9 @@ export default async function GamePage({ params, searchParams }: Props) {
   const pageDraws = historyTotal > 0 ? await getRecentDraws(code, perPage, PAGE_TIERS[code], (page - 1) * perPage, historyPeriod) : [];
   const keep = `${draw ? `&draw=${encodeURIComponent(draw)}` : ""}${yearPick ? `&year=${yearPick}` : allPick ? "&year=all" : ""}${monthPick ? `&month=${monthPick}` : ""}`;
   const historyHref = (p: number): string => `/lottery/game/${code}?page=${p}${keep}#history`;
-  const freq = code === "sg_toto" ? await getTotoFrequency() : null;
-  const cells = freq ? frequencyCells(freq.counts, freq.draws) : null;
+  const numberRule = numberGame(code);
+  const freq = numberRule ? await getNumberFrequency(code) : null;
+  const cells = freq && numberRule ? frequencyCells(freq.counts, freq.draws, numberRule) : null;
   const country = COUNTRY_OF[code];
   const main = shown?.tiers.find((x) => x.tier === "main")?.values ?? [];
   const add = shown?.tiers.find((x) => x.tier === "additional")?.values[0] ?? null;
@@ -88,13 +91,77 @@ export default async function GamePage({ params, searchParams }: Props) {
     months: Array.from({ length: 12 }, (_, m) => monthName.format(new Date(Date.UTC(2024, m, 1)))),
   };
 
-  const chanceNotice = (
-    <section className="notice">
-      <strong>{t("app.lottery.chanceTitle")}</strong>
-      <div>{t(`app.lottery.chance.${code}`, { n: CHANCE_ONE_IN[code].toLocaleString("en-US") })}</div>
-      <div className="muted">{t("app.lottery.chanceNote")}</div>
-    </section>
-  );
+  const chanceOne = CHANCE_ONE_IN[code];
+  const chanceNotice =
+    chanceOne === undefined ? null : (
+      <section className="notice">
+        <strong>{t("app.lottery.chanceTitle")}</strong>
+        <div>{t(`app.lottery.chance.${code}`, { n: chanceOne.toLocaleString("en-US") })}</div>
+        <div className="muted">{t("app.lottery.chanceNote")}</div>
+      </section>
+    );
+
+  /** Malaysian amounts are in ringgit. Singapore and Thai amounts keep the plain number they always had. */
+  const money = (amount: string | null): string | null => {
+    const text = formatAmount(amount);
+    return text !== null && country === "my" ? `RM ${text}` : text;
+  };
+  // mgold and 4D Jackpot Gold (Magnum 4D only): numbers built from the first three prizes, shown only for draws that had those games.
+  const rowOf = (group: string) => shown?.groups.find((g) => g.group === group);
+  const mgoldNo = code === "my_magnum_4d" && rowOf("mgold") ? mgoldNumber(tierValues("first")[0] ?? "", tierValues("second")[0] ?? "", tierValues("third")[0] ?? "") : null;
+  const goldenNo = mgoldNo !== null && rowOf("goldJackpot1") ? goldenNumber(tierValues("first")[0] ?? "") : null;
+  const goldHeading = shown ? `${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}` : "";
+  const goldBoxes =
+    mgoldNo !== null ? (
+      <>
+        <div className="splitwide">
+          <GameResultBox
+            title={t("app.lottery.prizeName.mgold")}
+            heading={goldHeading}
+            top={[{ label: t("app.lottery.mgoldNumber"), values: [mgoldNo] }]}
+            groups={[]}
+          >
+            <p className="muted prizenote">{t("app.lottery.tier.first")}: {money(rowOf("mgold")?.amount ?? null) ?? t("app.lottery.noWinner")}</p>
+          </GameResultBox>
+          {goldenNo !== null ? (
+            <GameResultBox
+              title={t("app.lottery.goldBoxTitle")}
+              heading={goldHeading}
+              top={[{ label: t("app.lottery.mgoldNumber"), values: [mgoldNo] }]}
+              groups={[{ label: t("app.lottery.goldenNumber"), values: [goldenNo], circle: true }]}
+            >
+              <p className="muted prizenote">{t("app.lottery.prizeName.goldJackpot1")}: {money(rowOf("goldJackpot1")?.amount ?? null) ?? t("app.lottery.noWinner")}</p>
+              <p className="muted prizenote">{t("app.lottery.prizeName.goldJackpot2")}: {money(rowOf("goldJackpot2")?.amount ?? null) ?? t("app.lottery.noWinner")}</p>
+            </GameResultBox>
+          ) : null}
+        </div>
+        <p className="muted prizenote">{t("app.lottery.derivedNote")}</p>
+      </>
+    ) : null;
+  // Stored prize names come in three shapes: "3" or "Group 3" (TOTO, localised with app.lottery.prizeGroup) and keys such as "jackpot1" (Magnum, app.lottery.prizeName.*).
+  const prizeLabel = (name: string): string => {
+    const num = /^(?:Group\s+)?(\d+)$/.exec(name);
+    return num ? (/^\d+$/.test(name) ? name : t("app.lottery.prizeGroup", { n: num[1]! })) : t(`app.lottery.prizeName.${name}`);
+  };
+  const groupsTable =
+    shown && shown.groups.length > 0 ? (
+      <div className="tablewrap">
+        <table className="table">
+          <thead>
+            <tr><th>{t(country === "my" ? "app.lottery.colPrizeName" : "app.lottery.colGroup")}</th><th className="num">{t("app.lottery.colPrize")}</th><th className="num">{t("app.lottery.colWinners")}</th></tr>
+          </thead>
+          <tbody>
+            {shown.groups.map((g) => (
+              <tr key={g.group}>
+                <td>{prizeLabel(g.group)}</td>
+                <td className="num">{money(g.amount) ?? t("app.lottery.noWinner")}</td>
+                <td className="num">{g.winners === null || g.winners === undefined ? "-" : g.winners.toLocaleString("en-US")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : null;
 
   return (
     <div className="stack">
@@ -106,11 +173,12 @@ export default async function GamePage({ params, searchParams }: Props) {
         {total > 0 ? <span className="badge good">{t("app.lottery.drawsBadge", { count: total.toLocaleString("en-US") })}</span> : null}
       </div>
       {access === "preview" ? <LotteryPreview t={t} /> : null}
+      {gameSwitch === "preview" ? <div className="notice" role="status">{t("app.lottery.hiddenNotice")}</div> : null}
       <p className="disclaimer">{t("app.lottery.fun")}</p>
       <nav className="tabs" aria-label="Sections">
         <Link href={`/lottery/game/${code}`} aria-current="page">{t("app.lottery.tabResults")}</Link>
         {cells ? <a href="#frequency">{t("app.lottery.tabFreq")}</a> : null}
-        <Link href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.tabPicks")}</Link>
+        {hasPicks(code) ? <Link href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.tabPicks")}</Link> : null}
       </nav>
 
       {!shown ? (
@@ -129,15 +197,16 @@ export default async function GamePage({ params, searchParams }: Props) {
           />
           <div className="resultrow">
           <div className="stack">
-          <div className={code === "sg_toto" ? "splitwide" : "stack"}>
-            {code === "sg_4d" ? (
+          <div className={numberRule ? "splitwide" : "stack"}>
+            {isFourD(code) ? (
+              <>
               <FourDResultBox
-                title={t("app.lottery.games.sg_4d")}
+                title={t(`app.lottery.games.${code}`)}
                 heading={`${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}`}
                 first={tierValues("first")[0] ?? ""}
                 second={tierValues("second")[0] ?? ""}
                 third={tierValues("third")[0] ?? ""}
-                starter={tierValues("starter")}
+                starter={tierValues(fourDGroup(code))}
                 consolation={tierValues("consolation")}
                 marked={marked}
                 markKind={ord === "1" ? "order" : "exact"}
@@ -145,20 +214,26 @@ export default async function GamePage({ params, searchParams }: Props) {
                   first: t("app.lottery.tier.first"),
                   second: t("app.lottery.tier.second"),
                   third: t("app.lottery.tier.third"),
-                  starter: t("app.lottery.tier.starter"),
+                  starter: t(`app.lottery.tier.${fourDGroup(code)}`),
                   consolation: t("app.lottery.tier.consolation"),
                 }}
               />
+              {goldBoxes}
+              {groupsTable}
+              </>
             ) : (
               <GameResultBox
                 title={t(`app.lottery.games.${code}`)}
                 heading={code === "th_glo" ? formatDrawDate(shown.drawDate) : `${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}`}
-                tiles={code === "sg_toto"}
+                tiles={numberRule !== undefined}
+                columns={numberRule?.pick}
                 extra={code === "sg_toto" && add ? { value: add, label: t("app.lottery.tier.additional") } : undefined}
                 top={
-                  code === "sg_toto"
-                    ? [0, 1, 2, 3, 4, 5].map((i) => ({ label: `#${i + 1}`, values: main[i] ? [main[i]!] : [] }))
-                    : [
+                  numberRule
+                    ? Array.from({ length: numberRule.pick }, (_, i) => ({ label: `#${i + 1}`, values: main[i] ? [main[i]!] : [] }))
+                    : code === "my_magnum_powerball"
+                      ? [{ label: t("app.lottery.tier.ball"), values: tierValues("ball") }]
+                      : [
                         { label: t("app.lottery.tier.first"), values: tierValues("first") },
                         { label: t("app.lottery.tier.last3f"), values: tierValues("last3f") },
                         { label: t("app.lottery.tier.last3b"), values: tierValues("last3b") },
@@ -167,7 +242,11 @@ export default async function GamePage({ params, searchParams }: Props) {
                 groups={
                   code === "sg_toto"
                     ? []
-                    : [
+                    : code === "my_magnum_life"
+                      ? [{ label: t("app.lottery.tier.bonus"), values: tierValues("bonus"), circle: true }]
+                      : code === "my_magnum_powerball"
+                        ? []
+                        : [
                         { label: t("app.lottery.tier.last2"), values: tierValues("last2") },
                         { label: t("app.lottery.tier.near1"), values: tierValues("near1") },
                         { label: t("app.lottery.tier.second"), values: tierValues("second") },
@@ -175,24 +254,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                       ]
                 }
               >
-                {shown.groups.length > 0 ? (
-                  <div className="tablewrap">
-                    <table className="table">
-                      <thead>
-                        <tr><th>{t("app.lottery.colGroup")}</th><th className="num">{t("app.lottery.colPrize")}</th><th className="num">{t("app.lottery.colWinners")}</th></tr>
-                      </thead>
-                      <tbody>
-                        {shown.groups.map((g) => (
-                          <tr key={g.group}>
-                            <td>{g.group}</td>
-                            <td className="num">{formatAmount(g.amount) ?? t("app.lottery.noWinner")}</td>
-                            <td className="num">{g.winners === null || g.winners === undefined ? "-" : g.winners.toLocaleString("en-US")}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : null}
+                {groupsTable}
                 {code === "th_glo" ? <p className="muted prizenote">{t("app.lottery.lowerTiersNote")}</p> : null}
               </GameResultBox>
             )}
@@ -200,7 +262,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             {cells && freq ? (
               <section className="panel stack" id="frequency">
                 <h2>{t("app.lottery.freqTitle")}</h2>
-                <p className="muted freqhint">{t("app.lottery.freqHint")}</p>
+                <p className="muted freqhint">{t(numberRule?.bonus === 1 ? "app.lottery.freqHint" : "app.lottery.freqHintNoExtra")}</p>
                 <FrequencyGrid cells={cells.cells} labels={{ above: t("app.lottery.freqAbove"), below: t("app.lottery.freqBelow"), near: t("app.lottery.freqNear") }} />
                 <p className="muted">{t("app.lottery.freqNote", { draws: freq.draws, expected: cells.expected.toFixed(1), sd: cells.sd.toFixed(1) })}</p>
               </section>
@@ -212,12 +274,14 @@ export default async function GamePage({ params, searchParams }: Props) {
               <OfficialSource code={code} t={t} />
               {total > 0 ? <span className="badge good">{t("app.lottery.allChecked", { count: total })}</span> : null}
               {range ? <p className="muted rangenote">{t("app.lottery.dataRange", { from: formatDrawDate(range.from).replace(/^\w+, /, ""), to: formatDrawDate(range.to).replace(/^\w+, /, ""), years: yearsBetween(range.from, range.to) })}</p> : null}
+              {code === "my_magnum_powerball" && range ? <p className="muted rangenote">{t("app.lottery.endedNote", { date: formatDrawDate(range.to).replace(/^\w+, /, "") })}</p> : null}
             </aside>
             {chanceNotice}
           </div>
           </div>
-          {code === "sg_4d" ? (
+          {isFourD(code) ? (
         <FourDSearch
+          game={code}
           drawHref={`/lottery/game/${code}`}
           span={searchSpan}
           labels={{
@@ -270,20 +334,22 @@ export default async function GamePage({ params, searchParams }: Props) {
               second: t("app.lottery.tier.second"),
               third: t("app.lottery.tier.third"),
               starter: t("app.lottery.tier.starter"),
+              special: t("app.lottery.tier.special"),
               consolation: t("app.lottery.tier.consolation"),
             },
           }}
         />
           ) : null}
-          {code !== "sg_4d" ? (
+          {code === "sg_toto" || code === "my_magnum_life" || code === "th_glo" ? (
             <NumberSearch
-              game={code === "sg_toto" ? "sg_toto" : "th_glo"}
+              game={code}
+              rule={numberRule}
               drawHref={`/lottery/game/${code}`}
-              toto={code === "sg_toto" ? {
+              toto={numberRule ? {
                 span: searchSpan,
                 add: t("app.lottery.listAdd"),
                 listTitle: t("app.lottery.listTitle"),
-                listEmpty: t("app.lottery.listEmptyToto"),
+                listEmpty: t(numberRule?.bonus === 1 ? "app.lottery.listEmptyToto" : "app.lottery.listEmptyNoExtra"),
                 remove: t("app.lottery.listRemove", { number: "{number}" }),
                 duplicate: t("app.lottery.listDuplicate", { number: "{number}" }),
                 period: t("app.lottery.searchPeriod"),
@@ -352,7 +418,7 @@ export default async function GamePage({ params, searchParams }: Props) {
             />
           </div>
           {pageDraws.length === 0 ? <p className="muted">{t("app.lottery.historyEmpty")}</p> : (
-            <div className={code === "sg_toto" ? "drawgrid c3 totogrid" : "drawgrid c3"}>
+            <div className={numberRule ? "drawgrid c3 totogrid" : "drawgrid c3"}>
               {pageDraws.map((d) => <DrawBlock key={d.drawKey} draw={d} t={t} />)}
             </div>
           )}

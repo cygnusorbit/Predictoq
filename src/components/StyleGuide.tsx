@@ -3,6 +3,7 @@ import { SourceIcon } from "@/components/SourceIcon";
 import { Toggle } from "@/components/Toggle";
 import { COLOR_TOKENS } from "@/lib/theme";
 import { getT } from "@/lib/t";
+import { tr } from "@/lib/adminT";
 
 const SWATCHES = ["--brand-primary", ...COLOR_TOKENS.map((c) => c.cssVar)];
 
@@ -15,7 +16,7 @@ export async function StyleGuide() {
   return (
     <div className="stack">
       <section className="panel">
-        <h2>Colors</h2>
+        <h2>{tr(t, "admin.theme.guide.colors", "Colors")}</h2>
         <div className="swatchgrid">
           {SWATCHES.map((v) => (
             <div key={v}>

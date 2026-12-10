@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, lte, sql } from "d
 import { getDb } from "@/lib/db/client";
 import { lotteryDraws, lotteryGames, lotteryPickSets, lotteryResults } from "@/lib/db/schema";
 import type { GameCode } from "@/lib/lottery/normalize";
+import { numberGame } from "@/lib/lottery/countries";
 import { thaiTiersFor, totoGroup, buildDrawView, parsePickNumbers, type DrawView, type PickView, type StoredResult } from "@/lib/lottery/view";
 
 async function gameIdOf(code: GameCode): Promise<number | null> {
@@ -53,9 +54,9 @@ export async function getDrawRange(code: GameCode): Promise<{ from: string; to: 
   return row?.from && row?.to ? { from: String(row.from).slice(0, 10), to: String(row.to).slice(0, 10) } : null;
 }
 
-/** How many times each main TOTO number was drawn, over every stored draw. */
-export async function getTotoFrequency(): Promise<{ draws: number; counts: Map<number, number> }> {
-  const gid = await gameIdOf("sg_toto");
+/** How many times each main number of a numbers game (TOTO, Magnum Life) was drawn, over every stored draw. */
+export async function getNumberFrequency(code: GameCode): Promise<{ draws: number; counts: Map<number, number> }> {
+  const gid = await gameIdOf(code);
   if (gid === null) return { draws: 0, counts: new Map() };
   const rows = await getDb()
     .select({ value: lotteryResults.value, n: sql<number>`count(*)` })
@@ -65,7 +66,7 @@ export async function getTotoFrequency(): Promise<{ draws: number; counts: Map<n
     .groupBy(lotteryResults.value);
   const counts = new Map<number, number>();
   for (const r of rows) counts.set(Number(r.value), Number(r.n));
-  return { draws: await getDrawCount("sg_toto"), counts };
+  return { draws: await getDrawCount(code), counts };
 }
 
 export type PickRecord = { scored: number; avgMatched: number | null };
@@ -174,8 +175,8 @@ export type NumberHit = { drawKey: string; drawDate: string; tier: string; value
 export type NumberSearch = { draws: number; prizes: number; hits: NumberHit[] };
 
 /** Every prize a 4-digit number has won, newest first, with the draw and prize counts needed for the chance note. `period` limits all of it to draws between two dates (inclusive). */
-export async function searchFourD(values: string[], period?: { from: string; to: string }): Promise<NumberSearch | null> {
-  const gid = await gameIdOf("sg_4d");
+export async function searchFourD(code: GameCode, values: string[], period?: { from: string; to: string }): Promise<NumberSearch | null> {
+  const gid = await gameIdOf(code);
   if (gid === null) return null;
   const db = getDb();
   const scope = period ? and(visible(gid), gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)) : visible(gid);
@@ -199,21 +200,22 @@ export type PartialHit = { drawKey: string; drawDate: string; matched: number; v
 export type GroupHit = { drawKey: string; drawDate: string; group: number; value: string; additional: string };
 export type GameSearch = { draws: number; hits: GameHit[]; partial?: PartialHit[]; groups?: GroupHit[] };
 
-/** Draws whose six main numbers include every chosen number (two-digit strings). Newest first. With six chosen numbers, `groups` lists every draw that would have paid a prize. */
-export async function searchToto(values: string[], period?: { from: string; to: string }, additional?: string): Promise<GameSearch | null> {
-  const gid = await gameIdOf("sg_toto");
-  if (gid === null) return null;
+/** Draws whose main numbers include every chosen number (two-digit strings). Newest first. For TOTO with six chosen numbers, `groups` lists every draw that would have paid a prize. */
+export async function searchNumbers(code: GameCode, values: string[], period?: { from: string; to: string }, additional?: string): Promise<GameSearch | null> {
+  const gid = await gameIdOf(code);
+  const rule = numberGame(code);
+  if (gid === null || rule === undefined) return null;
   const db = getDb();
   const rows = await db
     .select({ id: lotteryDraws.id, drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
-    .where(and(visible(gid), inArray(lotteryResults.tier, ["main", "additional"]), ...(period ? [gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)] : [])))
+    .where(and(visible(gid), inArray(lotteryResults.tier, rule.bonus === 1 ? ["main", rule.bonusTier] : ["main"]), ...(period ? [gte(lotteryDraws.drawDate, period.from), lte(lotteryDraws.drawDate, period.to)] : [])))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
   const byDraw = new Map<number, { drawKey: string; drawDate: string; values: string[]; extra: string }>();
   for (const r of rows) {
     const d = byDraw.get(r.id) ?? { drawKey: r.drawKey, drawDate: r.drawDate, values: [], extra: "" };
-    if (r.tier === "additional") d.extra = r.value;
+    if (r.tier !== "main") d.extra = r.value;
     else d.values.push(r.value);
     byDraw.set(r.id, d);
   }
@@ -226,7 +228,7 @@ export async function searchToto(values: string[], period?: { from: string; to: 
     const shown = [...d.values].sort().join(" ");
     if (matched === values.length) hits.push({ drawKey: d.drawKey, drawDate: d.drawDate, tier: "main", value: shown });
     else if (matched >= 2) partial.push({ drawKey: d.drawKey, drawDate: d.drawDate, matched, value: shown });
-    if (values.length === 6) {
+    if (code === "sg_toto" && values.length === 6) {
       const group = totoGroup(matched, values.includes(d.extra));
       if (group > 0) groups.push({ drawKey: d.drawKey, drawDate: d.drawDate, group, value: shown, additional: d.extra });
     }

@@ -61,6 +61,21 @@ p { margin: 0; }
 }
 .ticker::-webkit-scrollbar { display: none; }
 .ticker span { display: inline-flex; gap: var(--sp-2); align-items: baseline; }
+/* Scrolling ticker: two identical sets side by side, moved left by exactly one set, so the loop has no jump. */
+.ticker.scrolling { display: block; overflow: hidden; padding: 0; }
+.tickertrack { display: flex; align-items: center; width: max-content; height: 100%; animation: tickerscroll var(--ticker-seconds, 40s) linear infinite; }
+.tickerset { display: flex; flex: none; align-items: center; gap: var(--sp-5); min-width: 100vw; padding: 0 var(--sp-5) 0 var(--sp-4); }
+.tickerset .tip { margin-left: var(--sp-4); }
+/* Red dot: something needs attention. Always paired with a text label on the page it points to. */
+.attn-dot { display: inline-block; width: 8px; height: 8px; margin-left: var(--sp-2); border-radius: 50%; background: var(--down); vertical-align: middle; }
+.tickerset .tip .badge { font-weight: 600; border-color: currentColor; background: color-mix(in srgb, currentColor 15%, transparent); }
+.ticker.scrolling:hover .tickertrack, .ticker.scrolling:focus-within .tickertrack { animation-play-state: paused; }
+@keyframes tickerscroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker.scrolling { overflow-x: auto; }
+  .tickertrack { animation: none; }
+  .tickerset[aria-hidden="true"] { display: none; }
+}
 .layout { display: flex; min-height: calc(100vh - var(--topbar-h) - var(--ticker-h)); }
 .sidebar {
   display: none; width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
@@ -97,6 +112,10 @@ p { margin: 0; }
 }
 .panel > h2, .panel > h3 { margin-bottom: var(--sp-3); }
 .grid { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
+.flag { display: inline-block; margin-right: var(--sp-2); font-size: var(--fs-md, 1em); line-height: 1; }
+.switchgrid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); }
+.switchbox { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-2); min-height: 240px; }
+.switchbox h3 { margin: 0; }
 @media (min-width: 900px) { .grid.two { grid-template-columns: 1fr 1fr; } .grid.three { grid-template-columns: repeat(3, 1fr); } }
 .tablewrap { overflow-x: auto; }
 table.table { width: 100%; border-collapse: collapse; }
@@ -117,6 +136,7 @@ table.table { width: 100%; border-collapse: collapse; }
 .badge.warn { color: var(--warning); }
 .badge.bad { color: var(--down); }
 .badge.good { color: var(--up); }
+.badge.info { color: var(--info); }
 .disclaimer { color: var(--text-muted); font-size: var(--fs-sm); border-left: 2px solid var(--border); padding-left: var(--sp-3); }
 .empty { padding: var(--sp-6) var(--sp-4); text-align: center; color: var(--text-muted); }
 
@@ -195,6 +215,9 @@ table.table { width: 100%; border-collapse: collapse; }
   font: inherit; cursor: pointer;
 }
 .langsw button[aria-pressed="true"] { color: var(--text); background: var(--surface-2); }
+/* Same box and font as .btn (Sign out) in the top bar. */
+.topbar .langsw button { height: var(--control-h); min-height: var(--control-h); font: inherit; padding: 0 var(--sp-3); box-sizing: border-box; line-height: 1; }
+.topbar .btn svg { width: 18px; height: 18px; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
 .brandstack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--sp-1) 0; line-height: 1.1; }
 .appver { font-size: 11px; letter-spacing: 0.03em; color: var(--text-muted); }
@@ -669,7 +692,7 @@ select.input, .input { box-sizing: border-box; }
 .prize .pickable { align-self: center; }
 
 /* TOTO main numbers: one row of rounded tiles in the secondary color. */
-.prizes3.tiles { grid-template-columns: repeat(6, minmax(0, 1fr)) auto minmax(0, 1fr); gap: var(--sp-2); align-items: center; }
+.prizes3.tiles { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)) auto minmax(0, 1fr); gap: var(--sp-2); align-items: center; }
 .prizes3.tiles .prize { align-items: center; justify-content: center; gap: 0; aspect-ratio: 1 / 1; padding: var(--sp-1); background: var(--brand-secondary); color: var(--brand-secondary-text); border-radius: var(--radius); }
 .prizes3.tiles .prizelabel { font-size: var(--fs-xs, var(--fs-sm)); color: var(--brand-secondary-text); opacity: 0.75; }
 .prizes3.tiles .prizenum { font-size: clamp(var(--fs-md), 3.4vw, var(--fs-xl)); color: var(--brand-secondary-text); }
@@ -722,10 +745,13 @@ select.input, .input { box-sizing: border-box; }
 .heatbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* TOTO draw history: same tiles as the latest-draw card, two cards per row so the numbers stay readable. */
-.drawtiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto minmax(0, 1fr); gap: var(--sp-2); align-items: center; }
+.drawtiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)) auto repeat(var(--extras, 1), minmax(0, 1fr)); gap: var(--sp-2); align-items: center; }
 .dtile { display: flex; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 1 / 1; box-sizing: border-box; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; font-size: clamp(var(--fs-md), 3.4vw, var(--fs-xl)); color: var(--brand-secondary-text); background: var(--brand-secondary); border-radius: var(--radius); }
 .dtile.extra { color: var(--text); background: var(--surface-2); border: 2px solid var(--brand-secondary); border-radius: 50%; }
 .drawtiles .tplus { padding: 0; font-size: var(--fs-xl, var(--fs-lg)); }
+/* More than six numbers in a row (Magnum Life has eight plus two bonus): smaller digits so they still fit. */
+.drawtiles.dense .dtile, .prizes3.tiles.dense .prizenum { font-size: clamp(var(--fs-xs, var(--fs-sm)), 2.6vw, var(--fs-md)); }
+@media (min-width: 900px) { .drawtiles.dense .dtile { font-size: var(--fs-sm); } }
 @media (min-width: 600px) { .dtile { font-size: clamp(var(--fs-sm), 2.2vw, var(--fs-xl)); } }
 @media (min-width: 900px) { .drawgrid.totogrid.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

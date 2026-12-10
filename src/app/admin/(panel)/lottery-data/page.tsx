@@ -1,5 +1,9 @@
 import { LotteryImportForm } from "@/components/LotteryImportForm";
 import { requirePermission } from "@/lib/auth/current";
+import { getT } from "@/lib/t";
+import { tr } from "@/lib/adminT";
+import { magnumPasses, verifyMagnumGame, type MagnumVerification } from "@/lib/lottery/magnum";
+import type { MagnumGameCode } from "@/lib/lottery/normalize";
 import { getDrawsForExport } from "@/lib/lottery/read";
 import { lotteryCounts } from "@/lib/lottery/store";
 import { passes, verifyGame, type Verification } from "@/lib/lottery/verify";
@@ -11,6 +15,16 @@ const GAMES = [
   { code: "sg_4d", name: "Singapore 4D" },
   { code: "th_glo", name: "Thailand GLO" },
 ];
+
+/** Malaysia (Magnum). Loaded by the collector and `npm run import-lottery`, so there is no CSV import or export for these yet. */
+const MALAYSIA_GAMES: { code: MagnumGameCode; name: string }[] = [
+  { code: "my_magnum_4d", name: "Magnum 4D" },
+  { code: "my_magnum_life", name: "Magnum Life" },
+  { code: "my_magnum_powerball", name: "Magnum Powerball (ended 2018)" },
+];
+const SHOWN_GAMES = [...GAMES, ...MALAYSIA_GAMES];
+const isMalaysia = (code: string): boolean => MALAYSIA_GAMES.some((g) => g.code === code);
+const isMagnumReport = (r: Verification | MagnumVerification): r is MagnumVerification => "numberNotes" in r;
 
 type Props = { searchParams: Promise<{ verify?: string; set?: string }> };
 
@@ -24,40 +38,84 @@ async function runVerification(code: "sg_toto" | "sg_4d" | "th_glo", set: "offic
   return verifyGame(code, rows);
 }
 
+async function runMagnumVerification(code: MagnumGameCode): Promise<MagnumVerification> {
+  const rows = [];
+  for (let offset = 0; ; offset += 500) {
+    const part = await getDrawsForExport(code, offset, 500, "official");
+    rows.push(...part);
+    if (part.length < 500) break;
+  }
+  return verifyMagnumGame(code, rows.map((r) => ({ drawKey: r.drawKey, drawDate: r.drawDate, results: r.results.map((x) => ({ tier: x.tier, position: x.position, value: x.value })) })));
+}
+
 export default async function LotteryDataPage({ searchParams }: Props) {
   await requirePermission("settings.edit");
+  const t = await getT();
+  const L = (key: string, fallback: string, vars?: Record<string, string | number>): string => tr(t, `admin.lotteryData.${key}`, fallback, vars);
+  // Same public keys the site uses (app.lottery.games.*), so one name per game in every language.
+  const gameName = (code: string, fallback: string): string => {
+    const name = tr(t, `app.lottery.games.${code}`, fallback);
+    return code === "my_magnum_powerball" ? L("powerballEnded", "{name} (ended 2018)", { name }) : name;
+  };
   const { verify, set } = await searchParams;
   const archive = set === "archive";
   const verifyCode = GAMES.find((g) => g.code === verify)?.code as "sg_toto" | "sg_4d" | "th_glo" | undefined;
-  const report = verifyCode ? await runVerification(verifyCode, archive ? "archive" : "official").catch(() => null) : null;
+  const magnumCode = MALAYSIA_GAMES.find((g) => g.code === verify)?.code;
+  const report: Verification | MagnumVerification | null = verifyCode
+    ? await runVerification(verifyCode, archive ? "archive" : "official").catch(() => null)
+    : magnumCode
+      ? await runMagnumVerification(magnumCode).catch(() => null)
+      : null;
+  const keep = (k: string): string => `{${k}}`;
+  const il = (key: string, fallback: string, vars?: Record<string, string>): string => L(`import.${key}`, fallback, vars);
+  const importLabels = {
+    game: il("game", "Game"), source: il("source", "Source of the file"), sourceOfficial: il("sourceOfficial", "Official (GLO)"),
+    sourceHuay: il("sourceHuay", "Third-party archive (huayreview.net)"), file: il("file", "CSV file"),
+    archiveNote: il("archiveNote", "Saved as third-party archive: kept apart from official GLO draws and not shown on the site or in statistics."),
+    switchLabel: il("switchLabel", "Check only, do not save"), checkOnlyOn: il("checkOnlyOn", "Check only: nothing is saved"),
+    checkOnlyOff: il("checkOnlyOff", "Save valid draws to the database"), btnCheck: il("btnCheck", "Check file"), btnImport: il("btnImport", "Import file"),
+    errNotAllowed: il("errNotAllowed", "You are not allowed to import data. Sign in again."),
+    errTooBig: il("errTooBig", "The file is larger than 10 MB. Split it and send it in parts."),
+    errNoFile: il("errNoFile", "Choose a game and a CSV file."), errFailed: il("errFailed", "The import could not be completed. Try again."),
+    errFailedShort: il("errFailedShort", "The import could not be completed."), noDraws: il("noDraws", "No draws found in the file."),
+    problems: il("problems", "{n} problem(s) found. Nothing was saved. Fix the rows below and upload the file again.", { n: keep("n") }),
+    imported: il("imported", "Imported {added} new draw(s). {skipped} already stored, {conflicts} that disagree with what is stored (left unchanged).", { added: keep("added"), skipped: keep("skipped"), conflicts: keep("conflicts") }),
+    valid: il("valid", "File is valid: {rows} draw(s). Would add {added}, {skipped} already stored, {conflicts} disagree with what is stored. Nothing was saved yet.", { rows: keep("rows"), added: keep("added"), skipped: keep("skipped"), conflicts: keep("conflicts") }),
+    more: il("more", "and {n} more", { n: keep("n") }),
+    conflictsLabel: il("conflictsLabel", "Disagreeing draws (kept as stored): {list}", { list: keep("list") }),
+  };
   const counts = await lotteryCounts().catch(() => []);
   const byCode = new Map(counts.map((c) => [c.code, c]));
   return (
     <div className="stack">
-      <h1>Lottery data</h1>
-      <p className="muted">Import draws from a vendor CSV, or download what is stored in the same layout. An exported file can be imported again.</p>
+      <h1>{L("title", "Lottery data")}</h1>
+      <p className="muted">{L("intro", "Import draws from a vendor CSV, or download what is stored in the same layout. An exported file can be imported again.")}</p>
 
       <section className="panel stack">
-        <h2>Stored now</h2>
+        <h2>{L("storedNow", "Stored now")}</h2>
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>Game</th><th className="num">Draws</th><th className="num">Archive</th><th>From</th><th>To</th><th>Download</th></tr></thead>
+            <thead><tr><th>{L("col.game", "Game")}</th><th className="num">{L("col.draws", "Draws")}</th><th className="num">{L("col.archive", "Archive")}</th><th>{L("col.from", "From")}</th><th>{L("col.to", "To")}</th><th>{L("col.download", "Download")}</th></tr></thead>
             <tbody>
-              {GAMES.map((g) => {
+              {SHOWN_GAMES.map((g) => {
                 const c = byCode.get(g.code);
                 return (
                   <tr key={g.code}>
-                    <td>{g.name}</td>
+                    <td>{gameName(g.code, g.name)}</td>
                     <td className="num">{(c?.draws ?? 0).toLocaleString("en-US")}</td>
                     <td className="num">{(c?.archive ?? 0).toLocaleString("en-US")}</td>
                     <td>{c?.first?.slice(0, 10) ?? "-"}</td>
                     <td>{c?.last?.slice(0, 10) ?? "-"}</td>
                     <td className="row">
-                      <a className="btn" href={`/api/admin/lottery-export?game=${g.code}`}>Export CSV</a>
-                      <a className="btn" href={`/api/admin/lottery-export?game=${g.code}&template=1`}>Blank template</a>
-                      <a className="btn" href={`/admin/lottery-data?verify=${g.code}#verify`}>Verify</a>
-                      {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/api/admin/lottery-export?game=${g.code}&set=archive`}>Export archive</a> : null}
-                      {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/admin/lottery-data?verify=${g.code}&set=archive#verify`}>Verify archive</a> : null}
+                      {isMalaysia(g.code) ? null : (
+                        <>
+                          <a className="btn" href={`/api/admin/lottery-export?game=${g.code}`}>{L("exportCsv", "Export CSV")}</a>
+                          <a className="btn" href={`/api/admin/lottery-export?game=${g.code}&template=1`}>{L("blankTemplate", "Blank template")}</a>
+                        </>
+                      )}
+                      <a className="btn" href={`/admin/lottery-data?verify=${g.code}#verify`}>{L("verify", "Verify")}</a>
+                      {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/api/admin/lottery-export?game=${g.code}&set=archive`}>{L("exportArchive", "Export archive")}</a> : null}
+                      {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/admin/lottery-data?verify=${g.code}&set=archive#verify`}>{L("verifyArchive", "Verify archive")}</a> : null}
                     </td>
                   </tr>
                 );
@@ -69,27 +127,30 @@ export default async function LotteryDataPage({ searchParams }: Props) {
 
       {report ? (
         <section className="panel stack" id="verify">
-          <h2>Verification: {GAMES.find((g) => g.code === report.code)?.name}{archive ? " (third-party archive)" : ""}</h2>
-          <p><strong>{passes(report) ? "No data errors found." : "Problems found."}</strong> {report.draws.toLocaleString("en-US")} draws, {report.from} to {report.to}. {archive ? "Third-party archive (huayreview.net, CC BY 4.0), kept apart from the official GLO draws." : report.source}</p>
+          <h2>{L(archive ? "verificationArchive" : "verification", archive ? "Verification: {name} (third-party archive)" : "Verification: {name}", { name: gameName(report.code, SHOWN_GAMES.find((g) => g.code === report.code)?.name ?? report.code) })}</h2>
+          <p><strong>{(isMagnumReport(report) ? magnumPasses(report) : passes(report)) ? L("noErrors", "No data errors found.") : L("problemsFound", "Problems found.")}</strong> {L("drawsRange", "{draws} draws, {from} to {to}.", { draws: report.draws.toLocaleString("en-US"), from: report.from ?? "-", to: report.to ?? "-" })} {archive ? L("archiveSource", "Third-party archive (huayreview.net, CC BY 4.0), kept apart from the official GLO draws.") : report.source}</p>
           <ul className="stack">
-            {report.checks.map((c) => <li key={c.name}><strong>{c.ok ? "Passed" : "Look at this"}:</strong> {c.name}. <span className="muted">{c.detail}</span></li>)}
+            {report.checks.map((c) => <li key={c.name}><strong>{c.ok ? L("passed", "Passed") : L("lookAtThis", "Look at this")}:</strong> {c.name}. <span className="muted">{c.detail}</span></li>)}
           </ul>
           {report.gaps.length > 0 ? (
             <div className="tablewrap">
               <table className="table">
-                <thead><tr><th>Gap from</th><th>To</th><th className="num">Days</th></tr></thead>
+                <thead><tr><th>{L("gap.from", "Gap from")}</th><th>{L("gap.to", "To")}</th><th className="num">{L("gap.days", "Days")}</th></tr></thead>
                 <tbody>{report.gaps.map((g) => <tr key={g.from}><td>{g.from}</td><td>{g.to}</td><td className="num">{g.days}</td></tr>)}</tbody>
               </table>
             </div>
           ) : null}
-          <p className="muted">Check these draws by hand against the official page: {report.handCheck.map((d) => `${d.drawKey} (${d.drawDate})`).join(", ")}.</p>
+          {isMagnumReport(report) && report.numberNotes.length > 0 ? (
+            <p className="muted">{L("numberNotes", "{count} draw number(s) to look at (not errors, Magnum skips and restarts numbers on some nights): {list}{more}", { count: report.numberNotes.length.toLocaleString("en-US"), list: report.numberNotes.slice(0, 12).join("; "), more: report.numberNotes.length > 12 ? L("andMore", "; and more.") : "." })}</p>
+          ) : null}
+          <p className="muted">{L("handCheck", "Check these draws by hand against the official page: {list}.", { list: report.handCheck.map((d) => `${d.drawKey} (${d.drawDate})`).join(", ") })}</p>
         </section>
       ) : null}
 
       <section className="panel stack">
-        <h2>Import a CSV</h2>
-        <p className="muted">Start with Check file: it reads every row and lists each problem with its row number. Switch the slide off to save. A file with any problem saves nothing. Draws already stored are skipped, and a draw that disagrees with the stored one is reported and never overwritten.</p>
-        <LotteryImportForm games={GAMES} />
+        <h2>{L("importTitle", "Import a CSV")}</h2>
+        <p className="muted">{L("importIntro", "Start with Check file: it reads every row and lists each problem with its row number. Switch the slide off to save. A file with any problem saves nothing. Draws already stored are skipped, and a draw that disagrees with the stored one is reported and never overwritten.")}</p>
+        <LotteryImportForm games={GAMES.map((g) => ({ ...g, name: gameName(g.code, g.name) }))} labels={importLabels} />
       </section>
     </div>
   );

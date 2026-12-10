@@ -82,6 +82,8 @@ const rich = (template: string, vars: Record<string, string | number>) =>
   });
 
 const STORE_KEY = "predictoq.4d.numbers";
+/** Singapore 4D keeps the original key, so lists saved before Malaysia was added stay. Every other game has its own list. */
+const storeKeyFor = (game: string): string => (game === "sg_4d" ? STORE_KEY : `${STORE_KEY}.${game}`);
 const MAX_SAVED = 30;
 const nf = (n: number): string => n.toLocaleString("en-US");
 
@@ -110,7 +112,8 @@ function PickCell({ label, value, options, onChange }: { label: string; value: s
 }
 
 /** Four big digit boxes and a Search button; the answer slides down underneath. */
-export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHref: string; span: Span }) {
+export function FourDSearch({ labels, drawHref, span, game }: { labels: Labels; drawHref: string; span: Span; game: string }) {
+  const storeKey = storeKeyFor(game);
   const [digits, setDigits] = useState<string[]>(["", "", "", ""]);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -127,22 +130,22 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
   // The list lives in this browser only. Storage can be blocked, so every access is guarded.
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORE_KEY);
+      const raw = window.localStorage.getItem(storeKey);
       const list: unknown = raw ? JSON.parse(raw) : [];
       if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && /^\d{4}$/.test(x)))).slice(0, MAX_SAVED));
     } catch {
       // keep the empty list
     }
     setLoaded(true);
-  }, []);
+  }, [storeKey]);
   useEffect(() => {
     if (!loaded) return;
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+      window.localStorage.setItem(storeKey, JSON.stringify(saved));
     } catch {
       // the list still works for this visit
     }
-  }, [saved, loaded]);
+  }, [saved, loaded, storeKey]);
 
   // A click on a prize number elsewhere on the page fills the boxes and brings them into view.
   useEffect(() => {
@@ -195,7 +198,7 @@ export function FourDSearch({ labels, drawHref, span }: { labels: Labels; drawHr
     setBusy(true);
     const mine = ++latest.current;
     try {
-      const res = await fetch(`/api/lottery/4d-search?n=${number}&from=${p.fy}-${p.fm}&to=${p.ty}-${p.tm}`, { cache: "no-store" });
+      const res = await fetch(`/api/lottery/4d-search?n=${number}&from=${p.fy}-${p.fm}&to=${p.ty}-${p.tm}&game=${game}`, { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as Result;
       if (mine !== latest.current) return;

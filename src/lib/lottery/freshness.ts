@@ -4,13 +4,20 @@ export type DrawRef = { drawKey: string; drawDate: string };
 export type Freshness = { code: GameCode; latest: string | null; daysSince: number | null; overdue: boolean; missing: string[] };
 
 /** Days without a new stored draw before we call a game overdue (Singapore draws several times a week, Thailand about twice a month). */
-export const MAX_QUIET_DAYS: Record<GameCode, number> = { sg_toto: 5, sg_4d: 5, th_glo: 20 };
+export const MAX_QUIET_DAYS: Record<GameCode, number> = {
+  sg_toto: 5,
+  sg_4d: 5,
+  th_glo: 20,
+  my_magnum_4d: 5,
+  my_magnum_life: 5,
+  my_magnum_powerball: Number.POSITIVE_INFINITY, // ended on 2018-04-22, so it is never overdue
+};
 
 const DAY = 86_400_000;
 
-/** Draw numbers missing between the newest stored ones. Only Singapore keys are numbers; Thai keys are dates and are never checked. */
+/** Draw numbers missing between the newest stored ones. Only Singapore keys are plain numbers. Thai keys are dates and Magnum keys look like 460/26 (the counter wraps and skips on closure days), so those are never checked here. */
 export function missingKeys(code: GameCode, rows: DrawRef[]): string[] {
-  if (code === "th_glo") return [];
+  if (code === "th_glo" || code.startsWith("my_")) return [];
   const nums = rows.map((r) => (/^\d+$/.test(r.drawKey) ? Number(r.drawKey) : NaN));
   if (nums.length === 0 || nums.some(Number.isNaN)) return [];
   const have = new Set(nums);
@@ -26,7 +33,7 @@ export function assessGame(code: GameCode, rows: DrawRef[], now: Date): Freshnes
   return { code, latest, daysSince, overdue: daysSince === null || daysSince > MAX_QUIET_DAYS[code], missing: missingKeys(code, rows) };
 }
 
-const NAME: Record<GameCode, string> = { sg_toto: "TOTO", sg_4d: "4D", th_glo: "Thailand" };
+const NAME: Record<GameCode, string> = { sg_toto: "TOTO", sg_4d: "4D", th_glo: "Thailand", my_magnum_4d: "Magnum 4D", my_magnum_life: "Magnum Life", my_magnum_powerball: "Magnum Powerball" };
 
 /** One line for the daily note. */
 export function formatFreshnessNote(items: Freshness[]): string {

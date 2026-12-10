@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { normalize4d, normalizeAll, normalizeThai, normalizeToto, type DrawInput, type FourDRaw, type GameCode, type ThaiRaw, type TotoRaw } from "../src/lib/lottery/normalize";
+import { normalize4d, normalizeAll, normalizeThai, normalizeToto, type DrawInput, type ClassicGameCode, type FourDRaw, type ThaiRaw, type TotoRaw } from "../src/lib/lottery/normalize";
 import { groupByGame, magnumPasses, normalizeMagnumAll, verifyMagnumGame, type MagnumRaw } from "../src/lib/lottery/magnum";
 import { passes, verifyGame } from "../src/lib/lottery/verify";
 
@@ -8,7 +8,7 @@ import { passes, verifyGame } from "../src/lib/lottery/verify";
  * Prints, per game, each check, the unusual gaps and the draws to check by hand against the official page.
  */
 const DIR = ".patch-backups";
-const files: Array<{ code: GameCode; file: string; run: (rows: unknown[]) => { draws: DrawInput[]; errors: string[] } }> = [
+const files: Array<{ code: ClassicGameCode; file: string; run: (rows: unknown[]) => { draws: DrawInput[]; errors: string[] } }> = [
   { code: "sg_toto", file: "singapore-toto.json", run: (r) => normalizeAll(r as TotoRaw[], normalizeToto) },
   { code: "sg_4d", file: "singapore-4d.json", run: (r) => normalizeAll(r as FourDRaw[], normalize4d) },
   { code: "th_glo", file: "thailand-draws.json", run: (r) => normalizeAll(r as ThaiRaw[], normalizeThai) },

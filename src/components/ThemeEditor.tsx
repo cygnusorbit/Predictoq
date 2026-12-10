@@ -16,11 +16,25 @@ type Props = {
   action: (formData: FormData) => Promise<void>;
   /** The style guide, drawn once and shown in the chosen mode with the colors being edited. */
   guide: ReactNode;
+  labels: ThemeLabels;
+  /** Display text for each color group and token, in the admin's language. Ids stay English. */
+  groupText: Record<string, string>;
+  tokenText: Record<string, { label: string; help: string }>;
 };
 
 const MODES: Mode[] = ["dark", "light"];
 
-type CellProps = { name: string; label: string; value: string; fallback: string; onChange: (v: string) => void };
+export type ThemeLabels = {
+  brandAndColors: string; appName: string; defaultMode: string; dark: string; light: string;
+  colorCol: string; darkCol: string; lightCol: string; primaryColor: string; primaryHelp: string;
+  cellPicker: string; cellCode: string; cellSuffix: string; resetAria: string; resetTitle: string;
+  issuesTitle: string; readable: string; resetNote: string; resetAll: string; save: string;
+  styleGuide: string; previewMode: string; guideIntro: string;
+};
+
+const fmt = (text: string, vars: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+
+type CellProps = { name: string; label: string; value: string; fallback: string; onChange: (v: string) => void; labels: ThemeLabels };
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -30,7 +44,7 @@ function guardHex(raw: string): string {
   return `#${digits}`;
 }
 
-function ColorCell({ name, label, value, fallback, onChange }: CellProps) {
+function ColorCell({ name, label, value, fallback, onChange, labels }: CellProps) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   const type = (raw: string) => {
@@ -40,11 +54,11 @@ function ColorCell({ name, label, value, fallback, onChange }: CellProps) {
   };
   return (
     <div className="colorcell">
-      <input type="color" name={name} value={value} aria-label={`${label}, picker`} className="colorinput" onChange={(e) => onChange(e.target.value.toLowerCase())} />
+      <input type="color" name={name} value={value} aria-label={fmt(labels.cellPicker, { label })} className="colorinput" onChange={(e) => onChange(e.target.value.toLowerCase())} />
       <input
         type="text"
         value={draft}
-        aria-label={`${label}, color code`}
+        aria-label={fmt(labels.cellCode, { label })}
         className="colorcode"
         maxLength={7}
         spellCheck={false}
@@ -53,7 +67,7 @@ function ColorCell({ name, label, value, fallback, onChange }: CellProps) {
         onChange={(e) => type(e.target.value)}
         onBlur={() => setDraft(value)}
       />
-      <button type="button" className="coloreset" aria-label={`Reset ${label} to default`} title="Reset to default" disabled={value === fallback} onClick={() => onChange(fallback)}>
+      <button type="button" className="coloreset" aria-label={fmt(labels.resetAria, { label })} title={labels.resetTitle} disabled={value === fallback} onClick={() => onChange(fallback)}>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3 12a9 9 0 1 0 3-6.7" />
           <path d="M3 4v5h5" />
@@ -64,7 +78,7 @@ function ColorCell({ name, label, value, fallback, onChange }: CellProps) {
 }
 
 /** Color table with a live style guide. Nothing is saved until Save theme is pressed. */
-export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault, tokens, groups, initial, autoHover, action, guide }: Props) {
+export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault, tokens, groups, initial, autoHover, action, guide, labels, groupText, tokenText }: Props) {
   const [colors, setColors] = useState<Record<Mode, ColorSet>>(initial);
   const [primary, setPrimary] = useState(primaryNow);
   const [previewMode, setPreviewMode] = useState<Mode>(mode);
@@ -101,18 +115,18 @@ export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault
   return (
     <div className="themegrid">
       <section className="panel themecolors">
-        <h2>Brand and colors</h2>
+        <h2>{labels.brandAndColors}</h2>
         <form action={action} className="stack">
           <div className="row">
             <div className="field" style={{ minWidth: 220 }}>
-              <label htmlFor="t-name">App name</label>
+              <label htmlFor="t-name">{labels.appName}</label>
               <input id="t-name" name="theme.appName" defaultValue={appName} maxLength={40} className="input" required />
             </div>
             <div className="field">
-              <label htmlFor="t-mode">Default color mode</label>
+              <label htmlFor="t-mode">{labels.defaultMode}</label>
               <select id="t-mode" name="theme.mode" defaultValue={mode} className="input">
-                <option value="dark">dark</option>
-                <option value="light">light</option>
+                <option value="dark">{labels.dark}</option>
+                <option value="light">{labels.light}</option>
               </select>
             </div>
           </div>
@@ -120,26 +134,26 @@ export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault
           <div className="tablewrap">
             <table className="table colortable">
               <thead>
-                <tr><th>Color</th><th>Dark</th><th>Light</th></tr>
+                <tr><th>{labels.colorCol}</th><th>{labels.darkCol}</th><th>{labels.lightCol}</th></tr>
               </thead>
               <tbody>
                 {groups.map((g) => (
                   <Fragment key={g}>
-                    <tr className="grouprow"><th colSpan={3}>{g}</th></tr>
+                    <tr className="grouprow"><th colSpan={3}>{groupText[g] ?? g}</th></tr>
                     {g === "Brand" ? (
                       <tr>
-                        <td><strong>Primary color</strong><div className="muted">Buttons, active tabs and the toggle. One value for both modes.</div></td>
+                        <td><strong>{labels.primaryColor}</strong><div className="muted">{labels.primaryHelp}</div></td>
                         <td colSpan={2}>
-                          <ColorCell name="theme.primary" label="Primary color" value={primary} fallback={primaryDefault} onChange={changePrimary} />
+                          <ColorCell name="theme.primary" label={labels.primaryColor} value={primary} fallback={primaryDefault} onChange={changePrimary} labels={labels} />
                         </td>
                       </tr>
                     ) : null}
                     {tokens.filter((t) => t.group === g).map((t) => (
                       <tr key={t.name}>
-                        <td><strong>{t.label}</strong><div className="muted">{t.help}</div></td>
+                        <td><strong>{tokenText[t.name]?.label ?? t.label}</strong><div className="muted">{tokenText[t.name]?.help ?? t.help}</div></td>
                         {MODES.map((m) => (
                           <td key={m}>
-                            <ColorCell name={`theme.${m}.${t.name}`} label={`${t.label}, ${m}`} value={colors[m][t.name] ?? t[m]} fallback={t[m]} onChange={(v) => setColor(m, t.name, v)} />
+                            <ColorCell name={`theme.${m}.${t.name}`} label={fmt(labels.cellSuffix, { label: tokenText[t.name]?.label ?? t.label, mode: m === "dark" ? labels.dark : labels.light })} value={colors[m][t.name] ?? t[m]} fallback={t[m]} onChange={(v) => setColor(m, t.name, v)} labels={labels} />
                           </td>
                         ))}
                       </tr>
@@ -152,35 +166,35 @@ export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault
 
           {issues.length > 0 ? (
             <div className="notice bad" role="alert">
-              <strong>These colors are hard to read, so Save is off:</strong>
+              <strong>{labels.issuesTitle}</strong>
               <ul>{issues.map((i) => <li key={i}>{i}</li>)}</ul>
             </div>
           ) : (
-            <div className="notice good">Text, status colors and the primary color are readable in both modes.</div>
+            <div className="notice good">{labels.readable}</div>
           )}
 
           <div className="row">
-            <span className="muted">Reset only changes the fields here. Press Save theme to keep it.</span>
+            <span className="muted">{labels.resetNote}</span>
             <span className="grow" />
-            <button type="button" className="btn" onClick={resetAll}>Reset all colors to default</button>
-            <button type="submit" className="btn primary" disabled={issues.length > 0}>Save theme</button>
+            <button type="button" className="btn" onClick={resetAll}>{labels.resetAll}</button>
+            <button type="submit" className="btn primary" disabled={issues.length > 0}>{labels.save}</button>
           </div>
         </form>
       </section>
 
       <section className="panel stack themeguide">
         <div className="row">
-          <h2>Style guide</h2>
+          <h2>{labels.styleGuide}</h2>
           <span className="grow" />
-          <div className="row" role="group" aria-label="Preview mode">
+          <div className="row" role="group" aria-label={labels.previewMode}>
             {MODES.map((m) => (
               <button key={m} type="button" className={previewMode === m ? "btn primary" : "btn"} aria-pressed={previewMode === m} onClick={() => setPreviewMode(m)}>
-                {m}
+                {m === "dark" ? labels.dark : labels.light}
               </button>
             ))}
           </div>
         </div>
-        <p className="muted">Every element, built from theme tokens only. It shows the colors above as you change them, before anything is saved. Add a new element here first, then use it in pages.</p>
+        <p className="muted">{labels.guideIntro}</p>
         <div className="themepreview" data-theme={previewMode} style={vars as CSSProperties}>
           {guide}
         </div>

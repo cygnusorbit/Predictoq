@@ -158,6 +158,11 @@ describe("4D number search helpers", () => {
     expect(rows.map((x) => x.tier)).toEqual(["first", "second", "third", "starter", "consolation"]);
     expect(rows.map((x) => x.count)).toEqual([1, 0, 0, 2, 0]);
   });
+  it("uses the special group for Magnum", () => {
+    const rows = countByTier([{ tier: "special" }, { tier: "special" }, { tier: "consolation" }], "special");
+    expect(rows.map((x) => x.tier)).toEqual(["first", "second", "third", "special", "consolation"]);
+    expect(rows.map((x) => x.count)).toEqual([0, 0, 0, 2, 1]);
+  });
 });
 
 describe("other orders of a number", () => {

@@ -85,14 +85,22 @@
       "HENRY_HUB_SPOT": "Henry Hub gas",
       "ILLINOIS_CORN_CASH_CHICAGO": "Illinois corn",
       "CRUDE_STOCKS_US": "US crude stocks",
-      "NATGAS_STORAGE_L48": "Gas storage"
+      "NATGAS_STORAGE_L48": "Gas storage",
+      "tipLabel": "Tip",
+      "updateLabel": "Update",
+      "tips": {
+        "markets": "Open Markets to see each series with its source and last update.",
+        "library": "The Data Library lists the official source behind every number.",
+        "lotterySearch": "In Lottery, search any 4D number across past draws. For fun, not a prediction.",
+        "malaysia": "Malaysia lottery pages are live: Magnum 4D and Magnum Life."
+      }
     },
     "lang": {
       "label": "Language"
     },
     "lottery": {
       "title": "Lottery results and history",
-      "intro": "Official draw results from Singapore and Thailand, checked before they are stored.",
+      "intro": "Official draw results from Singapore, Thailand and Malaysia (Magnum), checked before they are stored.",
       "fun": "For fun, not a prediction. No list can raise anyone's chance of winning. Entertainment only.",
       "countries": {
         "sg": "Singapore",
@@ -103,15 +111,23 @@
       "openDashboard": "Open dashboard",
       "gamePage": "Game page",
       "back": "All countries",
+      "tabAll": "All",
+      "countryFilter": "Country",
       "games": {
         "sg_toto": "Singapore TOTO",
         "sg_4d": "Singapore 4D",
-        "th_glo": "Thai Government Lottery"
+        "th_glo": "Thai Government Lottery",
+        "my_magnum_4d": "Magnum 4D",
+        "my_magnum_life": "Magnum Life",
+        "my_magnum_powerball": "Magnum Powerball"
       },
       "shortGames": {
         "sg_toto": "TOTO",
         "sg_4d": "4D",
-        "th_glo": "Thai lottery"
+        "th_glo": "Thai lottery",
+        "my_magnum_4d": "Magnum 4D",
+        "my_magnum_life": "Magnum Life",
+        "my_magnum_powerball": "Magnum Powerball"
       },
       "onRecord": "{count} draws on record",
       "allChecked": "{count} draws stored, all checked",
@@ -121,6 +137,7 @@
       "history": "Draw history",
       "drawNo": "Draw {no}",
       "jackpot": "Group 1 jackpot: {amount}",
+      "jackpotMy": "Jackpot 1: RM {amount}",
       "tier": {
         "main": "Winning numbers",
         "additional": "Additional number",
@@ -130,6 +147,9 @@
         "fourth": "Fourth prize",
         "fifth": "Fifth prize",
         "starter": "Starter",
+        "special": "Special",
+        "bonus": "Bonus numbers",
+        "ball": "Powerball numbers",
         "consolation": "Consolation",
         "last2": "Last 2 digits",
         "last3f": "First 3 digits",
@@ -138,6 +158,24 @@
       },
       "showAdditional": "Show additional number",
       "colGroup": "Prize group",
+      "colPrizeName": "Prize",
+      "mgoldNumber": "6-digit number",
+      "goldenNumber": "Golden number",
+      "goldBoxTitle": "4D Jackpot Gold",
+      "derivedNote": "The mgold and Jackpot Gold numbers are built from the first, second and third prize numbers, the same way Magnum's own results page shows them.",
+      "endedBadge": "No longer drawn",
+      "hiddenBadge": "Hidden from visitors",
+      "hiddenNotice": "Preview: this game is switched off for visitors. Only signed-in team members can see it. Turn it on in Settings > Lottery games.",
+      "endedNote": "Magnum Powerball is no longer drawn. Its last draw was on {date}; these results are kept as history.",
+      "prizeName": {
+        "powerJackpot1": "Powerball Jackpot 1",
+        "powerJackpot2": "Powerball Jackpot 2",
+        "jackpot1": "4D Jackpot 1",
+        "jackpot2": "4D Jackpot 2",
+        "mgold": "mgold",
+        "goldJackpot1": "4D Jackpot Gold 1",
+        "goldJackpot2": "4D Jackpot Gold 2"
+      },
       "colPrize": "Prize",
       "colWinners": "Winners",
       "noWinner": "No winner",
@@ -159,7 +197,7 @@
       "tipsTitle": "Tips from the record",
       "tipMost": "Number {n} was drawn {count} times. Chance alone gives about {expected}.",
       "tipLeast": "Number {n} was drawn {count} times, the fewest so far.",
-      "tipSpread": "{within} of 49 numbers sit within one standard deviation of chance, so most of the spread is ordinary variation.",
+      "tipSpread": "{within} of {total} numbers sit within one standard deviation of chance, so most of the spread is ordinary variation.",
       "tipBudget": "Only spend what you would spend on any other entertainment.",
       "nextTitle": "Next draw",
       "nextText": "Lists are locked before each draw. Open the picks page to see them once they exist.",
@@ -170,7 +208,9 @@
       "chance": {
         "sg_toto": "Matching all six TOTO numbers: 1 in {n}.",
         "sg_4d": "Matching a 4D first prize number: 1 in {n}.",
-        "th_glo": "Matching the Thai first prize: 1 in {n}."
+        "th_glo": "Matching the Thai first prize: 1 in {n}.",
+        "my_magnum_4d": "Matching a Magnum 4D first prize number: 1 in {n}.",
+        "my_magnum_life": "Matching all eight main Magnum Life numbers: 1 in {n}."
       },
       "chanceNote": "Past results do not change these odds. Each draw is independent.",
       "tabResults": "Results",
@@ -178,6 +218,7 @@
       "tabPicks": "Picks",
       "freqTitle": "How often each number was drawn",
       "freqHint": "Click a number to add it to the search box below. After six numbers, the next click sets the additional number.",
+      "freqHintNoExtra": "Click a number to add it to the search box below.",
       "freqAbove": "Above chance",
       "freqBelow": "Below chance",
       "freqNear": "Near chance",
@@ -267,6 +308,7 @@
       "listTitle": "My numbers",
       "listEmpty": "Type 4 digits and press Add to keep a number here. Click a number to search it.",
       "listEmptyToto": "Type 1 to 6 numbers, plus an optional additional number, and press Add to keep them here. Click a saved set to search it.",
+      "listEmptyNoExtra": "Type 1 to 8 numbers and press Add to keep them here. Click a saved set to search it.",
       "listRemove": "Remove {number}",
       "listDuplicate": "{number} is already in My numbers.",
       "searchNote": "Pattern in past draws, not a prediction.",
@@ -279,6 +321,12 @@
           "incomplete": "Enter 1 to 6 different numbers from 1 to 49.",
           "basis": "How {expected} is worked out: {draws} draws, each with the chance that your chosen numbers all land among the six winning numbers. The additional number is not counted."
         },
+        "my_magnum_life": {
+          "title": "Search Magnum Life numbers",
+          "help": "Enter 1 to 8 numbers from 1 to 36 to see every draw that included all of them.",
+          "incomplete": "Enter 1 to 8 different numbers from 1 to 36.",
+          "basis": "How {expected} is worked out: {draws} draws, each with the chance that your chosen numbers all land among the eight main numbers. The bonus numbers are not counted."
+        },
         "th_glo": {
           "title": "Search Thai lottery numbers",
           "help": "Enter 2, 3 or 6 digits to see every time they won a prize.",
@@ -286,6 +334,648 @@
           "basis": "How {expected} is worked out: each draw has {perDraw} prize numbers of this length, and each has a 1 in 10 chance per digit. {perDraw} ÷ 10^digits × {draws} draws = {expected}."
         }
       }
+    }
+  },
+  "admin": {
+    "security": {
+      "title": "Two-step sign-in",
+      "required": "Your team requires two-step sign-in. Set it up to continue.",
+      "flash": {
+        "off": "Two-step is off for your account.",
+        "bad": "That code is not correct, or it was already used.",
+        "wait": "Too many attempts. Wait 15 minutes."
+      },
+      "codesSaved": "Save these recovery codes now. Each works once, and they are not shown again.",
+      "saved": "I saved them, continue",
+      "enrolCode": "6-digit code from the app",
+      "turnOn": "Turn on two-step",
+      "regenCode": "Current code (app or recovery code)",
+      "regenerate": "Make new recovery codes",
+      "statusPre": "Two-step is",
+      "on": "on",
+      "statusPost": "for {email}. Recovery codes left:",
+      "newCodes": "New recovery codes",
+      "turnOffTitle": "Turn off",
+      "turnOffNote": "Your team requires two-step, so you would be asked to set it up again.",
+      "offCode": "Your password, or a current code (app or recovery code)",
+      "turnOff": "Turn off two-step",
+      "back": "Back to admin",
+      "step1": "Install an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy).",
+      "step2": "Add an account by choosing \"enter a setup key\". Name: Predictoq. Type: time-based.",
+      "step3": "Setup key (also on your phone via the link below):",
+      "openApp": "Open in my authenticator app",
+      "intro": "Two-step adds a 6-digit code from your phone after your password. It protects the admin area if a password leaks.",
+      "setUp": "Set up two-step",
+      "signOut": "Sign out",
+      "err": {
+        "restart": "Start the set-up again.",
+        "enrolBad": "That code is not correct. Check the app and try the next code.",
+        "notOn": "Two-step is not on."
+      }
+    },
+    "theme": {
+      "title": "Theme",
+      "intro": "One set of tokens controls the whole look. Saving changes every public page. The logo must be your own, and must not be Binance's or imply a link with it.",
+      "saved": "Saved.",
+      "kind": {
+        "logo": "logo",
+        "icon": "icon"
+      },
+      "heading": {
+        "logo": "Logo",
+        "icon": "Icon"
+      },
+      "currentAlt": "Current {kind}",
+      "logoHelp": "PNG or SVG, up to {kb} KB, PNG sides 32 to 4096 pixels. SVG with scripts or outside links is refused. Until a logo is uploaded, the app name shows as text.",
+      "iconHelp": "Square PNG, at least 64 pixels, up to {kb} KB. Used as the browser tab icon.",
+      "fileLabel": "{kind} file",
+      "upload": "Upload",
+      "stopUsing": "Stop using the {kind} (keeps old versions)",
+      "earlier": "Earlier versions ({n})",
+      "versionAlt": "{kind} version {id}",
+      "useVersion": "Use this version",
+      "brandAndColors": "Brand and colors",
+      "appName": "App name",
+      "defaultMode": "Default color mode",
+      "dark": "dark",
+      "light": "light",
+      "colorCol": "Color",
+      "darkCol": "Dark",
+      "lightCol": "Light",
+      "primaryColor": "Primary color",
+      "primaryHelp": "Buttons, active tabs and the toggle. One value for both modes.",
+      "cellPicker": "{label}, picker",
+      "cellCode": "{label}, color code",
+      "cellSuffix": "{label}, {mode}",
+      "resetAria": "Reset {label} to default",
+      "resetTitle": "Reset to default",
+      "issuesTitle": "These colors are hard to read, so Save is off:",
+      "readable": "Text, status colors and the primary color are readable in both modes.",
+      "resetNote": "Reset only changes the fields here. Press Save theme to keep it.",
+      "resetAll": "Reset all colors to default",
+      "save": "Save theme",
+      "styleGuide": "Style guide",
+      "previewMode": "Preview mode",
+      "guideIntro": "Every element, built from theme tokens only. It shows the colors above as you change them, before anything is saved. Add a new element here first, then use it in pages.",
+      "err": {
+        "kind": "Choose logo or icon.",
+        "file": "Choose a file to upload.",
+        "versionBad": "That version is not valid.",
+        "versionMissing": "That version was not found."
+      },
+      "group": {
+        "Brand": "Brand",
+        "Status": "Status",
+        "Prize ranks": "Prize ranks",
+        "Surfaces": "Surfaces",
+        "States": "States",
+        "Text": "Text"
+      },
+      "token": {
+        "secondary": {
+          "label": "Secondary color",
+          "help": "Highlights, such as matched numbers and chips."
+        },
+        "primaryHover": {
+          "label": "Primary button hover",
+          "help": "Primary buttons (Search, Save, Upload) while the pointer is over them."
+        },
+        "up": {
+          "label": "Up / good",
+          "help": "Gains, wins, success and the Official data badge."
+        },
+        "down": {
+          "label": "Down / problem",
+          "help": "Losses, errors and zero counts."
+        },
+        "warning": {
+          "label": "Warning",
+          "help": "Cautions and watch items."
+        },
+        "info": {
+          "label": "Info",
+          "help": "Neutral information."
+        },
+        "bg": {
+          "label": "Page background",
+          "help": "Behind everything."
+        },
+        "surface": {
+          "label": "Panel",
+          "help": "Panels and cards."
+        },
+        "surface2": {
+          "label": "Raised panel",
+          "help": "Fields, chips and rows on a panel."
+        },
+        "border": {
+          "label": "Border",
+          "help": "Thin lines around panels and fields."
+        },
+        "hover": {
+          "label": "Hover",
+          "help": "Background when the pointer is over a button or clickable number."
+        },
+        "active": {
+          "label": "Pressed",
+          "help": "Background while a button or clickable number is pressed."
+        },
+        "text": {
+          "label": "Text",
+          "help": "Main text."
+        },
+        "textMuted": {
+          "label": "Muted text",
+          "help": "Labels and notes."
+        },
+        "prizeFirst": {
+          "label": "First prize",
+          "help": "Shared colour. Outline of the First prize chip and the Prize column tag in the 4D search, and the Prize column tag for Thailand First prize."
+        },
+        "prizeSecond": {
+          "label": "Second prize",
+          "help": "Shared colour. Outline of the Second prize chip and the Prize column tag in the 4D search, and the Prize column tag for Thailand Second prize."
+        },
+        "prizeThird": {
+          "label": "Third prize",
+          "help": "Shared colour. Outline of the Third prize chip and the Prize column tag in the 4D search, and the Prize column tag for Thailand Third prize."
+        },
+        "prizeStarter": {
+          "label": "Starter prize",
+          "help": "Outline of the Starter chip and the Prize column tag in the 4D search."
+        },
+        "prizeConsolation": {
+          "label": "Consolation prize",
+          "help": "Outline of the Consolation chip and the Prize column tag in the 4D search."
+        }
+      }
+    },
+    "settingsDef": {
+      "site_maintenance": {
+        "label": "Maintenance mode",
+        "help": "Shows a maintenance message to visitors. Admins can still sign in."
+      },
+      "site_ticker": {
+        "label": "Ticker strip",
+        "help": "Shows the strip of key numbers under the top bar."
+      },
+      "site_tickerScroll": {
+        "label": "Ticker scrolls",
+        "help": "Makes the ticker strip scroll slowly from right to left. It pauses when the pointer is over it, and stays still for visitors whose device asks for reduced motion."
+      },
+      "site_tickerSeconds": {
+        "label": "Ticker loop time",
+        "help": "Seconds the ticker takes to scroll once through all its numbers. A bigger number is slower."
+      },
+      "site_tickerTips": {
+        "label": "Ticker tips and updates",
+        "help": "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Admin, Ticker."
+      },
+      "site_sparklines": {
+        "label": "Sparklines",
+        "help": "Shows the small trend line on each row of the Markets page."
+      },
+      "modules_markets": {
+        "label": "Markets page",
+        "help": "Turns the Markets page on or off."
+      },
+      "modules_library": {
+        "label": "Data Library page",
+        "help": "Turns the Data Library page on or off."
+      },
+      "modules_lottery": {
+        "label": "Lottery pages",
+        "help": "Turns the Lottery pages on or off. Keep off until the data is loaded."
+      },
+      "lottery_drawListMonths": {
+        "label": "Draw dropdown period",
+        "help": "How many months of draws the date dropdown lists, counted back from the newest draw. Older draws can still be found by typing a draw number or date in its search box. Use 0 to list every draw."
+      },
+      "lottery_picksSchedule": {
+        "label": "Make pick lists",
+        "help": "When the daily job locks new data-only lists for upcoming TOTO draws. Weekly locks them on Mondays. Earlier lists are still scored every day unless this is off."
+      },
+      "lottery_picksDraws": {
+        "label": "Draws ahead",
+        "help": "How many upcoming draws get lists. TOTO is drawn on Monday and Thursday."
+      },
+      "lottery_picksSets": {
+        "label": "Lists per draw",
+        "help": "How many lists of six numbers are locked for each draw."
+      },
+      "alerts_threshold": {
+        "label": "Minimum accuracy",
+        "help": "Past accuracy a pattern must reach before an alert is considered."
+      },
+      "alerts_maxAccuracy": {
+        "label": "Maximum accuracy",
+        "help": "An alert fires only when past accuracy is between the minimum and this value. Leave at 100 for no upper limit."
+      },
+      "alerts_minCases": {
+        "label": "Minimum past cases",
+        "help": "A pattern needs at least this many past cases."
+      },
+      "scanner_testYears": {
+        "label": "Unseen test years",
+        "help": "Years of history kept unseen when testing a pattern."
+      },
+      "scanner_windowYears": {
+        "label": "History window",
+        "help": "How many past years the scanner searches for similar days before each test day."
+      },
+      "admin_sessionMinutes": {
+        "label": "Admin session length",
+        "help": "Minutes before a team member must sign in again."
+      },
+      "admin_twoStep": {
+        "label": "Require two-step sign-in",
+        "help": "Off by default. When on, team members without an authenticator app are sent to set it up before they can use the admin area. Members who set it up always give a code at sign-in, and can turn their own two-step off with their password."
+      },
+      "lang_th": {
+        "label": "Thai",
+        "help": "Shows the Thai language switch on public pages."
+      },
+      "theme_appName": {
+        "label": "App name",
+        "help": "Shown as the text wordmark until a logo is uploaded."
+      },
+      "theme_primary": {
+        "label": "Primary color",
+        "help": "Buttons, active tabs and the toggle. Must stay readable."
+      },
+      "theme_mode": {
+        "label": "Default color mode",
+        "help": "The look new visitors get."
+      },
+      "theme_logoMaxKb": {
+        "label": "Largest logo file",
+        "help": "Uploads above this size are refused."
+      },
+      "login_telegram": {
+        "label": "Telegram login",
+        "help": "Let customers sign in with Telegram."
+      },
+      "login_line": {
+        "label": "LINE login",
+        "help": "Let customers sign in with LINE."
+      },
+      "login_google": {
+        "label": "Google login",
+        "help": "Let customers sign in with Google."
+      },
+      "login_facebook": {
+        "label": "Facebook login",
+        "help": "Let customers sign in with Facebook."
+      },
+      "login_apple": {
+        "label": "Apple login",
+        "help": "Let customers sign in with Apple."
+      },
+      "fontSize": {
+        "label": "{tag} size",
+        "help": "Text size of {tag} headings across the site. The site converts px to rem (16 px = 1 rem), so browser text-size settings still apply."
+      },
+      "fontWeight": {
+        "label": "{tag} weight",
+        "help": "How bold {tag} headings are. 400 is regular, 600 semi-bold, 800 extra bold."
+      },
+      "lotteryGame": {
+        "label": "{name}",
+        "help": "Shows this game to visitors. When off, the game is hidden from the lottery pages, its search and its picks. Signed-in team members can still open it, marked as hidden. Data collection is not affected."
+      },
+      "historyOnly": "history only"
+    },
+    "settingsGroup": {
+      "site": "Site",
+      "modules": "Modules",
+      "lottery_games": "Lottery games",
+      "lottery_results": "Lottery results",
+      "lottery_picks": "Lottery picks",
+      "alerts_and_accuracy": "Alerts and accuracy",
+      "team_sign_in": "Team sign-in",
+      "languages": "Languages",
+      "fonts": "Fonts",
+      "theme": "Theme",
+      "customer_login": "Customer login"
+    },
+    "settingsNote": {
+      "usedWhenAlerts": "Used when alerts are built",
+      "usedByScan": "Used by the scan report",
+      "notConnected": "Not connected yet",
+      "draftTranslation": "Draft translation, needs a native review"
+    },
+    "settings": {
+      "title": "Settings",
+      "intro": "Each setting shows its factory default and the admin default you saved. \"Save as admin default\" keeps the current values as your defaults. \"Reset this tab\" returns the open tab to those defaults. Each tab is saved on its own, so save before you switch tabs.",
+      "savedReset": "Reset done.",
+      "saved": "Saved.",
+      "groupsLabel": "Settings groups",
+      "factoryDefault": "Factory default",
+      "adminDefault": "Admin default",
+      "on": "on",
+      "off": "off",
+      "accuracyRange": "Accuracy range",
+      "accuracyRangeHelp": "An alert is considered only when a pattern's past accuracy is inside this range. Use 100 as the upper value for no upper limit.",
+      "from": "From",
+      "to": "to",
+      "accuracyFrom": "Accuracy from",
+      "accuracyTo": "Accuracy to",
+      "save": "Save",
+      "saveDefault": "Save as admin default",
+      "reset": "Reset this tab",
+      "unit": {
+        "seconds": "seconds",
+        "months": "months",
+        "draws": "draws",
+        "lists": "lists",
+        "years": "years",
+        "minutes": "minutes"
+      },
+      "err": {
+        "mustBool": "{label}: must be on or off",
+        "choose": "{label}: choose one of {options}",
+        "empty": "{label}: cannot be empty",
+        "maxLen": "{label}: at most {n} characters",
+        "format": "{label}: not in the expected format",
+        "number": "{label}: must be a number",
+        "min": "{label}: must be at least {n}",
+        "max": "{label}: must be at most {n}",
+        "rangeNumbers": "Accuracy range: minimum and maximum must be numbers",
+        "rangeOrder": "Maximum accuracy ({max}%) cannot be lower than minimum accuracy ({min}%)"
+      },
+      "games": {
+        "intro": "Switch a game off to hide it from visitors: its pages, search and picks. Signed-in team members can still open it, marked as hidden. Data collection is not affected.",
+        "countries": "Countries",
+        "shown": "Shown to visitors",
+        "hidden": "Hidden from visitors",
+        "toggle": "Show {name} to visitors"
+      }
+    },
+    "ticker": {
+      "title": "Ticker",
+      "intro": "Tips and updates that scroll after the numbers in the ticker. Turn the whole strip on or off under Settings, Site. Dates use UTC. A note with a page condition hides itself while that page is off. While this list is empty the site shows its built-in tips. Once you add a note, only your notes show.",
+      "builtInTitle": "Built-in tips are showing",
+      "builtInHelp": "Copy them here to edit, reorder or switch them off one by one.",
+      "copyBuiltIn": "Copy the built-in tips here",
+      "addTitle": "Add a note",
+      "addButton": "Add note",
+      "tip": "Tip",
+      "update": "Update",
+      "showing": "Showing",
+      "starts": "Starts {date}",
+      "ended": "Ended {date}",
+      "switchedOff": "Switched off",
+      "save": "Save",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete",
+      "saveFailed": "Could not save. If this keeps happening, run npm run migrate and try again.",
+      "unknownNote": "Unknown note.",
+      "added": "Note added.",
+      "savedNote": "Note saved.",
+      "deleted": "Note deleted.",
+      "reordered": "Order changed.",
+      "copied": "Built-in tips copied. You can edit them now.",
+      "fields": {
+        "type": "Type",
+        "showWhen": "Show when",
+        "always": "Always",
+        "lotteryOn": "The Lottery pages are on",
+        "malaysiaOn": "A Malaysian lottery game is on",
+        "textEn": "English text (up to {max} characters)",
+        "textTh": "Thai text (optional, English shows when empty)",
+        "from": "Show from (optional)",
+        "until": "Show until (optional)",
+        "shown": "Shown",
+        "toggle": "Show this note"
+      }
+    },
+    "shell": {
+      "admin": "admin",
+      "navLabel": "Admin",
+      "language": "Language",
+      "profile": "Your profile",
+      "signOut": "Sign out"
+    },
+    "nav": {
+      "overview": "Overview",
+      "users": "Users",
+      "settings": "Settings",
+      "theme": "Theme",
+      "ticker": "Ticker",
+      "languages": "Languages",
+      "needAttention": "{n} need attention",
+      "lotteryData": "Lottery data",
+      "audit": "Audit log",
+      "security": "Security"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "publisher": "Publisher",
+      "editor": "Editor",
+      "support": "Support",
+      "analyst": "Analyst",
+      "customer": "Customer"
+    },
+    "overview": {
+      "title": "Overview",
+      "denied": "Your role cannot open that page.",
+      "series": "Series",
+      "observations": "Observations",
+      "flagsUsers": "Data flags · Users",
+      "runsTitle": "Recent collector runs",
+      "noRuns": "No runs yet.",
+      "colCollector": "Collector",
+      "colStarted": "Started (UTC)",
+      "colStatus": "Status",
+      "colNewRows": "New rows",
+      "colMessage": "Message"
+    },
+    "login": {
+      "title": "Team sign-in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "note": "Customers do not use this page.",
+      "errBad": "Email or password is not correct.",
+      "errWait": "Too many attempts. Wait 15 minutes and try again.",
+      "errConfig": "The server is missing SESSION_SECRET (32 or more characters).",
+      "errExpired": "The two-step check timed out. Sign in again."
+    },
+    "verify": {
+      "title": "Two-step check",
+      "intro": "Open your authenticator app and type the 6-digit code for Predictoq. You can also use one recovery code.",
+      "code": "Code",
+      "submit": "Verify",
+      "back": "Back to sign-in",
+      "errBad": "That code is not correct, or it was already used. Try the next code from your app."
+    },
+    "profile": {
+      "title": "Your profile",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "twoStep": "Two-step sign-in",
+      "on": "On",
+      "off": "Off",
+      "security": "Security settings"
+    },
+    "users": {
+      "title": "Users",
+      "msg": {
+        "created": "Team member added.",
+        "saved": "Saved.",
+        "reset": "Two-step reset. They set it up again at their next sign-in.",
+        "invalid": "That input is not valid.",
+        "shortpw": "The password must have at least 12 characters.",
+        "exists": "That email already exists.",
+        "self": "You cannot change your own role or status.",
+        "lastowner": "There must always be at least one active Owner."
+      },
+      "col": {
+        "email": "Email",
+        "name": "Name",
+        "role": "Role",
+        "status": "Status",
+        "twoStep": "Two-step",
+        "lastLogin": "Last sign-in (UTC)"
+      },
+      "role": {
+        "owner": "owner",
+        "admin": "admin",
+        "publisher": "publisher",
+        "editor": "editor",
+        "support": "support",
+        "analyst": "analyst",
+        "customer": "customer"
+      },
+      "statusValue": {
+        "active": "active",
+        "suspended": "suspended"
+      },
+      "roleFor": "Role for {email}",
+      "save": "Save",
+      "suspend": "Suspend",
+      "activate": "Activate",
+      "on": "on",
+      "off": "off",
+      "reset": "Reset",
+      "addTitle": "Add team member",
+      "tempPassword": "Temporary password (12+ characters)",
+      "add": "Add"
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Newest first. The app can add entries but cannot edit or delete them.",
+      "empty": "No entries yet.",
+      "col": {
+        "time": "Time (UTC)",
+        "who": "Who",
+        "action": "Action",
+        "target": "Target",
+        "detail": "Detail"
+      }
+    },
+    "lotteryData": {
+      "title": "Lottery data",
+      "intro": "Import draws from a vendor CSV, or download what is stored in the same layout. An exported file can be imported again.",
+      "powerballEnded": "Magnum Powerball (ended 2018)",
+      "storedNow": "Stored now",
+      "col": {
+        "game": "Game",
+        "draws": "Draws",
+        "archive": "Archive",
+        "from": "From",
+        "to": "To",
+        "download": "Download"
+      },
+      "exportCsv": "Export CSV",
+      "blankTemplate": "Blank template",
+      "verify": "Verify",
+      "exportArchive": "Export archive",
+      "verifyArchive": "Verify archive",
+      "verification": "Verification: {name}",
+      "verificationArchive": "Verification: {name} (third-party archive)",
+      "noErrors": "No data errors found.",
+      "problemsFound": "Problems found.",
+      "drawsRange": "{draws} draws, {from} to {to}.",
+      "archiveSource": "Third-party archive (huayreview.net, CC BY 4.0), kept apart from the official GLO draws.",
+      "passed": "Passed",
+      "lookAtThis": "Look at this",
+      "gap": {
+        "from": "Gap from",
+        "to": "To",
+        "days": "Days"
+      },
+      "numberNotes": "{count} draw number(s) to look at (not errors, Magnum skips and restarts numbers on some nights): {list}{more}",
+      "andMore": "; and more.",
+      "handCheck": "Check these draws by hand against the official page: {list}.",
+      "importTitle": "Import a CSV",
+      "importIntro": "Start with Check file: it reads every row and lists each problem with its row number. Switch the slide off to save. A file with any problem saves nothing. Draws already stored are skipped, and a draw that disagrees with the stored one is reported and never overwritten.",
+      "import": {
+        "game": "Game",
+        "source": "Source of the file",
+        "sourceOfficial": "Official (GLO)",
+        "sourceHuay": "Third-party archive (huayreview.net)",
+        "file": "CSV file",
+        "archiveNote": "Saved as third-party archive: kept apart from official GLO draws and not shown on the site or in statistics.",
+        "switchLabel": "Check only, do not save",
+        "checkOnlyOn": "Check only: nothing is saved",
+        "checkOnlyOff": "Save valid draws to the database",
+        "btnCheck": "Check file",
+        "btnImport": "Import file",
+        "errNotAllowed": "You are not allowed to import data. Sign in again.",
+        "errTooBig": "The file is larger than 10 MB. Split it and send it in parts.",
+        "errNoFile": "Choose a game and a CSV file.",
+        "errFailed": "The import could not be completed. Try again.",
+        "errFailedShort": "The import could not be completed.",
+        "noDraws": "No draws found in the file.",
+        "problems": "{n} problem(s) found. Nothing was saved. Fix the rows below and upload the file again.",
+        "imported": "Imported {added} new draw(s). {skipped} already stored, {conflicts} that disagree with what is stored (left unchanged).",
+        "valid": "File is valid: {rows} draw(s). Would add {added}, {skipped} already stored, {conflicts} disagree with what is stored. Nothing was saved yet.",
+        "more": "and {n} more",
+        "conflictsLabel": "Disagreeing draws (kept as stored): {list}"
+      }
+    },
+    "languages": {
+      "title": "Languages",
+      "intro": "Each language is a file in the messages folder. This page compares every language with English and flags what is missing, blank or broken. A red dot in the admin menu means a language that is switched on needs attention.",
+      "saved": "Saved.",
+      "attention": "{n} thing(s) need attention in languages that are switched on.",
+      "allGood": "Nothing needs attention.",
+      "baseLanguage": "The base language. Every other language is checked against it. Always on.",
+      "comparedWithEnglish": "Compared with English.",
+      "shownToVisitors": "Shown to visitors",
+      "showLanguage": "Show {name} to visitors",
+      "translated": "{done} of {total} translated",
+      "nMissing": "{n} missing",
+      "nBlank": "{n} blank",
+      "nBroken": "{n} with changed variables",
+      "nSame": "{n} same as English, check",
+      "nExtra": "{n} not in English",
+      "notShown": "Not shown, so no alert",
+      "list": {
+        "missing": "Missing",
+        "missingHint": "These show in English until translated.",
+        "blank": "Blank",
+        "blankHint": "Present but empty.",
+        "broken": "Changed variables",
+        "brokenHint": "The text must keep the same variables in curly braces as English, or the page can show wrong words or fail.",
+        "same": "Same as English, check",
+        "sameHint": "Fine for names and brands. Otherwise probably not translated yet.",
+        "extra": "Not in English",
+        "extraHint": "Harmless leftovers. They can be deleted from the file.",
+        "showingFirst": "Showing the first {n}."
+      },
+      "notesAllThai": "All ticker notes have Thai text",
+      "notesMissingThai": "{n} ticker note(s) without Thai text",
+      "openTicker": "Open Ticker",
+      "save": "Save",
+      "unregisteredTitle": "Language files not registered",
+      "unregisteredBody": "These files exist but the site does not use them yet: {list}. Ask Claude to register the language.",
+      "addingTitle": "Adding a language",
+      "addingBody": "Copy messages/en.json to messages/xx.json (xx is the new language code), translate the values, then ask Claude to register it. It appears here with its progress, and stays hidden from visitors until you switch it on."
     }
   }
 }

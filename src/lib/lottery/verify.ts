@@ -4,7 +4,7 @@
  * and lists draws to check by hand. What it can prove is internal: counts, digit lengths, repeated numbers,
  * draw-number gaps, date order and draw cadence.
  */
-import { thaiRule, type GameCode } from "@/lib/lottery/normalize";
+import { thaiRule, type ClassicGameCode, type GameCode } from "@/lib/lottery/normalize";
 
 export type VDraw = { drawKey: string; drawDate: string; results: { tier: string; position: number; value: string }[] };
 export type Check = { name: string; ok: boolean; detail: string };
@@ -21,8 +21,8 @@ export type Verification = {
   source: string;
 };
 
-/** Expected count and digit length per tier. Starter is an even count of 2 to 20 (same rule as the importer). */
-const SHAPE: Record<GameCode, Record<string, { count: (n: number) => boolean; digits: number }>> = {
+/** Expected count and digit length per tier. Starter is an even count of 2 to 20 (same rule as the importer). The Magnum games are checked by verifyMagnumGame in magnum.ts. */
+const SHAPE: Record<ClassicGameCode, Record<string, { count: (n: number) => boolean; digits: number }>> = {
   sg_toto: { main: { count: (n) => n === 6, digits: 2 }, additional: { count: (n) => n === 1, digits: 2 } },
   sg_4d: {
     first: { count: (n) => n === 1, digits: 4 }, second: { count: (n) => n === 1, digits: 4 }, third: { count: (n) => n === 1, digits: 4 },
@@ -36,8 +36,8 @@ const SHAPE: Record<GameCode, Record<string, { count: (n: number) => boolean; di
 };
 
 /** Days between draws that look normal. Thailand draws on the 1st and 16th, so about 14 to 17 days. */
-const CADENCE: Record<GameCode, { min: number; max: number }> = { sg_toto: { min: 0, max: 8 }, sg_4d: { min: 0, max: 8 }, th_glo: { min: 13, max: 17 } };
-const SOURCE: Record<GameCode, string> = {
+const CADENCE: Record<ClassicGameCode, { min: number; max: number }> = { sg_toto: { min: 0, max: 8 }, sg_4d: { min: 0, max: 8 }, th_glo: { min: 13, max: 17 } };
+const SOURCE: Record<ClassicGameCode, string> = {
   sg_toto: "Single official source (Singapore Pools). No second copy to compare.",
   sg_4d: "Single official source (Singapore Pools). No second copy to compare.",
   th_glo: "Single official source (Government Lottery Office). No second copy to compare.",
@@ -53,7 +53,7 @@ export function handCheckSample(sorted: { drawKey: string; drawDate: string }[])
   return [...picks].sort((a, b) => b - a).map((i) => sorted[i]!);
 }
 
-export function verifyGame(code: GameCode, input: VDraw[]): Verification {
+export function verifyGame(code: ClassicGameCode, input: VDraw[]): Verification {
   const draws = input.map((d) => ({ ...d, drawDate: d.drawDate.slice(0, 10) })).sort((a, b) => (a.drawDate === b.drawDate ? a.drawKey.localeCompare(b.drawKey, undefined, { numeric: true }) : a.drawDate.localeCompare(b.drawDate)));
   const checks: Check[] = [];
   const shape = SHAPE[code];
