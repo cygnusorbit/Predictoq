@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.28
+Stable tag: 0.0.29
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,10 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.29 =
+* EIA spot days with no published price (Columbus Day, Veterans Day, one-off gaps) are listed per series and no longer raise gap warnings.
+* .gitignore blocks database dumps and exports from GitHub.
 
 = 0.0.28 =
 * Lottery verification: per-game report (prize counts, digit lengths, draw-number holes, date order, unusual gaps, draws to check by hand) on Admin > Lottery data and `npm run verify-lottery`. Only verified draws count in pages and statistics.

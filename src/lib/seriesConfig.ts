@@ -103,9 +103,26 @@ export const EIA_SOURCE: SourceInput = {
  */
 const US_ENERGY_HOLIDAYS = usEnergyHolidaysRange(2022, 2035); // rule-based (see holidays.ts); 2026 matches the list confirmed against EIA data
 
+/**
+ * Weekdays where EIA publishes no spot price although the exchange was open (Columbus Day, Veterans Day, one-off
+ * vendor gaps). Kept apart from the exchange rules above. Every day here was asked of the EIA API one day at a
+ * time on 2026-12-10 and returned no row, so these are source gaps, not collection failures. Add a day only after
+ * that check. Days EIA has not published yet are not listed; they stay a warn-only gap flag until they appear.
+ */
+export const EIA_NO_PRICE_DAYS: Record<string, string[]> = {
+  WTI_SPOT: [
+    "2022-10-25", "2022-12-13", "2023-03-07", "2023-10-09", "2023-11-10",
+    "2024-02-06", "2024-04-16", "2025-01-09", "2025-10-13", "2025-11-11",
+  ],
+  HENRY_HUB_SPOT: [
+    "2022-10-10", "2023-10-09", "2024-10-14", "2025-10-13", "2025-11-11",
+    "2025-11-28", "2025-12-26", "2026-01-02",
+  ],
+};
+
 export const SERIES_HOLIDAYS: Record<string, string[]> = {
-  WTI_SPOT: US_ENERGY_HOLIDAYS,
-  HENRY_HUB_SPOT: US_ENERGY_HOLIDAYS,
+  WTI_SPOT: [...US_ENERGY_HOLIDAYS, ...(EIA_NO_PRICE_DAYS.WTI_SPOT ?? [])],
+  HENRY_HUB_SPOT: [...US_ENERGY_HOLIDAYS, ...(EIA_NO_PRICE_DAYS.HENRY_HUB_SPOT ?? [])],
 };
 
 
