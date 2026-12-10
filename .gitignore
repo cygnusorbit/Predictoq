@@ -10,3 +10,19 @@ test-output.txt
 next-env.d.ts
 *.tsbuildinfo
 .env.local
+
+# Database files and exports never go to GitHub (drizzle/*.sql migrations are structure only and stay tracked)
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+*.sql.zip
+mysqldump*
+db-dump*
+*-dump.sql
+*_dump.sql
+*backup*.sql
+/exports/
+/data/
+lottery-export*.csv
