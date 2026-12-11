@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DrawBlock } from "@/components/DrawBlock";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { ALL_GAMES, COUNTRIES, COUNTRY_OF, GAME_SLUG, findCountry } from "@/lib/lottery/countries";
+import { ALL_GAMES, COUNTRIES, COUNTRY_OF, GAME_SLUG, findCountry, isEndedGame } from "@/lib/lottery/countries";
 import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
 import { getArchiveCount, getDrawCount, getRecentDraws } from "@/lib/lottery/read";
 import { getT } from "@/lib/t";
@@ -41,7 +41,7 @@ export default async function LotteryPage({ searchParams }: Props) {
               <div className="muted">{t(`app.lottery.countries.${COUNTRY_OF[code]}`)}</div>
               <h2>{t(`app.lottery.games.${code}`)}</h2>
               {gameSwitch[code] === "preview" ? <span className="badge warn">{t("app.lottery.hiddenBadge")}</span> : null}
-              {code === "my_magnum_powerball" ? <span className="badge">{t("app.lottery.endedBadge")}</span> : null}
+              {isEndedGame(code) ? <span className="badge">{t("app.lottery.endedBadge")}</span> : null}
             </div>
             {latest ? <DrawBlock draw={latest} t={t} /> : <div className="empty">{t("app.lottery.noDraws")}</div>}
             <OfficialSource code={code} t={t} compact archive={archive} />

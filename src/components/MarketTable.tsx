@@ -16,9 +16,9 @@ export function MarketTable({ rows, sparklines, t }: Props) {
             <th>{t("app.markets.market")}</th>
             <th className="num">{t("app.markets.last")}</th>
             <th className="num">{t("app.markets.change")}</th>
-            {sparklines ? <th>{t("app.markets.trend")}</th> : null}
-            <th>{t("app.markets.updated")}</th>
-            <th>{t("app.markets.source")}</th>
+            {sparklines ? <th className="deskonly">{t("app.markets.trend")}</th> : null}
+            <th className="deskonly">{t("app.markets.updated")}</th>
+            <th className="deskonly">{t("app.markets.source")}</th>
           </tr>
         </thead>
         <tbody>
@@ -27,18 +27,26 @@ export function MarketTable({ rows, sparklines, t }: Props) {
             return (
               <tr key={r.code}>
                 <td>
-                  <div>{r.name}</div>
+                  <div>
+                    {r.name}{" "}
+                    <span className="phoneonly">
+                      <SourceIcon sourceName={r.sourceName} pageUrl={r.pageUrl} schedule={r.schedule} latestDate={r.latestDate} />
+                    </span>
+                  </div>
                   <div className="muted">{r.unit}</div>
                 </td>
-                <td className="num">{r.last === null ? "-" : formatValue(r.last)}</td>
+                <td className="num">
+                  {r.last === null ? "-" : formatValue(r.last)}
+                  <div className="muted phoneonly">{r.latestDate ?? "-"}</div>
+                </td>
                 <td className={`num ${ch.dir === "flat" ? "muted" : ch.dir}`}>{ch.text}</td>
                 {sparklines ? (
-                  <td>
+                  <td className="deskonly">
                     <Sparkline values={r.spark} tone={ch.dir} label={`${r.name} recent values`} />
                   </td>
                 ) : null}
-                <td className="muted nowrap">{r.latestDate ?? "-"}</td>
-                <td>
+                <td className="muted nowrap deskonly">{r.latestDate ?? "-"}</td>
+                <td className="deskonly">
                   <SourceIcon sourceName={r.sourceName} pageUrl={r.pageUrl} schedule={r.schedule} latestDate={r.latestDate} />
                 </td>
               </tr>

@@ -1,6 +1,7 @@
 import { tr } from "@/lib/adminT";
 import type { T } from "@/lib/t";
 import { groupSlug, type SettingCategory, type SettingDef } from "@/lib/settingsDefs";
+import { isEndedGame } from "@/lib/lottery/countries";
 
 const idOf = (key: string): string => key.replace(/\./g, "_");
 const FONT = /^font\.(h[1-5])(Size|Weight)$/;
@@ -15,7 +16,7 @@ const NOTES: Record<string, string> = {
 /** Name of a lottery game switch: the public game name, plus a note for the history-only game. */
 function gameName(t: T, code: string, fallback: string): string {
   const name = tr(t, `app.lottery.games.${code}`, fallback);
-  return code === "my_magnum_powerball" ? `${name} (${tr(t, "admin.settingsDef.historyOnly", "history only")})` : name;
+  return isEndedGame(code) ? `${name} (${tr(t, "admin.settingsDef.historyOnly", "history only")})` : name;
 }
 
 /** English text stays in the definitions; this looks up the text in the visitor's language and falls back to English. */

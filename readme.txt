@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.33
+Stable tag: 0.0.34
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,15 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.34 =
+* Phones: links and buttons reach the 44px tap size (logo, Admin and Account in the top bar, lottery breadcrumbs, "Team sign-in", "Source:" links, clickable prize numbers). The source "i" icon keeps its small circle and gets an invisible 44px tap area (it was stretched into a pill before).
+* Tables that scroll sideways show a thin scroll bar, so it is clear there is more to the right (all tables; Chrome, Edge, Safari and Firefox).
+* Markets on phones: the date shows under each value and the source icon sits next to the market name, so no column is cut off; Trend, Updated and Source columns show on wider screens.
+* Data Library fits a desktop window: Time zone shows under Schedule and Collected under Latest data (7 columns to 5), and long licence links wrap.
+* Malaysia dashboard: Magnum Powerball shows "no longer drawn" with its last draw date, like the game page. One list of ended games (ENDED_GAMES in src/lib/lottery/countries.ts) replaces the separate checks.
+* Long message keys on Admin > Languages wrap on phones.
+* New CSS helpers: .navline, .srcrow, .wrapany, .phoneonly, .deskonly. No database change.
 
 = 0.0.33 =
 * BEFORE PUSHING: run the migration on the live database first (bash .patch-backups/migrate-live.sh). New column users.session_version (drizzle/0006_session_version.sql). Without it the live admin cannot read users and nobody can sign in. The old code works with the new column, so migrating first is safe.

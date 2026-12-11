@@ -41,10 +41,8 @@ export default async function LibraryPage() {
                   <th>{t("app.library.series")}</th>
                   <th>{t("app.library.source")}</th>
                   <th>{t("app.library.schedule")}</th>
-                  <th>{t("app.library.timezone")}</th>
                   <th>{t("app.library.license")}</th>
                   <th>{t("app.library.latest")}</th>
-                  <th>{t("app.library.collected")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -60,11 +58,15 @@ export default async function LibraryPage() {
                         <SourceIcon sourceName={e.sourceName} pageUrl={e.pageUrl} schedule={e.schedule} latestDate={e.latestObsDate} />
                       </span>
                     </td>
-                    <td className="muted minw">{e.schedule}</td>
-                    <td className="muted">{e.timezone}</td>
-                    <td className="muted">{e.license}</td>
-                    <td className="muted nowrap">{e.latestObsDate ?? "-"}</td>
-                    <td className="muted nowrap">{e.lastCollectedAt ? e.lastCollectedAt.slice(0, 16).replace("T", " ") + " UTC" : "-"}</td>
+                    <td className="muted minw">
+                      <div>{e.schedule}</div>
+                      <div>{t("app.library.timezone")}: {e.timezone}</div>
+                    </td>
+                    <td className="muted minw wrapany">{e.license}</td>
+                    <td className="muted">
+                      <div className="nowrap">{e.latestObsDate ?? "-"}</div>
+                      <div>{t("app.library.collected")}: <span className="nowrap">{e.lastCollectedAt ? e.lastCollectedAt.slice(0, 16).replace("T", " ") + " UTC" : "-"}</span></div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

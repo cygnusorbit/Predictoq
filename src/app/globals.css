@@ -23,6 +23,10 @@ p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .muted { color: var(--text-muted); }
 .nowrap { white-space: nowrap; }
+code { overflow-wrap: anywhere; }
+.wrapany { overflow-wrap: anywhere; }
+.phoneonly { display: none; }
+@media (max-width: 600px) { .deskonly { display: none; } .phoneonly { display: revert; } }
 .minw { min-width: 180px; }
 .up { color: var(--up); }
 .down { color: var(--down); }
@@ -118,6 +122,10 @@ p { margin: 0; }
 .switchbox h3, .switchbox h4 { margin: 0; }
 @media (min-width: 900px) { .grid.two { grid-template-columns: 1fr 1fr; } .grid.three { grid-template-columns: repeat(3, 1fr); } }
 .tablewrap { overflow-x: auto; }
+.tablewrap::-webkit-scrollbar { height: var(--sp-2); }
+.tablewrap::-webkit-scrollbar-track { background: var(--surface-2); border-radius: var(--radius); }
+.tablewrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius); }
+@supports not selector(::-webkit-scrollbar) { .tablewrap { scrollbar-width: thin; scrollbar-color: var(--border) var(--surface-2); } }
 table.table { width: 100%; border-collapse: collapse; }
 .table th, .table td { height: var(--row-h); padding: 0 var(--sp-3); text-align: left; border-bottom: var(--border-width) solid var(--border); vertical-align: middle; }
 .table th { color: var(--text-muted); font-weight: 500; font-size: var(--fs-sm); white-space: nowrap; }
@@ -208,8 +216,10 @@ table.table { width: 100%; border-collapse: collapse; }
 @media (max-width: 600px) { .maintenance { margin: var(--sp-5) var(--sp-3); } }
 /* Touch devices and phones: links and summaries reach the 44px target. */
 @media (pointer: coarse), (max-width: 600px) {
-  .topnav a, .sidenav a, .tabs a, .src > summary, .table td a, .footer a { display: inline-flex; align-items: center; min-height: var(--touch); }
-  .chipbtn { min-height: var(--touch); }
+  .topnav a, .sidenav a, .tabs a, .table td a, .footer a, .topbar > a, .navline a, .srcrow a { display: inline-flex; align-items: center; min-height: var(--touch); }
+  .chipbtn, .pickable { min-height: var(--touch); }
+  .brandstack > a, .src > summary { position: relative; }
+  .brandstack > a::after, .src > summary::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--touch); min-width: 100%; height: var(--touch); transform: translate(-50%, -50%); }
   .table td:first-child { min-width: 0; }
   .table td { overflow-wrap: break-word; }
 }

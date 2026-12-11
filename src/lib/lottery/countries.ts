@@ -31,6 +31,9 @@ export const gameSettingKey = (code: GameCode): string => `lottery.game.${code}`
 export const DRAW_STATUS = { official: "verified", archive: "third_party" } as const;
 /** Games that can hold a third-party archive. The Thai archive (huayreview.net) stays under the Thai Government Lottery. */
 export const ARCHIVE_GAMES: GameCode[] = ["th_glo"];
+/** Games that are no longer drawn: their results stay as history and are labelled as ended everywhere. */
+export const ENDED_GAMES: GameCode[] = ["my_magnum_powerball"];
+export const isEndedGame = (code: string): boolean => ENDED_GAMES.some((g) => g === code);
 /** Where each archive comes from and its licence. CC BY needs this credit wherever the archive draws are shown. */
 export const ARCHIVE_SOURCES: Partial<Record<GameCode, { name: string; url: string; licence: string; licenceUrl: string }>> = {
   th_glo: { name: "huayreview.net", url: "https://huayreview.net/stats/ten-year-data/", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/" },

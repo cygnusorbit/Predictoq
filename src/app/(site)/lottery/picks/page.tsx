@@ -29,7 +29,7 @@ export default async function PicksPage({ searchParams }: Props) {
 
   return (
     <div className="stack">
-      <p className="muted"><Link href="/lottery">{t("app.lottery.title")}</Link> / {t("app.lottery.tabPicks")}</p>
+      <p className="muted navline"><Link href="/lottery">{t("app.lottery.title")}</Link> / {t("app.lottery.tabPicks")}</p>
       <h1>{t("app.lottery.picksTitle")}</h1>
       {access === "preview" ? <LotteryPreview t={t} /> : null}
       <p className="disclaimer">{t("app.lottery.fun")}</p>

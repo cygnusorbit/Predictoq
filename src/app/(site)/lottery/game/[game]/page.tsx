@@ -12,7 +12,7 @@ import { HistoryFilter } from "@/components/HistoryFilter";
 import { FrequencyGrid } from "@/components/FrequencyGrid";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isFourD, isGoldGame, numberGame } from "@/lib/lottery/countries";
+import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isEndedGame, isFourD, isGoldGame, numberGame } from "@/lib/lottery/countries";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { getArchiveCount, getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
 import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
@@ -163,7 +163,7 @@ export default async function GamePage({ params, searchParams }: Props) {
 
   return (
     <div className="stack">
-      <p className="muted">
+      <p className="muted navline">
         <Link href="/lottery">{t("app.lottery.title")}</Link> / <Link href={`/lottery/${country}?game=${GAME_SLUG[code]}`}>{t(`app.lottery.countries.${country}`)}</Link> / {t(`app.lottery.shortGames.${code}`)}
       </p>
       <div className="titlerow">
@@ -273,7 +273,7 @@ export default async function GamePage({ params, searchParams }: Props) {
               <OfficialSource code={code} t={t} archive={archiveCount} />
               {total > 0 ? <span className="badge good">{t("app.lottery.allChecked", { count: total - archiveCount })}</span> : null}
               {range ? <p className="muted rangenote">{t("app.lottery.dataRange", { from: formatDrawDate(range.from).replace(/^\w+, /, ""), to: formatDrawDate(range.to).replace(/^\w+, /, ""), years: yearsBetween(range.from, range.to) })}</p> : null}
-              {code === "my_magnum_powerball" && range ? <p className="muted rangenote">{t("app.lottery.endedNote", { date: formatDrawDate(range.to).replace(/^\w+, /, "") })}</p> : null}
+              {isEndedGame(code) && range ? <p className="muted rangenote">{t("app.lottery.endedNote", { date: formatDrawDate(range.to).replace(/^\w+, /, "") })}</p> : null}
             </aside>
             {chanceNotice}
           </div>

@@ -7,7 +7,7 @@ import { magnumPasses, verifyMagnumGame, type MagnumVerification } from "@/lib/l
 import type { MagnumGameCode } from "@/lib/lottery/normalize";
 import { getDrawsForExport } from "@/lib/lottery/read";
 import { IMPORT_SOURCES, lotteryCounts } from "@/lib/lottery/store";
-import { ARCHIVE_GAMES, archiveSettingKey } from "@/lib/lottery/countries";
+import { ARCHIVE_GAMES, archiveSettingKey, isEndedGame } from "@/lib/lottery/countries";
 import { getSettingValues } from "@/lib/settings";
 import { passes, verifyGame, type Verification } from "@/lib/lottery/verify";
 import { saveArchiveSwitches } from "./actions";
@@ -59,7 +59,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
   // Same public keys the site uses (app.lottery.games.*), so one name per game in every language.
   const gameName = (code: string, fallback: string): string => {
     const name = tr(t, `app.lottery.games.${code}`, fallback);
-    return code === "my_magnum_powerball" ? L("powerballEnded", "{name} (ended 2018)", { name }) : name;
+    return isEndedGame(code) ? L("powerballEnded", "{name} (ended 2018)", { name }) : name;
   };
   const { verify, set, archiveSaved, archiveError } = await searchParams;
   const archive = set === "archive";

@@ -8,7 +8,7 @@ export function OfficialSource({ code, t, compact = false, archive = 0 }: { code
   const extra = archive > 0 ? ARCHIVE_SOURCES[code] : undefined;
   return (
     <>
-      <div className="row">
+      <div className="row srcrow">
         <span className="badge good">{t("app.lottery.officialBadge")}</span>
         <a href={source.url} target="_blank" rel="noopener noreferrer">
           {t("app.lottery.sourceLink", { source: source.name })}
@@ -16,7 +16,7 @@ export function OfficialSource({ code, t, compact = false, archive = 0 }: { code
         {compact ? null : <span className="muted">{t("app.lottery.officialNote", { source: source.name })}</span>}
       </div>
       {extra ? (
-        <div className="row">
+        <div className="row srcrow">
           <span className="badge warn">{t("app.lottery.archiveBadge")}</span>
           <a href={extra.url} target="_blank" rel="noopener noreferrer">{extra.name}</a>
           <a href={extra.licenceUrl} target="_blank" rel="noopener noreferrer license">{extra.licence}</a>

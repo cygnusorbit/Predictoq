@@ -4,13 +4,14 @@ import { DrawBlock } from "@/components/DrawBlock";
 import { LotteryBalls } from "@/components/LotteryBalls";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { CHANCE_ONE_IN, GAME_SLUG, findCountry, hasPicks, numberGame } from "@/lib/lottery/countries";
+import { CHANCE_ONE_IN, GAME_SLUG, findCountry, hasPicks, isEndedGame, numberGame } from "@/lib/lottery/countries";
 import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
 import { getArchiveCount, getNumberFrequency, getPickRecord, getPicksForDates, getRecentDraws } from "@/lib/lottery/read";
 import {
   MIN_SCORED_LISTS,
   TOTO_EXPECTED_MATCHES,
   extremes,
+  formatDrawDate,
   formatRating,
   frequencyCells,
   matchedCount,
@@ -47,7 +48,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
 
   return (
     <div className="stack">
-      <p>
+      <p className="navline">
         <Link href="/lottery">{t("app.lottery.back")}</Link>
       </p>
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -67,6 +68,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
       {gameSwitch[code] === "preview" ? <div className="notice" role="status">{t("app.lottery.hiddenNotice")}</div> : null}
       <p className="disclaimer">{t("app.lottery.fun")}</p>
       <OfficialSource code={code} t={t} archive={archiveCount} />
+      {isEndedGame(code) && draws[0] ? <p className="muted">{t("app.lottery.endedNote", { date: formatDrawDate(draws[0].drawDate).replace(/^\w+, /, "") })}</p> : null}
 
       {hasPicks(code) ? (
       <div className="grid three">

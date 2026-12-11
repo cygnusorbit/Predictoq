@@ -30,7 +30,7 @@ export default async function LoginPage() {
           </div>
         ))}
       </section>
-      <p className="muted">
+      <p className="muted navline">
         <Link href="/admin/login">{t("app.login.team")}</Link>
       </p>
     </div>
