@@ -7,13 +7,13 @@ import { checkSlug, cleanTitle } from "@/lib/builder/slug";
 import { createPage, getPage, slugTaken } from "@/lib/builder/store";
 
 function back(error: string, title: string, slug: string, kind: "page" | "post" | "section"): never {
-  redirect(`/admin/pages/new?error=${error}&title=${encodeURIComponent(title.slice(0, 200))}&slug=${encodeURIComponent(slug.slice(0, 80))}${kind !== "page" ? `&kind=${kind}` : ""}`);
+  redirect(`/admin/settings/pages/new?error=${error}&title=${encodeURIComponent(title.slice(0, 200))}&slug=${encodeURIComponent(slug.slice(0, 80))}${kind !== "page" ? `&kind=${kind}` : ""}`);
 }
 
 /** Creates a page (permission pages.edit) and opens it in the editor. Every check here is the server's own, whatever the form showed. */
 export async function createPageAction(fd: FormData): Promise<void> {
   const user = await requirePermission("pages.edit");
-  // Only pages and blog posts are made here; the header and footer areas come from Admin > Menus.
+  // Only pages and blog posts are made here; the header and footer areas come from Settings > Website > Menus.
   const kind = fd.get("kind") === "post" ? "post" : fd.get("kind") === "section" ? "section" : "page";
   const rawTitle = String(fd.get("title") ?? "");
   const rawSlug = String(fd.get("slug") ?? "");

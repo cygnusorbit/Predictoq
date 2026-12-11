@@ -28,7 +28,7 @@ async function area(which: Area, locale: Locale, viewer: Viewer): Promise<ReactN
   return <Render config={englishConfig()} data={checked.data as never} metadata={{ viewer, live: liveWidget }} />;
 }
 
-/** Menus and areas for every public page. The main menu is null while Admin > Menus has no items (built-in menu). */
+/** Menus and areas for every public page. The main menu is null while Settings > Website > Menus has no items (built-in menu). */
 export async function siteParts(member: Pick<Member, "kind"> | null, locale: Locale, lottery: boolean): Promise<{ mainItems: NavItem[] | null; footerItems: NavItem[]; headerArea: ReactNode; footerArea: ReactNode }> {
   const viewer = viewerOf(member);
   const [mainRows, footerRows, headerArea, footerArea] = await Promise.all([listMenu("main"), listMenu("footer"), area("header", locale, viewer), area("footer", locale, viewer)]);

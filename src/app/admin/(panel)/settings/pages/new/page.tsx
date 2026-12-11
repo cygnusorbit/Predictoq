@@ -39,7 +39,7 @@ export default async function NewPage({ searchParams }: Props) {
   };
   return (
     <div className="stack" style={{ maxWidth: 640 }}>
-      <h1>{kind === "post" ? tr(t, "admin.posts.new.heading", "New blog post") : kind === "section" ? tr(t, "admin.sections.new.heading", "New saved section") : tr(t, "admin.pages.new.heading", "New page")}</h1>
+      <h2>{kind === "post" ? tr(t, "admin.posts.new.heading", "New blog post") : kind === "section" ? tr(t, "admin.sections.new.heading", "New saved section") : tr(t, "admin.pages.new.heading", "New page")}</h2>
       <NewPageForm
         initialTitle={sp.title ?? ""}
         initialSlug={sp.slug ?? ""}

@@ -1,4 +1,4 @@
-/** "media" is a picture for builder pages (Admin > Media, Phase B6); "logo" and "icon" are the brand. */
+/** "media" is a picture for builder pages (Settings > Website > Media, Phase B6); "logo" and "icon" are the brand. */
 export type AssetKind = "logo" | "icon" | "media";
 /** Brand files only: the theme page and /brand/<kind> never take "media". */
 export function isAssetKind(value: string): value is Exclude<AssetKind, "media"> {

@@ -1,7 +1,7 @@
 import { safeHref } from "@/lib/builder/pageData";
 import { isShowTo, visibleTo, type ShowTo, type Viewer } from "@/lib/site/showTo";
 
-/** Menus edited in Admin > Menus. Pure, tested. */
+/** Menus edited in Settings > Website > Menus. Pure, tested. */
 
 export const MENU_LOCATIONS = ["main", "footer"] as const;
 export type MenuLocation = (typeof MENU_LOCATIONS)[number];

@@ -45,7 +45,7 @@ function Fields({ t, location, row, form }: { t: T; location: MenuLocation; row?
 function MenuTable({ t, location, rows, title, help }: { t: T; location: MenuLocation; rows: MenuRow[]; title: string; help: string }) {
   return (
     <section className="panel stack">
-      <h2>{title}</h2>
+      <h3>{title}</h3>
       <p className="muted">{help}</p>
       <div className="tablewrap">
         <table className="table menutable">
@@ -96,12 +96,12 @@ export default async function MenusPage({ searchParams }: Props) {
   const canPages = can(user.role, "pages.edit");
   return (
     <div className="stack">
-      <h1>{tr(t, "admin.menus.title", "Menus")}</h1>
+      <h2>{tr(t, "admin.menus.title", "Menus")}</h2>
       {sp.saved ? <div className="notice good" role="status">{sp.saved}</div> : null}
       {sp.error ? <div className="notice bad" role="alert">{sp.error}</div> : null}
       {main.length === 0 ? (
         <section className="panel stack">
-          <h2>{tr(t, "admin.menus.main", "Main menu")}</h2>
+          <h3>{tr(t, "admin.menus.main", "Main menu")}</h3>
           <p className="muted">{tr(t, "admin.menus.builtIn", "The site shows the built-in menu: Home, Markets, Data Library and Lottery (Lottery only while its pages are on). Copy it here to change it.")}</p>
           <form action={seedMainAction}><button type="submit" className="btn primary">{tr(t, "admin.menus.seed", "Start from the built-in menu")}</button></form>
         </section>
@@ -111,7 +111,7 @@ export default async function MenusPage({ searchParams }: Props) {
       <MenuTable t={t} location="footer" rows={footer} title={tr(t, "admin.menus.footer", "Footer menu")} help={tr(t, "admin.menus.footerHelp", "Links in a row at the bottom of every public page, above the disclaimer (which always stays).")} />
       {canPages ? (
         <section className="panel stack">
-          <h2>{tr(t, "admin.menus.areas", "Header and footer areas")}</h2>
+          <h3>{tr(t, "admin.menus.areas", "Header and footer areas")}</h3>
           <p className="muted">{tr(t, "admin.menus.areasHelp", "Build a strip shown on every public page with the page editor: the header area sits above the page, the footer area below it. Publish to show it; an empty area shows nothing.")}</p>
           <div className="row">
             <form action={openAreaAction}><input type="hidden" name="area" value="header" /><button type="submit" className="btn">{tr(t, "admin.menus.editHeader", "Edit the header area")}</button></form>

@@ -90,7 +90,7 @@ code { overflow-wrap: anywhere; }
 /* Main menu hidden (Settings > Site > "Main menu shows to"): no phone tab bar to leave room for. */
 .layout.nomenu .main { padding-bottom: var(--sp-5); }
 .footer { margin-top: var(--sp-6); color: var(--text-muted); font-size: var(--fs-sm); }
-/* Site-wide builder areas and the footer menu (Admin > Menus). */
+/* Site-wide builder areas and the footer menu (Settings > Website > Menus). */
 .site-area { margin-bottom: var(--sp-4); }
 .site-area.site-footer { margin: var(--sp-6) 0 0; }
 .footnav { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-5); font-size: var(--fs-sm); }
@@ -840,7 +840,7 @@ select.input, .input { box-sizing: border-box; }
 .goldsearch .tbox.extra { width: 28px; }
 .goldsearch .numlist-pick { font-size: var(--fs-md); letter-spacing: 0; white-space: nowrap; }
 
-/* Site builder: widgets on pages made in Admin > Pages (src/lib/builder/widgets.tsx). Tokens only. */
+/* Site builder: widgets on pages made in Settings > Website > Pages (src/lib/builder/widgets.tsx). Tokens only. */
 .pb-page { display: flex; flex-direction: column; gap: var(--sp-4); }
 /* In the editor Puck wraps the page in its own drop area; give it the same spacing as the public page. */
 .pb-page > [data-puck-dropzone] { display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -1001,7 +1001,7 @@ select.input, .input { box-sizing: border-box; }
 .dashcustom ul { list-style: none; margin: 0; padding: 0; }
 .healthlist { list-style: none; margin: 0; padding: 0; }
 .healthlist li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--border-width) solid var(--border); }
-/* B6: Admin > Media */
+/* B6: Settings > Website > Media */
 .medialist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-4); }
 .mediacard { margin: 0; min-width: 0; }
 .mediacard img { width: 100%; height: 160px; object-fit: contain; background: var(--bg); border-radius: var(--radius); }

@@ -20,7 +20,7 @@ type Props = { kind: ListKind; sp: { tab?: string; saved?: string; error?: strin
 const inTab = (tab: Tab, status: PageStatus): boolean => tab === "all" || (tab === "drafts" ? status === "draft" : tab === "published" ? status !== "draft" : false);
 const utc = (db: string): string => fromDbTime(db).slice(0, 16).replace("T", " ");
 
-/** Admin > Pages and Admin > Blog: the same list for builder pages and blog posts. */
+/** Settings > Website > Pages and Settings > Website > Blog: the same list for builder pages and blog posts. */
 export async function PageList({ kind, sp }: Props) {
   const user = await requirePermission("pages.view");
   const s = await getSettingValues();
@@ -31,7 +31,7 @@ export async function PageList({ kind, sp }: Props) {
   const canBin = can(user.role, "pages.publish");
   const post = kind === "post";
   const section = kind === "section";
-  const base = post ? "/admin/posts" : section ? "/admin/sections" : "/admin/pages";
+  const base = post ? "/admin/settings/posts" : section ? "/admin/settings/sections" : "/admin/settings/pages";
   // Sections have no address of their own: they show inside pages through the Saved section widget.
   const addressOf = (slug: string) => (post ? `/blog/${slug}` : section ? slug : `/${slug}`);
   const heading = post ? tr(t, "admin.posts.title", "Blog posts") : section ? tr(t, "admin.sections.title", "Saved sections") : tr(t, "admin.pages.title", "Pages");
@@ -50,10 +50,10 @@ export async function PageList({ kind, sp }: Props) {
   return (
     <div className="stack">
       <div className="row">
-        <h1 className="grow">{heading}</h1>
+        <h2 className="grow">{heading}</h2>
         {post ? <a className="btn" href="/blog" target="_blank" rel="noopener">{tr(t, "admin.posts.viewBlog", "View the blog")}</a> : null}
         {canEdit ? (
-          <Link href={post ? "/admin/pages/new?kind=post" : section ? "/admin/pages/new?kind=section" : "/admin/pages/new"} className="btn primary">
+          <Link href={post ? "/admin/settings/pages/new?kind=post" : section ? "/admin/settings/pages/new?kind=section" : "/admin/settings/pages/new"} className="btn primary">
             {post ? tr(t, "admin.posts.newPost", "New post") : section ? tr(t, "admin.sections.newSection", "New section") : tr(t, "admin.pages.newPage", "New page")}
           </Link>
         ) : null}

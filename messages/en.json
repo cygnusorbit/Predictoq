@@ -668,7 +668,7 @@
       },
       "site_tickerTips": {
         "label": "Ticker tips and updates",
-        "help": "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Admin, Ticker."
+        "help": "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Settings > General > Ticker."
       },
       "site_sparklines": {
         "label": "Sparklines",
@@ -846,7 +846,7 @@
       },
       "media_maxKb": {
         "label": "Largest picture in Media",
-        "help": "Biggest file Admin > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones."
+        "help": "Biggest file Settings > Website > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones."
       },
       "pages_binDays": {
         "label": "Recycle bin keeps",
@@ -866,14 +866,15 @@
       "fonts": "Fonts",
       "theme": "Theme",
       "customer_login": "Customer login",
-      "pages": "Pages",
+      "builder_settings": "Builder settings",
       "members_only": "Members only",
       "my_dashboard": "My Dashboard"
     },
     "settingsCategory": {
       "general": "General",
       "markets": "Markets",
-      "lottery": "Lottery"
+      "lottery": "Lottery",
+      "website": "Website"
     },
     "settingsNote": {
       "usedWhenAlerts": "Used when alerts are built",
@@ -1056,7 +1057,6 @@
       "signOutAll": "Sign out all devices"
     },
     "users": {
-      "title": "Users",
       "msg": {
         "created": "Team member added.",
         "saved": "Saved.",
@@ -1372,9 +1372,9 @@
         "progress": "Progress",
         "link": "Link",
         "liveNote": "Live data. The numbers show on the published page and in Preview.",
-        "noSections": "No saved sections yet. Make one in Admin > Sections.",
+        "noSections": "No saved sections yet. Make one in Settings > Website > Sections.",
         "pickSection": "Choose a saved section in the settings on the right.",
-        "sectionNote": "Shows the published section. Edit it in Admin > Sections; every page that uses it changes."
+        "sectionNote": "Shows the published section. Edit it in Settings > Website > Sections; every page that uses it changes."
       },
       "cat": {
         "layout": "Layout",
@@ -1425,7 +1425,7 @@
         "align": "Alignment",
         "muted": "Muted color",
         "size": "Size",
-        "src": "Image address (/media/… from Admin > Media, or https://)",
+        "src": "Image address (/media/… from Settings > Website > Media, or https://)",
         "alt": "Description for screen readers (required)",
         "width": "Width",
         "caption": "Caption (optional)",

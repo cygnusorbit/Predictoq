@@ -18,7 +18,7 @@ export default async function TickerAdminPage({ searchParams }: Props) {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <div className="stack">
-      <h1>{tr(t, "admin.ticker.title", "Ticker")}</h1>
+      <h2>{tr(t, "admin.ticker.title", "Ticker")}</h2>
       <p className="muted">
         {tr(t, "admin.ticker.intro", "Tips and updates that scroll after the numbers in the ticker. Turn the whole strip on or off under Settings > General > Site. Dates use UTC. A note with a page condition hides itself while that page is off. While this list is empty the site shows its built-in tips. Once you add a note, only your notes show.")}
       </p>
@@ -27,14 +27,14 @@ export default async function TickerAdminPage({ searchParams }: Props) {
 
       {notes.length === 0 ? (
         <section className="panel stack">
-          <h2>{tr(t, "admin.ticker.builtInTitle", "Built-in tips are showing")}</h2>
+          <h3>{tr(t, "admin.ticker.builtInTitle", "Built-in tips are showing")}</h3>
           <p className="muted">{tr(t, "admin.ticker.builtInHelp", "Copy them here to edit, reorder or switch them off one by one.")}</p>
           <form action={copyBuiltIn}><button type="submit" className="btn primary">{tr(t, "admin.ticker.copyBuiltIn", "Copy the built-in tips here")}</button></form>
         </section>
       ) : null}
 
       <section className="panel">
-        <h2>{tr(t, "admin.ticker.addTitle", "Add a note")}</h2>
+        <h3>{tr(t, "admin.ticker.addTitle", "Add a note")}</h3>
         <form action={addNote} className="stack" style={{ maxWidth: 560 }}>
           <TickerNoteFields prefix="new" />
           <div><button type="submit" className="btn primary">{tr(t, "admin.ticker.addButton", "Add note")}</button></div>

@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db/client";
 import { media, pageDrafts, pages, pageVersions } from "@/lib/db/schema";
 import { toDbTime } from "@/lib/time";
 
-/** Admin > Media (Phase B6): pictures stored in the database (shared hosting has no separate file store). */
+/** Settings > Website > Media (Phase B6): pictures stored in the database (shared hosting has no separate file store). */
 export type MediaItem = { id: number; name: string; alt: string; mime: string; bytes: number; width: number | null; height: number | null; createdAt: string; createdBy: string };
 
 export const mediaPath = (id: number): string => `/media/${id}`;

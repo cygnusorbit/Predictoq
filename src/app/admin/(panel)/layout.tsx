@@ -30,12 +30,6 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           <NavLink href="/admin/settings">
             {tr(t, "admin.nav.settings", "Settings")}{attention > 0 ? <span className="attn-dot" role="img" aria-label={tr(t, "admin.nav.needAttention", "{n} need attention", { n: attention })} /> : null}
           </NavLink>
-          {can(user.role, "settings.edit") ? <NavLink href="/admin/ticker">{tr(t, "admin.nav.ticker", "Ticker")}</NavLink> : null}
-          {can(user.role, "pages.view") ? <NavLink href="/admin/pages">{tr(t, "admin.nav.pages", "Pages")}</NavLink> : null}
-          {can(user.role, "pages.view") ? <NavLink href="/admin/posts">{tr(t, "admin.nav.posts", "Blog")}</NavLink> : null}
-          {can(user.role, "pages.view") ? <NavLink href="/admin/sections">{tr(t, "admin.nav.sections", "Sections")}</NavLink> : null}
-          {can(user.role, "pages.view") ? <NavLink href="/admin/media">{tr(t, "admin.nav.media", "Media")}</NavLink> : null}
-          {can(user.role, "menus.edit") ? <NavLink href="/admin/menus">{tr(t, "admin.nav.menus", "Menus")}</NavLink> : null}
         </nav>
         <span className="grow" />
         <LangSwitch locale={locale} label={tr(t, "admin.shell.language", "Language")} />

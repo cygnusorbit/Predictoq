@@ -21,7 +21,7 @@ describe("settings categories", () => {
   });
   it("shows General, Markets and Lottery in that order, none empty", () => {
     const cats = categorisedDefs(HIDDEN_GROUPS);
-    expect(cats.map((c) => c.category)).toEqual(["general", "markets", "lottery"]);
+    expect(cats.map((c) => c.category)).toEqual(["general", "markets", "lottery", "website"]);
     expect(cats.every((c) => c.groups.length > 0)).toBe(true);
   });
   it("keeps every shown setting on exactly one tab", () => {
@@ -53,7 +53,8 @@ describe("settings sections and pages", () => {
   });
   it("puts the moved pages where the owner asked", () => {
     const inTab = (c: string) => settingsSections().filter((s) => s.category === c).map((s) => s.slug);
-    expect(inTab("general")).toEqual(["site", "team-sign-in", "team-members", "add-team-member", "customer-login", "members-only", "security", "audit-log", "languages", "theme", "fonts", "my-dashboard", "pages"]);
+    expect(inTab("general")).toEqual(["site", "ticker", "team-sign-in", "team-members", "add-team-member", "customer-login", "members-only", "security", "audit-log", "languages", "theme", "fonts", "my-dashboard"]);
+    expect(inTab("website")).toEqual(["pages", "blog", "sections", "media", "menus", "builder-settings"]);
     expect(inTab("markets")).toEqual(["market-pages", "alerts-and-accuracy"]);
     expect(inTab("lottery")).toEqual(["lottery-pages", "lottery-games", "lottery-results", "lottery-picks", "lottery-data"]);
   });
@@ -62,7 +63,8 @@ describe("settings sections and pages", () => {
     expect(slugs("support")).toEqual(["team-members", "security"]);
     expect(slugs("admin")).not.toContain("add-team-member");
     expect(slugs("analyst")).toEqual(["security", "audit-log"]);
-    expect(slugs("publisher")).toEqual(["security"]);
+    expect(slugs("publisher")).toEqual(["security", "pages", "blog", "sections", "media", "menus"]);
+    expect(slugs("editor")).toEqual(["security", "pages", "blog", "sections", "media"]);
     expect(slugs("customer")).toEqual([]);
   });
   it("keeps Security at /admin/security, reachable before two-step is set up", () => {
@@ -80,6 +82,11 @@ describe("settings sections and pages", () => {
     expect(open("/admin/settings/theme", null, null)).toBe("theme");
     expect(open("/admin/settings/lottery-data", null, null)).toBe("lottery-data");
     expect(open("/admin/settings/users", null, null)).toBe("team-members");
+    expect(open("/admin/settings/pages/new", null, null)).toBe("pages");
+    expect(open("/admin/settings/posts", null, null)).toBe("blog");
+    expect(open("/admin/settings/ticker", null, null)).toBe("ticker");
+    expect(open("/admin/settings", "website", "builder-settings")).toBe("builder-settings");
+    expect(open("/admin/settings/no-such-page", null, null)).toBe(undefined);
     expect(open("/admin/settings/users", null, null, "add")).toBe("add-team-member");
     expect(open("/admin/settings/users", null, null, "no-such")).toBe("team-members");
     expect(open("/admin/settings", "general", "customer-login")).toBe("customer-login");

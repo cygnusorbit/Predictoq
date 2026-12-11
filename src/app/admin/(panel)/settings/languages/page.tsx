@@ -89,7 +89,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
                   <span className={o.notesWithoutThai === 0 ? "badge good" : "badge bad"}>
                     {o.notesWithoutThai === 0 ? L("notesAllThai", "All ticker notes have Thai text") : L("notesMissingThai", "{n} ticker note(s) without Thai text", { n: o.notesWithoutThai })}
                   </span>
-                  {o.notesWithoutThai > 0 ? <Link href="/admin/ticker">{L("openTicker", "Open Ticker")}</Link> : null}
+                  {o.notesWithoutThai > 0 ? <Link href="/admin/settings/ticker">{L("openTicker", "Open Ticker")}</Link> : null}
                 </div>
               ) : null}
             </section>

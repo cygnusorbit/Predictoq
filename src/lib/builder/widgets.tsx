@@ -9,7 +9,7 @@ import { FREQUENCY_GAMES, LOTTERY_GAMES, MARKET_GROUPS, MARKET_ROWS, type DataWi
 import type { GameCode } from "@/lib/lottery/normalize";
 
 /**
- * The site builder's widgets, shared by the editor (Admin > Pages) and the public pages, which render the
+ * The site builder's widgets, shared by the editor (Settings > Website > Pages) and the public pages, which render the
  * same saved data on the server. Widgets style themselves with theme tokens only (classes pb-* in globals.css):
  * no widget has a free color, size or HTML field.
  *
@@ -47,7 +47,7 @@ export type MarketTableProps = { title: string; group: (typeof MARKET_GROUPS)[nu
 export type LotteryLatestProps = { game: GameCode; showLinks: boolean };
 export type NumberFrequencyProps = { game: GameCode };
 export type SavedSectionProps = { section: string };
-/** A saved section the editor can offer (Admin > Sections). */
+/** A saved section the editor can offer (Settings > Website > Sections). */
 export type SectionChoice = { slug: string; title: string };
 
 export type Widgets = {
@@ -170,9 +170,9 @@ function baseConfig(L: Label, sections: SectionChoice[]): BuilderConfig {
     NumberFrequency: L("w.numberFrequency", "Number frequency"),
   };
   const sectionName = L("w.savedSection", "Saved section");
-  const sectionNone = L("d.noSections", "No saved sections yet. Make one in Admin > Sections.");
+  const sectionNone = L("d.noSections", "No saved sections yet. Make one in Settings > Website > Sections.");
   const sectionPick = L("d.pickSection", "Choose a saved section in the settings on the right.");
-  const sectionNote = L("d.sectionNote", "Shows the published section. Edit it in Admin > Sections; every page that uses it changes.");
+  const sectionNote = L("d.sectionNote", "Shows the published section. Edit it in Settings > Website > Sections; every page that uses it changes.");
   /** Public pages draw the live box on the server; the editor (no live renderer) shows what will go there. */
   const live = (kind: DataWidget, props: Record<string, unknown>, what: string): ReactElement => {
     const meta = ((props.puck as { metadata?: RenderMeta } | undefined)?.metadata ?? {}) as RenderMeta;
@@ -303,7 +303,7 @@ function baseConfig(L: Label, sections: SectionChoice[]): BuilderConfig {
       Image: {
         label: L("w.image", "Image"),
         fields: {
-          src: { type: "text", label: L("f.src", "Image address (/media/… from Admin > Media, or https://)") },
+          src: { type: "text", label: L("f.src", "Image address (/media/… from Settings > Website > Media, or https://)") },
           alt: { type: "text", label: L("f.alt", "Description for screen readers (required)") },
           width: {
             type: "select",
@@ -543,7 +543,7 @@ function baseConfig(L: Label, sections: SectionChoice[]): BuilderConfig {
             type: "array",
             label: L("f.images", "Images"),
             arrayFields: {
-              src: { type: "text", label: L("f.src", "Image address (/media/… from Admin > Media, or https://)") },
+              src: { type: "text", label: L("f.src", "Image address (/media/… from Settings > Website > Media, or https://)") },
               alt: { type: "text", label: L("f.alt", "Description for screen readers (required)") },
               caption: { type: "text", label: L("f.caption", "Caption (optional)") },
             },

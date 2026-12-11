@@ -49,7 +49,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "site.ticker", group: "Site", label: "Ticker strip", description: "Shows the strip of key numbers under the top bar.", kind: "bool", factory: "1" },
   { key: "site.tickerScroll", group: "Site", label: "Ticker scrolls", description: "Makes the ticker strip scroll slowly from right to left. It pauses when the pointer is over it, and stays still for visitors whose device asks for reduced motion.", kind: "bool", factory: "1" },
   { key: "site.tickerSeconds", group: "Site", label: "Ticker loop time", description: "Seconds the ticker takes to scroll once through all its numbers. A bigger number is slower.", kind: "number", factory: "40", min: 10, max: 300, unit: "seconds" },
-  { key: "site.tickerTips", group: "Site", label: "Ticker tips and updates", description: "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Admin, Ticker.", kind: "bool", factory: "1" },
+  { key: "site.tickerTips", group: "Site", label: "Ticker tips and updates", description: "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Settings > General > Ticker.", kind: "bool", factory: "1" },
   { key: "site.menuAudience", group: "Site", label: "Main menu shows to", description: "Who sees the side menu and the phone tab bar. Signed-in only: visitors see the top bar with Sign in and the page they opened. Hiding the menu does not lock any page; every page can still be opened by its address.", kind: "choice", factory: "members", options: [...MENU_AUDIENCES] },
   { key: "modules.markets", group: "Market pages", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
   { key: "modules.library", group: "Market pages", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
@@ -105,11 +105,11 @@ export const SETTING_DEFS: SettingDef[] = [
   ),
   { key: "theme.mode", group: "Theme", label: "Default color mode", description: "The look new visitors get.", kind: "choice", factory: "dark", options: ["dark", "light"] },
   { key: "theme.logoMaxKb", group: "Theme", label: "Largest logo file", description: "Uploads above this size are refused.", kind: "number", factory: "200", min: 20, max: 900, unit: "KB" },
-  { key: "pages.keepVersions", group: "Pages", label: "Versions kept per page", description: "Published versions kept for each page and language. Older ones are removed when a page is published again. The newest is always kept.", kind: "number", factory: "50", min: 5, max: 500, unit: "versions" },
-  { key: "blog.perPage", group: "Pages", label: "Blog posts per page", description: "How many posts the blog list (/blog) shows before the next-page link.", kind: "number", factory: "10", min: 3, max: 50, unit: "posts" },
-  { key: "media.maxKb", group: "Pages", label: "Largest picture in Media", description: "Biggest file Admin > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones.", kind: "number", factory: "1024", min: 50, max: 2048, unit: "KB" },
-  { key: "pages.binDays", group: "Pages", label: "Recycle bin keeps", description: "Deleted pages and posts stay in the recycle bin this many days, then they are removed for good with all their versions.", kind: "number", factory: "30", min: 1, max: 365, unit: "days" },
-  { key: "pages.lockMinutes", group: "Pages", label: "Editing lock", description: "One person edits a page at a time. The lock ends this many minutes after the editor was closed, or the computer slept.", kind: "number", factory: "3", min: 1, max: 30, unit: "minutes" },
+  { key: "pages.keepVersions", group: "Builder settings", label: "Versions kept per page", description: "Published versions kept for each page and language. Older ones are removed when a page is published again. The newest is always kept.", kind: "number", factory: "50", min: 5, max: 500, unit: "versions" },
+  { key: "blog.perPage", group: "Builder settings", label: "Blog posts per page", description: "How many posts the blog list (/blog) shows before the next-page link.", kind: "number", factory: "10", min: 3, max: 50, unit: "posts" },
+  { key: "media.maxKb", group: "Builder settings", label: "Largest picture in Media", description: "Biggest file Settings > Website > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones.", kind: "number", factory: "1024", min: 50, max: 2048, unit: "KB" },
+  { key: "pages.binDays", group: "Builder settings", label: "Recycle bin keeps", description: "Deleted pages and posts stay in the recycle bin this many days, then they are removed for good with all their versions.", kind: "number", factory: "30", min: 1, max: 365, unit: "days" },
+  { key: "pages.lockMinutes", group: "Builder settings", label: "Editing lock", description: "One person edits a page at a time. The lock ends this many minutes after the editor was closed, or the computer slept.", kind: "number", factory: "3", min: 1, max: 30, unit: "minutes" },
   { key: "dashboard.on", group: "My Dashboard", label: "My Dashboard", description: "Signed-in people get My Dashboard and a star on markets and lottery games to follow them. Off hides the dashboard and the stars; saved stars and layouts are kept.", kind: "bool", factory: "1" },
   { key: "dashboard.maxFavorites", group: "My Dashboard", label: "Most stars per person", description: "How many markets and lottery games one person can star. Keeps the dashboard light on shared hosting.", kind: "number", factory: "50", min: 5, max: 200, unit: "stars" },
   { key: "members.picks", group: "Members only", label: "Pick lists for members only", description: "Visitors see \"Sign in to use this\" on the lottery pick lists page instead of the lists.", kind: "bool", factory: "0" },
@@ -180,7 +180,7 @@ export function groupSlug(group: string): string {
 }
 
 /** The three Settings tabs, in the order shown. Each visible settings group sits in exactly one of them. */
-export const SETTING_CATEGORIES = ["general", "markets", "lottery"] as const;
+export const SETTING_CATEGORIES = ["general", "markets", "lottery", "website"] as const;
 export type SettingCategory = (typeof SETTING_CATEGORIES)[number];
 
 /** Tab of each visible group. A new group must be added here; settingsTabs.test.ts fails until it is. */
@@ -192,7 +192,7 @@ export const GROUP_CATEGORY: Record<string, SettingCategory> = {
   "Customer login": "general",
   "Members only": "general",
   "My Dashboard": "general",
-  Pages: "general",
+  "Builder settings": "website",
   "Market pages": "markets",
   "Alerts and accuracy": "markets",
   "Lottery pages": "lottery",

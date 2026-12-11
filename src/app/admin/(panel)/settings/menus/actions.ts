@@ -12,7 +12,7 @@ import { tr } from "@/lib/adminT";
 
 function back(kind: "saved" | "error", text: string): never {
   revalidatePath("/", "layout");
-  redirect(`/admin/menus?${kind}=${encodeURIComponent(text)}`);
+  redirect(`/admin/settings/menus?${kind}=${encodeURIComponent(text)}`);
 }
 
 const f = (fd: FormData, k: string): string => String(fd.get(k) ?? "");
@@ -58,7 +58,7 @@ export async function menuItemAction(fd: FormData): Promise<void> {
   back("error", tr(t, "admin.menus.err.unknown", "Unknown request."));
 }
 
-/** Copies the built-in main menu into Admin > Menus so it can be edited. */
+/** Copies the built-in main menu into Settings > Website > Menus so it can be edited. */
 export async function seedMainAction(): Promise<void> {
   const user = await requirePermission("menus.edit");
   const t = await getT();

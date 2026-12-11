@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
 /**
- * A picture from Admin > Media. A picture never changes under its number (a new upload gets a new one),
+ * A picture from Settings > Website > Media. A picture never changes under its number (a new upload gets a new one),
  * so browsers may keep it for a year. SVG gets the same locked-down headers as the brand logo.
  */
 export async function GET(_request: Request, ctx: Ctx): Promise<Response> {

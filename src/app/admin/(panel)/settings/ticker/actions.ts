@@ -15,8 +15,8 @@ const saveFailed = (t: T): string => tr(t, "admin.ticker.saveFailed", "Could not
 
 function back(kind: "saved" | "error", text: string): never {
   revalidatePath("/", "layout");
-  revalidatePath("/admin/ticker");
-  redirect(`/admin/ticker?${kind}=${encodeURIComponent(text)}`);
+  revalidatePath("/admin/settings/ticker");
+  redirect(`/admin/settings/ticker?${kind}=${encodeURIComponent(text)}`);
 }
 
 const field = (fd: FormData, name: string): string => String(fd.get(name) ?? "");

@@ -24,7 +24,14 @@ const SETTINGS_PATH = "/admin/settings";
  *  section of that page whose ?view= matches, else the page's section without a view. */
 export function pickSection<S extends Pick<NavSection, "category" | "slug" | "href" | "parent">>(sections: S[], pathname: string, tab: string | null, section: string | null, view: string | null = null): S | undefined {
   if (pathname !== SETTINGS_PATH) {
-    const onPage = sections.filter((s) => s.href.split("?")[0] === pathname);
+    const pathOf = (s: S) => s.href.split("?")[0] ?? "";
+    const onPage = sections.filter((s) => pathOf(s) === pathname);
+    if (onPage.length === 0) {
+      // A sub-page (for example /admin/settings/pages/new) belongs to the tab of the closest page above it.
+      return sections
+        .filter((s) => pathOf(s) !== SETTINGS_PATH && pathname.startsWith(`${pathOf(s)}/`))
+        .sort((a, b) => pathOf(b).length - pathOf(a).length)[0];
+    }
     return onPage.find((s) => viewOf(s.href) === view) ?? onPage.find((s) => viewOf(s.href) === null) ?? onPage[0];
   }
   const inTab = sections.filter((s) => s.category === tab);

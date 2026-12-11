@@ -74,7 +74,7 @@ export function NewPageForm({ initialTitle, initialSlug, serverError, copyOption
       </div>
       <div className="row">
         <button type="submit" className="btn primary" disabled={!check.ok || !titleOk}>{text.create}</button>
-        <a href={kind === "post" ? "/admin/posts" : kind === "section" ? "/admin/sections" : "/admin/pages"} className="btn">{text.cancel}</a>
+        <a href={kind === "post" ? "/admin/settings/posts" : kind === "section" ? "/admin/settings/sections" : "/admin/settings/pages"} className="btn">{text.cancel}</a>
       </div>
     </form>
   );

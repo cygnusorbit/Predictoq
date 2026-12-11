@@ -29,10 +29,10 @@ type Props = {
   /** Side menu and phone tab bar (Settings > Site > "Main menu shows to"). */
   showMenu?: boolean;
   member?: { name: string } | null;
-  /** Main menu from Admin > Menus, already filtered for this viewer; null while no items exist (the built-in menu shows). */
+  /** Main menu from Settings > Website > Menus, already filtered for this viewer; null while no items exist (the built-in menu shows). */
   mainItems?: NavItem[] | null;
   footerItems?: NavItem[];
-  /** Site-wide builder areas (Admin > Menus > Header area / Footer area), rendered on the server. */
+  /** Site-wide builder areas (Settings > Website > Menus > Header area / Footer area), rendered on the server. */
   headerArea?: ReactNode;
   footerArea?: ReactNode;
 };

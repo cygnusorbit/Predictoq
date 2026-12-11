@@ -15,7 +15,7 @@ type Props = { searchParams: Promise<{ saved?: string; error?: string; confirm?:
 
 const kb = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-/** Admin > Media (Phase B6): pictures for builder pages, served at /media/<number>. */
+/** Settings > Website > Media (Phase B6): pictures for builder pages, served at /media/<number>. */
 export default async function MediaPage({ searchParams }: Props) {
   const user = await requirePermission("pages.view");
   const [t, sp, items, s] = await Promise.all([getT(), searchParams, listMedia(), getSettingValues()]);
@@ -26,13 +26,13 @@ export default async function MediaPage({ searchParams }: Props) {
   const usedBy = confirming ? await mediaUsedBy(confirming.id) : [];
   return (
     <div className="stack">
-      <h1>{tr(t, "admin.media.title", "Media")}</h1>
+      <h2>{tr(t, "admin.media.title", "Media")}</h2>
       <p className="muted">{tr(t, "admin.media.intro", "Pictures for pages and blog posts. Copy a picture's address into an Image or Gallery widget.")}</p>
       {sp.saved ? <div className="notice good" role="status">{sp.saved}</div> : null}
       {sp.error ? <div className="notice bad" role="alert">{sp.error}</div> : null}
       {confirming ? (
         <section className="panel stack" role="alertdialog" aria-labelledby="confirm-title">
-          <h2 id="confirm-title">{tr(t, "admin.media.confirmTitle", "Delete \"{name}\"?", { name: confirming.name })}</h2>
+          <h3 id="confirm-title">{tr(t, "admin.media.confirmTitle", "Delete \"{name}\"?", { name: confirming.name })}</h3>
           {usedBy.length > 0 ? (
             <div className="notice warn" role="status">{tr(t, "admin.media.usedBy", "Used on: {pages}. Those pages will show no picture there.", { pages: usedBy.join(", ") })}</div>
           ) : (
@@ -44,13 +44,13 @@ export default async function MediaPage({ searchParams }: Props) {
               <input type="hidden" name="id" value={confirming.id} />
               <button type="submit" className="btn danger">{tr(t, "admin.media.deleteNow", "Delete the picture")}</button>
             </form>
-            <Link href="/admin/media" className="btn">{tr(t, "admin.media.keep", "Keep it")}</Link>
+            <Link href="/admin/settings/media" className="btn">{tr(t, "admin.media.keep", "Keep it")}</Link>
           </div>
         </section>
       ) : null}
       {canEdit ? (
         <form action={uploadMediaAction} className="panel stack">
-          <h2>{tr(t, "admin.media.upload", "Upload a picture")}</h2>
+          <h3>{tr(t, "admin.media.upload", "Upload a picture")}</h3>
           <div className="field">
             <label htmlFor="media-file">{tr(t, "admin.media.file", "Picture (PNG, JPEG or SVG, up to {kb} KB)", { kb: Number(s["media.maxKb"]) || 1024 })}</label>
             <div className="row">
@@ -83,7 +83,7 @@ export default async function MediaPage({ searchParams }: Props) {
                   <button type="submit" className="btn">{tr(t, "admin.media.saveAlt", "Save")}</button>
                 </form>
               ) : null}
-              {canDelete ? <Link href={`/admin/media?confirm=${m.id}`} className="btn danger">{tr(t, "admin.media.delete", "Delete")}</Link> : null}
+              {canDelete ? <Link href={`/admin/settings/media?confirm=${m.id}`} className="btn danger">{tr(t, "admin.media.delete", "Delete")}</Link> : null}
             </figcaption>
           </figure>
         ))}

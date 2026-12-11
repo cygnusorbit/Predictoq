@@ -25,7 +25,7 @@ async function namesOf(ids: (number | null)[]): Promise<Map<number, string>> {
 
 export type PageKind = "page" | "header" | "footer" | "post" | "section";
 
-/** Pages of one kind (Admin > Pages lists "page"; the blog lists "post"). */
+/** Pages of one kind (Settings > Website > Pages lists "page"; the blog lists "post"). */
 export async function listPages(kind: PageKind = "page"): Promise<PageListItem[]> {
   const db = getDb();
   const rows = await db.select().from(pages).where(and(isNull(pages.deletedAt), eq(pages.kind, kind))).orderBy(desc(pages.updatedAt));

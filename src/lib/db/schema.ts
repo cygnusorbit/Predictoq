@@ -121,12 +121,12 @@ export const consents = mysqlTable(
   (t) => [index("idx_consent_user").on(t.userId)],
 );
 
-/** Site builder pages (Admin > Pages). The address is predictoq.com/<slug>. */
+/** Site builder pages (Settings > Website > Pages). The address is predictoq.com/<slug>. */
 export const pages = mysqlTable("pages", {
   id: int("id").autoincrement().primaryKey(),
   slug: varchar("slug", { length: 80 }).notNull().unique(),
   title: varchar("title", { length: 200 }).notNull(),
-  // "page" is served at /<slug>; "header" and "footer" are the site-wide areas (Admin > Menus); "post" is a blog post.
+  // "page" is served at /<slug>; "header" and "footer" are the site-wide areas (Settings > Website > Menus); "post" is a blog post.
   kind: varchar("kind", { length: 10 }).notNull().default("page"),
   createdBy: int("created_by").notNull(),
   createdAt: datetime("created_at", { mode: "string" }).notNull(),
@@ -179,7 +179,7 @@ export const pageVersions = mysqlTable(
   (t) => [index("idx_page_version").on(t.pageId, t.lang, t.id)],
 );
 
-/** Main menu (side menu and phone tab bar) and footer menu items, edited in Admin > Menus. */
+/** Main menu (side menu and phone tab bar) and footer menu items, edited in Settings > Website > Menus. */
 export const menuItems = mysqlTable(
   "menu_items",
   {
@@ -209,7 +209,7 @@ export const settings = mysqlTable("settings", {
   updatedBy: varchar("updated_by", { length: 200 }).notNull().default(""),
 });
 
-/** Tips and updates shown after the numbers in the scrolling ticker. Edited in Admin > Ticker. */
+/** Tips and updates shown after the numbers in the scrolling ticker. Edited in Settings > General > Ticker. */
 export const tickerNotes = mysqlTable("ticker_notes", {
   id: int("id").autoincrement().primaryKey(),
   // "tip" or "update"
@@ -350,7 +350,7 @@ export const dashboardLayouts = mysqlTable("dashboard_layouts", {
   updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
 });
 
-/** Pictures for builder pages (Admin > Media, Phase B6), served at /media/<id>. Checked by content on upload. */
+/** Pictures for builder pages (Settings > Website > Media, Phase B6), served at /media/<id>. Checked by content on upload. */
 export const media = mysqlTable("media", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 120 }).notNull(),

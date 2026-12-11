@@ -49,7 +49,7 @@ export function groupLabel(t: T, group: string): string {
   return tr(t, `admin.settingsGroup.${groupSlug(group).replace(/-/g, "_")}`, group);
 }
 
-const CATEGORY_NAME: Record<SettingCategory, string> = { general: "General", markets: "Markets", lottery: "Lottery" };
+const CATEGORY_NAME: Record<SettingCategory, string> = { general: "General", markets: "Markets", lottery: "Lottery", website: "Website" };
 
 export function categoryLabel(t: T, category: SettingCategory): string {
   return tr(t, `admin.settingsCategory.${category}`, CATEGORY_NAME[category]);

@@ -28,13 +28,20 @@ export const PAGE_SECTIONS: SectionDef[] = [
   { category: "general", slug: "languages", href: "/admin/settings/languages", permission: "settings.edit", labelKey: "admin.nav.languages", label: "Languages" },
   { category: "general", slug: "theme", href: "/admin/settings/theme", permission: "settings.edit", labelKey: "admin.nav.theme", label: "Theme" },
   { category: "lottery", slug: "lottery-data", href: "/admin/settings/lottery-data", permission: "settings.edit", labelKey: "admin.nav.lotteryData", label: "Lottery data" },
+  { category: "general", slug: "ticker", href: "/admin/settings/ticker", permission: "settings.edit", labelKey: "admin.nav.ticker", label: "Ticker" },
+  { category: "website", slug: "pages", href: "/admin/settings/pages", permission: "pages.view", labelKey: "admin.nav.pages", label: "Pages" },
+  { category: "website", slug: "blog", href: "/admin/settings/posts", permission: "pages.view", labelKey: "admin.nav.posts", label: "Blog" },
+  { category: "website", slug: "sections", href: "/admin/settings/sections", permission: "pages.view", labelKey: "admin.nav.sections", label: "Sections" },
+  { category: "website", slug: "media", href: "/admin/settings/media", permission: "pages.view", labelKey: "admin.nav.media", label: "Media" },
+  { category: "website", slug: "menus", href: "/admin/settings/menus", permission: "menus.edit", labelKey: "admin.nav.menus", label: "Menus" },
 ];
 
 /** Tab order inside each Settings tab. settingsTabs.test.ts fails while a section is missing here. */
 export const SECTION_ORDER: Record<SettingCategory, string[]> = {
-  general: ["site", "team-sign-in", "team-members", "add-team-member", "customer-login", "members-only", "security", "audit-log", "languages", "theme", "fonts", "my-dashboard", "pages"],
+  general: ["site", "ticker", "team-sign-in", "team-members", "add-team-member", "customer-login", "members-only", "security", "audit-log", "languages", "theme", "fonts", "my-dashboard"],
   markets: ["market-pages", "alerts-and-accuracy"],
   lottery: ["lottery-pages", "lottery-games", "lottery-results", "lottery-picks", "lottery-data"],
+  website: ["pages", "blog", "sections", "media", "menus", "builder-settings"],
 };
 
 /** Every Settings section, settings groups and pages together, in tab order. */

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string; lang?: string }> };
 
 /**
- * A page made in Admin > Pages, at predictoq.com/<slug>. Rendered on the server from the saved data, so no editor
+ * A page made in Settings > Website > Pages, at predictoq.com/<slug>. Rendered on the server from the saved data, so no editor
  * code reaches visitors. App pages (markets, library, ...) are static routes and always win over this one.
  */
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {

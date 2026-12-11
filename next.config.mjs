@@ -7,11 +7,11 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // Admin pages that moved under Settings (2026-12-11). The query string is kept.
   async redirects() {
-    return ["users", "audit", "languages", "theme", "lottery-data"].map((page) => ({
-      source: `/admin/${page}`,
-      destination: `/admin/settings/${page}`,
-      permanent: false,
-    }));
+    const moved = ["users", "audit", "languages", "theme", "lottery-data", "ticker", "pages", "posts", "sections", "media", "menus"];
+    return moved.flatMap((page) => [
+      { source: `/admin/${page}`, destination: `/admin/settings/${page}`, permanent: false },
+      { source: `/admin/${page}/:path*`, destination: `/admin/settings/${page}/:path*`, permanent: false },
+    ]);
   },
 };
 

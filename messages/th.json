@@ -668,7 +668,7 @@
       },
       "site_tickerTips": {
         "label": "เคล็ดลับและข่าวอัปเดตในแถบ",
-        "help": "เพิ่มเคล็ดลับและข่าวสั้น ๆ ต่อท้ายตัวเลขในแถบที่เลื่อน เพื่อให้แถบไม่ว่างบนจอกว้าง ใช้เฉพาะตอนแถบเลื่อน แก้ไขได้ที่แอดมิน เมนูแถบตัวเลข"
+        "help": "เพิ่มเคล็ดลับและข่าวสั้น ๆ ต่อท้ายตัวเลขในแถบที่เลื่อน เพื่อให้แถบไม่ว่างบนจอกว้าง ใช้เฉพาะตอนแถบเลื่อน แก้ไขได้ที่ การตั้งค่า > ทั่วไป > แถบข่าววิ่ง"
       },
       "site_sparklines": {
         "label": "เส้นแนวโน้มย่อ",
@@ -846,7 +846,7 @@
       },
       "media_maxKb": {
         "label": "Largest picture in Media",
-        "help": "Biggest file Admin > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones."
+        "help": "Biggest file Settings > Website > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones."
       },
       "pages_binDays": {
         "label": "Recycle bin keeps",
@@ -866,14 +866,15 @@
       "fonts": "ฟอนต์",
       "theme": "ธีม",
       "customer_login": "การเข้าสู่ระบบของลูกค้า",
-      "pages": "Pages",
+      "builder_settings": "ตั้งค่าตัวสร้างหน้า",
       "members_only": "Members only",
       "my_dashboard": "My Dashboard"
     },
     "settingsCategory": {
       "general": "ทั่วไป",
       "markets": "ตลาด",
-      "lottery": "หวย"
+      "lottery": "หวย",
+      "website": "เว็บไซต์"
     },
     "settingsNote": {
       "usedWhenAlerts": "ใช้เมื่อสร้างการแจ้งเตือน",
@@ -1056,7 +1057,6 @@
       "signOutAll": "ออกจากระบบทุกอุปกรณ์"
     },
     "users": {
-      "title": "ผู้ใช้",
       "msg": {
         "created": "เพิ่มสมาชิกทีมแล้ว",
         "saved": "บันทึกแล้ว",
@@ -1372,9 +1372,9 @@
         "progress": "Progress",
         "link": "Link",
         "liveNote": "Live data. The numbers show on the published page and in Preview.",
-        "noSections": "No saved sections yet. Make one in Admin > Sections.",
+        "noSections": "No saved sections yet. Make one in Settings > Website > Sections.",
         "pickSection": "Choose a saved section in the settings on the right.",
-        "sectionNote": "Shows the published section. Edit it in Admin > Sections; every page that uses it changes."
+        "sectionNote": "Shows the published section. Edit it in Settings > Website > Sections; every page that uses it changes."
       },
       "cat": {
         "layout": "Layout",
@@ -1425,7 +1425,7 @@
         "align": "Alignment",
         "muted": "Muted color",
         "size": "Size",
-        "src": "Image address (/media/… from Admin > Media, or https://)",
+        "src": "Image address (/media/… from Settings > Website > Media, or https://)",
         "alt": "Description for screen readers (required)",
         "width": "Width",
         "caption": "Caption (optional)",

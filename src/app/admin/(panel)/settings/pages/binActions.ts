@@ -8,7 +8,7 @@ import { purgePage, restorePage, trashPage } from "@/lib/builder/store";
 import { getT } from "@/lib/t";
 import { tr } from "@/lib/adminT";
 
-const base = (fd: FormData): string => (fd.get("kind") === "post" ? "/admin/posts" : fd.get("kind") === "section" ? "/admin/sections" : "/admin/pages");
+const base = (fd: FormData): string => (fd.get("kind") === "post" ? "/admin/settings/posts" : fd.get("kind") === "section" ? "/admin/settings/sections" : "/admin/settings/pages");
 const where = (fd: FormData): string => (fd.get("kind") === "section" ? `section ${String(fd.get("slug") ?? "")}` : `${fd.get("kind") === "post" ? "/blog" : ""}/${String(fd.get("slug") ?? "")}`);
 
 function back(path: string, tab: string, kind: "saved" | "error", text: string): never {

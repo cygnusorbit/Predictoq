@@ -10,7 +10,7 @@ import { getT } from "@/lib/t";
 import { tr } from "@/lib/adminT";
 
 function back(kind: "saved" | "error", text: string): never {
-  redirect(`/admin/media?${kind}=${encodeURIComponent(text)}`);
+  redirect(`/admin/settings/media?${kind}=${encodeURIComponent(text)}`);
 }
 
 /** Upload (permission pages.edit). The file is checked by its content: PNG, JPEG or a safe SVG, within the size limit. */

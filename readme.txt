@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.37
+Stable tag: 0.0.38
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,11 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.38 =
+* Settings gets a fourth top tab, Website: Pages, Blog, Sections, Media, Menus and Builder settings (the old "Pages" settings section, renamed; same settings and values). Ticker moved to Settings > General, next to Site. The admin top menu is now Overview and Settings.
+* Old addresses redirect, sub-pages too (/admin/pages/new -> /admin/settings/pages/new); the full-screen editor stays at /admin/editor/<id> and its Back link opens the new pages. No migration.
+* Removed the unused message admin.users.title.
 
 = 0.0.37 =
 * Settings > Users has its own tabs: Team members, Add team member, Customer login, Members only. Customer login and Members only moved out of the General row; the add form is its own tab (/admin/settings/users?view=add) and a failed add returns to it with its message. No migration.

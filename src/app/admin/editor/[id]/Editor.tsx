@@ -180,7 +180,7 @@ export function BuilderEditor(p: Props) {
 
   const bar = (
     <div className="ed-bar">
-      <a className="btn" href={p.kind === "page" ? "/admin/pages" : p.kind === "post" ? "/admin/posts" : p.kind === "section" ? "/admin/sections" : "/admin/menus"}>← {p.backLabel}</a>
+      <a className="btn" href={p.kind === "page" ? "/admin/settings/pages" : p.kind === "post" ? "/admin/settings/posts" : p.kind === "section" ? "/admin/settings/sections" : "/admin/settings/menus"}>← {p.backLabel}</a>
       <span className="ed-title">{p.title}</span>
       {statusBadge}
       {dirty ? <span className="badge warn">{ui.unsaved}</span> : null}
