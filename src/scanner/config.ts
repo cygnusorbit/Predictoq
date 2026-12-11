@@ -19,8 +19,10 @@ export const DEFAULT_CONFIG: ScannerConfig = {
   seasonYears: 5,
   positioningYears: 3,
   releaseLagDays: {
-    WTI_SPOT: 1,
-    HENRY_HUB_SPOT: 1,
+    // EIA posts spot prices once a week, so a price can appear up to 7 days after its date
+    // (see predictor-release-lags.md). A shorter lag lets a test see numbers that were not public yet.
+    WTI_SPOT: 7,
+    HENRY_HUB_SPOT: 7,
     ILLINOIS_CORN_CASH_CHICAGO: 1,
     CRUDE_STOCKS_US: 5,
     NATGAS_STORAGE_L48: 6,

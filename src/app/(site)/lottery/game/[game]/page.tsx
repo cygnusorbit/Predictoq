@@ -6,15 +6,16 @@ import { DrawSelect } from "@/components/DrawSelect";
 import { FourDResultBox } from "@/components/FourDResultBox";
 import { FourDSearch } from "@/components/FourDSearch";
 import { GameResultBox } from "@/components/GameResultBox";
+import { GoldSearch } from "@/components/GoldSearch";
 import { NumberSearch } from "@/components/NumberSearch";
 import { HistoryFilter } from "@/components/HistoryFilter";
 import { FrequencyGrid } from "@/components/FrequencyGrid";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isFourD, numberGame } from "@/lib/lottery/countries";
+import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isFourD, isGoldGame, numberGame } from "@/lib/lottery/countries";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
-import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, goldenNumber, mgoldNumber, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
+import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
 import { getSettingValues } from "@/lib/settings";
 import { getLocale, getT } from "@/lib/t";
 
@@ -106,38 +107,8 @@ export default async function GamePage({ params, searchParams }: Props) {
     const text = formatAmount(amount);
     return text !== null && country === "my" ? `RM ${text}` : text;
   };
-  // mgold and 4D Jackpot Gold (Magnum 4D only): numbers built from the first three prizes, shown only for draws that had those games.
+  // Prize rows of the draw on show (Magnum 4D jackpots, or the gold prizes of the two gold games).
   const rowOf = (group: string) => shown?.groups.find((g) => g.group === group);
-  const mgoldNo = code === "my_magnum_4d" && rowOf("mgold") ? mgoldNumber(tierValues("first")[0] ?? "", tierValues("second")[0] ?? "", tierValues("third")[0] ?? "") : null;
-  const goldenNo = mgoldNo !== null && rowOf("goldJackpot1") ? goldenNumber(tierValues("first")[0] ?? "") : null;
-  const goldHeading = shown ? `${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}` : "";
-  const goldBoxes =
-    mgoldNo !== null ? (
-      <>
-        <div className="splitwide">
-          <GameResultBox
-            title={t("app.lottery.prizeName.mgold")}
-            heading={goldHeading}
-            top={[{ label: t("app.lottery.mgoldNumber"), values: [mgoldNo] }]}
-            groups={[]}
-          >
-            <p className="muted prizenote">{t("app.lottery.tier.first")}: {money(rowOf("mgold")?.amount ?? null) ?? t("app.lottery.noWinner")}</p>
-          </GameResultBox>
-          {goldenNo !== null ? (
-            <GameResultBox
-              title={t("app.lottery.goldBoxTitle")}
-              heading={goldHeading}
-              top={[{ label: t("app.lottery.mgoldNumber"), values: [mgoldNo] }]}
-              groups={[{ label: t("app.lottery.goldenNumber"), values: [goldenNo], circle: true }]}
-            >
-              <p className="muted prizenote">{t("app.lottery.prizeName.goldJackpot1")}: {money(rowOf("goldJackpot1")?.amount ?? null) ?? t("app.lottery.noWinner")}</p>
-              <p className="muted prizenote">{t("app.lottery.prizeName.goldJackpot2")}: {money(rowOf("goldJackpot2")?.amount ?? null) ?? t("app.lottery.noWinner")}</p>
-            </GameResultBox>
-          ) : null}
-        </div>
-        <p className="muted prizenote">{t("app.lottery.derivedNote")}</p>
-      </>
-    ) : null;
   // Stored prize names come in three shapes: "3" or "Group 3" (TOTO, localised with app.lottery.prizeGroup) and keys such as "jackpot1" (Magnum, app.lottery.prizeName.*).
   const prizeLabel = (name: string): string => {
     const num = /^(?:Group\s+)?(\d+)$/.exec(name);
@@ -161,6 +132,33 @@ export default async function GamePage({ params, searchParams }: Props) {
           </tbody>
         </table>
       </div>
+    ) : null;
+
+  // mgold and 4D Jackpot Gold are their own games, read from the Magnum 4D draws that include them. The numbers are worked out in buildDrawView.
+  const mgoldNo = isGoldGame(code) ? (tierValues("mgold")[0] ?? null) : null;
+  const goldenNo = isGoldGame(code) ? (tierValues("golden")[0] ?? null) : null;
+  const noWinner = t("app.lottery.noWinner");
+  const goldContent =
+    mgoldNo !== null && shown ? (
+      <>
+        <GameResultBox
+          title={t(`app.lottery.games.${code}`)}
+          heading={`${t("app.lottery.drawNo", { no: shown.drawKey })} · ${formatDrawDate(shown.drawDate)}`}
+          top={[{ label: t("app.lottery.mgoldNumber"), values: [mgoldNo] }]}
+          groups={goldenNo !== null ? [{ label: t("app.lottery.goldenNumber"), values: [goldenNo], circle: true }] : []}
+        >
+          {code === "my_magnum_mgold" ? (
+            <p className="muted prizenote">{t("app.lottery.tier.first")}: {money(rowOf("mgold")?.amount ?? null) ?? noWinner}</p>
+          ) : (
+            <>
+              <p className="muted prizenote">{t("app.lottery.prizeName.goldJackpot1")}: {money(rowOf("goldJackpot1")?.amount ?? null) ?? noWinner}</p>
+              <p className="muted prizenote">{t("app.lottery.prizeName.goldJackpot2")}: {money(rowOf("goldJackpot2")?.amount ?? null) ?? noWinner}</p>
+            </>
+          )}
+        </GameResultBox>
+        {groupsTable}
+        <p className="muted prizenote">{t("app.lottery.derivedNote")}</p>
+      </>
     ) : null;
 
   return (
@@ -198,7 +196,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           <div className="resultrow">
           <div className="stack">
           <div className={numberRule ? "splitwide" : "stack"}>
-            {isFourD(code) ? (
+            {isGoldGame(code) ? goldContent : isFourD(code) ? (
               <>
               <FourDResultBox
                 title={t(`app.lottery.games.${code}`)}
@@ -218,7 +216,6 @@ export default async function GamePage({ params, searchParams }: Props) {
                   consolation: t("app.lottery.tier.consolation"),
                 }}
               />
-              {goldBoxes}
               {groupsTable}
               </>
             ) : (
@@ -279,6 +276,54 @@ export default async function GamePage({ params, searchParams }: Props) {
             {chanceNotice}
           </div>
           </div>
+          {isGoldGame(code) ? (
+            <GoldSearch
+              game={code}
+              drawHref={`/lottery/game/${code}`}
+              span={searchSpan}
+              labels={{
+                title: t(code === "my_magnum_mgold" ? "app.lottery.goldSearch.titleMgold" : "app.lottery.goldSearch.titleJackpotGold"),
+                help: t(code === "my_magnum_mgold" ? "app.lottery.goldSearch.helpMgold" : "app.lottery.goldSearch.helpJackpotGold"),
+                digit: t("app.lottery.goldSearch.digit", { n: "{n}" }),
+                goldenDigit: t("app.lottery.goldSearch.goldenDigit", { n: "{n}" }),
+                button: t("app.lottery.searchButton"),
+                add: t("app.lottery.listAdd"),
+                clear: t("app.lottery.listClear"),
+                incomplete: t(code === "my_magnum_mgold" ? "app.lottery.goldSearch.incomplete" : "app.lottery.goldSearch.incompleteGolden"),
+                failed: t("app.lottery.searchFailed"),
+                found: t("app.lottery.goldSearch.found", { number: "{number}", count: "{count}", draws: "{draws}", expected: "{expected}" }),
+                foundOne: t("app.lottery.goldSearch.foundOne", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
+                none: t("app.lottery.goldSearch.none", { number: "{number}", draws: "{draws}", expected: "{expected}" }),
+                basis: t("app.lottery.goldSearch.basis", { draws: "{draws}", pct: "{pct}", expected: "{expected}" }),
+                legend: t("app.lottery.goldSearch.legend"),
+                note: t("app.lottery.searchNote"),
+                period: t("app.lottery.searchPeriod"),
+                periodTo: t("app.lottery.searchPeriodTo"),
+                fromMonth: t("app.lottery.searchFromMonth"),
+                fromYear: t("app.lottery.searchFromYear"),
+                toMonth: t("app.lottery.searchToMonth"),
+                toYear: t("app.lottery.searchToYear"),
+                periodBad: t("app.lottery.searchPeriodBad"),
+                infoTitle: t("app.lottery.searchInfoTitle"),
+                infoClose: t("app.lottery.searchInfoClose"),
+                colDraw: t("app.lottery.searchColDraw"),
+                colDate: t("app.lottery.searchColDate"),
+                colPrize: t("app.lottery.searchColPrize"),
+                colNumber: t("app.lottery.searchColNumber"),
+                range: t("app.lottery.searchRange", { from: "{from}", to: "{to}", count: "{count}" }),
+                perPage: t("app.lottery.searchPerPage"),
+                prev: t("app.lottery.pagePrev"),
+                next: t("app.lottery.pageNext"),
+                pageOf: t("app.lottery.pageOf", { page: "{page}", pages: "{pages}" }),
+                pagination: t("app.lottery.searchPagination"),
+                listTitle: t("app.lottery.listTitle"),
+                listEmpty: t(code === "my_magnum_mgold" ? "app.lottery.goldSearch.listEmptyMgold" : "app.lottery.goldSearch.listEmptyJackpotGold"),
+                remove: t("app.lottery.listRemove", { number: "{number}" }),
+                duplicate: t("app.lottery.listDuplicate", { number: "{number}" }),
+                levels: Object.fromEntries(["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "jackpot1", "jackpot2"].map((k) => [k, t(`app.lottery.goldSearch.level.${k}`)])),
+              }}
+            />
+          ) : null}
           {isFourD(code) ? (
         <FourDSearch
           game={code}

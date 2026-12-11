@@ -124,7 +124,7 @@ table.table { width: 100%; border-collapse: collapse; }
 .table th.num, .table td.num { text-align: right; }
 .table td:first-child { min-width: 200px; }
 .table tbody tr:hover { background: var(--surface-2); }
-.tabs { display: flex; gap: var(--sp-1); overflow-x: auto; border-bottom: var(--border-width) solid var(--border); margin-bottom: var(--sp-3); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); border-bottom: var(--border-width) solid var(--border); margin-bottom: var(--sp-3); }
 .tabs a { padding: var(--sp-2) var(--sp-3); min-height: 36px; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
 .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--brand-primary); }
 .badge {
@@ -205,6 +205,14 @@ table.table { width: 100%; border-collapse: collapse; }
 .srcpop a { color: var(--brand-primary); text-decoration: underline; }
 .spark { display: block; }
 .maintenance { max-width: 520px; margin: 20vh auto; padding: var(--sp-5); }
+@media (max-width: 600px) { .maintenance { margin: var(--sp-5) var(--sp-3); } }
+/* Touch devices and phones: links and summaries reach the 44px target. */
+@media (pointer: coarse), (max-width: 600px) {
+  .topnav a, .sidenav a, .tabs a, .src > summary, .table td a, .footer a { display: inline-flex; align-items: center; min-height: var(--touch); }
+  .chipbtn { min-height: var(--touch); }
+  .table td:first-child { min-width: 0; }
+  .table td { overflow-wrap: anywhere; }
+}
 
 /* Language switch */
 .langsw { display: inline-flex; gap: 2px; }
@@ -661,6 +669,11 @@ select.input, .input { box-sizing: border-box; }
 .tier-third { --rank: var(--prize-third); }
 .tier-starter { --rank: var(--prize-starter); }
 .tier-consolation { --rank: var(--prize-consolation); }
+/* Gold-game prize levels reuse the five prize colours. */
+.tier-jackpot1 { --rank: var(--prize-first); }
+.tier-jackpot2 { --rank: var(--prize-second); }
+.tier-fourth { --rank: var(--prize-starter); }
+.tier-fifth, .tier-sixth, .tier-seventh { --rank: var(--prize-consolation); }
 /* Prize name in the results tables: same outline and tint as the prize-count chips. */
 .prizetag { display: inline-block; padding: var(--sp-1) var(--sp-2); border: var(--border-width) solid var(--rank, var(--border)); border-radius: var(--radius); background: color-mix(in srgb, var(--rank, var(--surface-2)) 14%, var(--surface-2)); font-size: var(--fs-sm); white-space: nowrap; }
 .numresult .tierbar > .tiercounts li:not(.zero) strong { background: var(--warning); border-color: var(--warning); color: var(--bg); }
@@ -790,3 +803,14 @@ select.input, .input { box-sizing: border-box; }
   .prizegroup + .prizegroup { border-left: 0; border-top: var(--border-width) solid var(--border); }
   .prizegroup { padding: var(--sp-3) var(--sp-4); }
 }
+
+/* Gold search layout */
+/* Eight boxes (6 digits + golden number) must stay on one row, and seven prize chips wrap instead of scrolling. */
+.goldsearch .digitrow { flex-wrap: nowrap; justify-content: center; gap: var(--sp-2); width: 100%; }
+.goldsearch .digitbox.square { flex: 1 1 0; width: auto; min-width: 0; max-width: 64px; font-size: clamp(var(--fs-lg), 4.5vw, 2rem); }
+.goldsearch .numresult .tierbar > .tiercounts { flex-wrap: wrap; overflow-x: visible; }
+.goldsearch .hitset td:nth-child(-n+2) { white-space: nowrap; }
+.goldsearch .table td:first-child { min-width: 0; }
+.goldsearch .tbox { min-width: 28px; height: 28px; font-size: var(--fs-sm); }
+.goldsearch .tbox.extra { width: 28px; }
+.goldsearch .numlist-pick { font-size: var(--fs-md); letter-spacing: 0; white-space: nowrap; }

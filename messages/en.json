@@ -119,7 +119,9 @@
         "th_glo": "Thai Government Lottery",
         "my_magnum_4d": "Magnum 4D",
         "my_magnum_life": "Magnum Life",
-        "my_magnum_powerball": "Magnum Powerball"
+        "my_magnum_powerball": "Magnum Powerball",
+        "my_magnum_mgold": "mgold",
+        "my_magnum_jackpot_gold": "4D Jackpot Gold"
       },
       "shortGames": {
         "sg_toto": "TOTO",
@@ -127,7 +129,9 @@
         "th_glo": "Thai lottery",
         "my_magnum_4d": "Magnum 4D",
         "my_magnum_life": "Magnum Life",
-        "my_magnum_powerball": "Magnum Powerball"
+        "my_magnum_powerball": "Magnum Powerball",
+        "my_magnum_mgold": "mgold",
+        "my_magnum_jackpot_gold": "4D Jackpot Gold"
       },
       "onRecord": "{count} draws on record",
       "allChecked": "{count} draws stored, all checked",
@@ -154,7 +158,9 @@
         "last2": "Last 2 digits",
         "last3f": "First 3 digits",
         "last3b": "Last 3 digits",
-        "near1": "Next to first prize"
+        "near1": "Next to first prize",
+        "mgold": "mgold number",
+        "golden": "Golden number"
       },
       "showAdditional": "Show additional number",
       "colGroup": "Prize group",
@@ -176,7 +182,7 @@
         "goldJackpot1": "4D Jackpot Gold 1",
         "goldJackpot2": "4D Jackpot Gold 2"
       },
-      "colPrize": "Prize",
+      "colPrize": "Prize amount",
       "colWinners": "Winners",
       "noWinner": "No winner",
       "lowerTiersNote": "Fourth and fifth prizes are stored but not shown here.",
@@ -333,6 +339,34 @@
           "incomplete": "Enter 2, 3 or 6 digits.",
           "basis": "How {expected} is worked out: each draw has {perDraw} prize numbers of this length, and each has a 1 in 10 chance per digit. {perDraw} ÷ 10^digits × {draws} draws = {expected}."
         }
+      },
+      "goldSearch": {
+        "titleMgold": "Search an mgold number",
+        "titleJackpotGold": "Search a 4D Jackpot Gold number",
+        "helpMgold": "Enter 6 digits to see every past draw where that number would have won a prize.",
+        "helpJackpotGold": "Enter 6 digits and the golden number (00 to 19) to see every past draw where that ticket would have won a prize.",
+        "digit": "Digit {n}",
+        "goldenDigit": "Golden number digit {n}",
+        "incomplete": "Enter all 6 digits.",
+        "incompleteGolden": "Enter all 6 digits and a golden number from 00 to 19.",
+        "found": "{number} would have won a prize in {count} of {draws} draws. By chance, about {expected} would be expected.",
+        "foundOne": "{number} would have won a prize in 1 of {draws} draws. By chance, about {expected} would be expected.",
+        "none": "{number} would not have won a prize in any of the {draws} draws. By chance, about {expected} would be expected.",
+        "basis": "How {expected} is worked out: a random ticket has a {pct}% chance of winning some prize in one draw, so {draws} draws × {pct}% = {expected}. Each draw counts once, at the highest prize the ticket would have won.",
+        "legend": "Highlighted digits are the ones that matched.",
+        "level": {
+          "first": "1st prize",
+          "second": "2nd prize",
+          "third": "3rd prize",
+          "fourth": "4th prize",
+          "fifth": "5th prize",
+          "sixth": "6th prize",
+          "seventh": "7th prize",
+          "jackpot1": "Jackpot 1",
+          "jackpot2": "Jackpot 2"
+        },
+        "listEmptyMgold": "Type 6 digits and press Add to keep a number here. Click a number to search it.",
+        "listEmptyJackpotGold": "Type 6 digits and the golden number, then press Add to keep them here. Click a saved ticket to search it."
       }
     }
   },
@@ -643,7 +677,11 @@
         "label": "{name}",
         "help": "Shows this game to visitors. When off, the game is hidden from the lottery pages, its search and its picks. Signed-in team members can still open it, marked as hidden. Data collection is not affected."
       },
-      "historyOnly": "history only"
+      "historyOnly": "history only",
+      "lottery_archive_th_glo": {
+        "label": "Thai Government Lottery: third-party archive",
+        "help": "Adds the third-party archive draws to this game's pages, search and statistics. Off keeps them apart. The stored draws are never changed."
+      }
     },
     "settingsGroup": {
       "site": "Site",
@@ -919,7 +957,7 @@
         "sourceOfficial": "Official (GLO)",
         "sourceHuay": "Third-party archive (huayreview.net)",
         "file": "CSV file",
-        "archiveNote": "Saved as third-party archive: kept apart from official GLO draws and not shown on the site or in statistics.",
+        "archiveNote": "Saved as third-party archive: kept apart from official GLO draws. It is shown on the site and in statistics only while its archive switch is on.",
         "switchLabel": "Check only, do not save",
         "checkOnlyOn": "Check only: nothing is saved",
         "checkOnlyOff": "Save valid draws to the database",
@@ -936,6 +974,16 @@
         "valid": "File is valid: {rows} draw(s). Would add {added}, {skipped} already stored, {conflicts} disagree with what is stored. Nothing was saved yet.",
         "more": "and {n} more",
         "conflictsLabel": "Disagreeing draws (kept as stored): {list}"
+      },
+      "archive": {
+        "title": "Third-party archive",
+        "intro": "Archive draws are stored apart from the official draws and are never changed. Switch one on to add its draws to that game's pages, search and statistics. Switch it off to take them out again.",
+        "saved": "Saved.",
+        "count": "{n} archive draw(s) stored.",
+        "on": "Combined with official draws",
+        "off": "Kept apart",
+        "toggle": "Combine the {name} archive with the official draws",
+        "save": "Save"
       }
     },
     "languages": {

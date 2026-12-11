@@ -1,4 +1,4 @@
-import type { GameCode } from "@/lib/lottery/normalize";
+import type { GameCode, GoldGameCode, MagnumGameCode } from "@/lib/lottery/normalize";
 
 export type CountrySlug = "sg" | "th" | "my";
 export type Country = { slug: CountrySlug; games: GameCode[] };
@@ -6,10 +6,16 @@ export type Country = { slug: CountrySlug; games: GameCode[] };
 export const COUNTRIES: Country[] = [
   { slug: "sg", games: ["sg_toto", "sg_4d"] },
   { slug: "th", games: ["th_glo"] },
-  { slug: "my", games: ["my_magnum_4d", "my_magnum_life", "my_magnum_powerball"] },
+  { slug: "my", games: ["my_magnum_4d", "my_magnum_mgold", "my_magnum_jackpot_gold", "my_magnum_life", "my_magnum_powerball"] },
 ];
 
-export const ALL_GAMES: GameCode[] = ["sg_toto", "sg_4d", "th_glo", "my_magnum_4d", "my_magnum_life", "my_magnum_powerball"];
+export const ALL_GAMES: GameCode[] = ["sg_toto", "sg_4d", "th_glo", "my_magnum_4d", "my_magnum_mgold", "my_magnum_jackpot_gold", "my_magnum_life", "my_magnum_powerball"];
+
+/** mgold and 4D Jackpot Gold read the Magnum 4D draws that include them (no draws of their own are stored). */
+export const GOLD_GAMES: GoldGameCode[] = ["my_magnum_mgold", "my_magnum_jackpot_gold"];
+export const isGoldGame = (code: GameCode): code is GoldGameCode => (GOLD_GAMES as GameCode[]).includes(code);
+/** The game whose stored draws a game is read from: itself, except the two gold games. */
+export const sourceGameOf = (code: GameCode): GameCode => (isGoldGame(code) ? ("my_magnum_4d" satisfies MagnumGameCode) : code);
 
 /** Flag emoji for a two-letter country code (each letter becomes a regional indicator symbol). */
 export function flagEmoji(code: string): string {
@@ -20,6 +26,16 @@ export function flagEmoji(code: string): string {
 
 /** Admin switch per game (Settings > Lottery games). Stored under this key; a missing value means on. */
 export const gameSettingKey = (code: GameCode): string => `lottery.game.${code}`;
+
+/** Stored status of a draw: official results, or a third-party archive kept apart from them. */
+export const DRAW_STATUS = { official: "verified", archive: "third_party" } as const;
+/** Games that can hold a third-party archive. The Thai archive (huayreview.net) stays under the Thai Government Lottery. */
+export const ARCHIVE_GAMES: GameCode[] = ["th_glo"];
+/** Admin switch per archive game (Admin > Lottery data). A missing value means off: the archive stays apart. */
+export const archiveSettingKey = (code: GameCode): string => `lottery.archive.${code}`;
+/** Statuses that count in pages and statistics. The archive joins only for an archive game whose switch is exactly "1". */
+export const countedStatuses = (code: GameCode, archiveSwitch: string | undefined): string[] =>
+  ARCHIVE_GAMES.includes(code) && archiveSwitch === "1" ? [DRAW_STATUS.official, DRAW_STATUS.archive] : [DRAW_STATUS.official];
 
 export type GameAccess = "on" | "preview" | "off";
 
@@ -34,6 +50,8 @@ export const COUNTRY_OF: Record<GameCode, CountrySlug> = {
   sg_4d: "sg",
   th_glo: "th",
   my_magnum_4d: "my",
+  my_magnum_mgold: "my",
+  my_magnum_jackpot_gold: "my",
   my_magnum_life: "my",
   my_magnum_powerball: "my",
 };
@@ -44,6 +62,8 @@ export const GAME_SLUG: Record<GameCode, string> = {
   sg_4d: "4d",
   th_glo: "glo",
   my_magnum_4d: "magnum-4d",
+  my_magnum_mgold: "magnum-mgold",
+  my_magnum_jackpot_gold: "magnum-jackpot-gold",
   my_magnum_life: "magnum-life",
   my_magnum_powerball: "magnum-powerball",
 };
@@ -63,6 +83,8 @@ export const SOURCES: Record<GameCode, { name: string; url: string }> = {
   sg_4d: { name: "Singapore Pools", url: "https://www.singaporepools.com.sg/en/product/pages/4d_results.aspx" },
   th_glo: { name: "Government Lottery Office (GLO)", url: "https://www.glo.or.th/" },
   my_magnum_4d: { name: "Magnum 4D", url: "https://www.magnum4d.my/results/draw-results" },
+  my_magnum_mgold: { name: "Magnum 4D", url: "https://www.magnum4d.my/results/draw-results" },
+  my_magnum_jackpot_gold: { name: "Magnum 4D", url: "https://www.magnum4d.my/results/draw-results" },
   my_magnum_life: { name: "Magnum 4D", url: "https://www.magnum4d.my/results/draw-results" },
   my_magnum_powerball: { name: "Magnum 4D", url: "https://www.magnum4d.my/results/draw-results" },
 };

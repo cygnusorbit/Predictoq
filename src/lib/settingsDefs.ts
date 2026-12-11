@@ -1,4 +1,4 @@
-import { ALL_GAMES, gameSettingKey } from "@/lib/lottery/countries";
+import { ALL_GAMES, ARCHIVE_GAMES, archiveSettingKey, gameSettingKey } from "@/lib/lottery/countries";
 import { COLOR_TOKENS } from "@/lib/theme";
 
 export type SettingDef = {
@@ -34,9 +34,14 @@ const GAME_LABELS: Record<(typeof ALL_GAMES)[number], string> = {
   sg_4d: "Singapore 4D",
   th_glo: "Thai Government Lottery",
   my_magnum_4d: "Magnum 4D (Malaysia)",
+  my_magnum_mgold: "mgold (Malaysia)",
+  my_magnum_jackpot_gold: "4D Jackpot Gold (Malaysia)",
   my_magnum_life: "Magnum Life (Malaysia)",
   my_magnum_powerball: "Magnum Powerball (Malaysia, history only)",
 };
+
+/** Archive switches live on Admin > Lottery data, not on the general Settings page. */
+export const LOTTERY_ARCHIVE_GROUP = "Lottery archive";
 
 export const SETTING_DEFS: SettingDef[] = [
   { key: "site.maintenance", group: "Site", label: "Maintenance mode", description: "Shows a maintenance message to visitors. Admins can still sign in.", kind: "bool", factory: "0" },
@@ -55,6 +60,14 @@ export const SETTING_DEFS: SettingDef[] = [
     description: "Shows this game to visitors. When off, the game is hidden from the lottery pages, its search and its picks. Signed-in team members can still open it, marked as hidden. Data collection is not affected.",
     kind: "bool",
     factory: "1",
+  })),
+  ...ARCHIVE_GAMES.map((code): SettingDef => ({
+    key: archiveSettingKey(code),
+    group: LOTTERY_ARCHIVE_GROUP,
+    label: `${GAME_LABELS[code]}: third-party archive`,
+    description: "Adds the third-party archive draws to this game's pages, search and statistics. Off keeps them apart. The stored draws are never changed.",
+    kind: "bool",
+    factory: "0",
   })),
   { key: "lottery.drawListMonths", group: "Lottery results", label: "Draw dropdown period", description: "How many months of draws the date dropdown lists, counted back from the newest draw. Older draws can still be found by typing a draw number or date in its search box. Use 0 to list every draw.", kind: "number", factory: "3", min: 0, max: 240, unit: "months" },
   { key: "lottery.picksSchedule", group: "Lottery picks", label: "Make pick lists", description: "When the daily job locks new data-only lists for upcoming TOTO draws. Weekly locks them on Mondays. Earlier lists are still scored every day unless this is off.", kind: "choice", factory: "daily", options: ["off", "daily", "weekly"] },
@@ -133,7 +146,7 @@ export function checkAccuracyRange(min: number, max: number): string | null {
 }
 
 /** Groups edited on their own page, not on the general Settings page. */
-export const HIDDEN_GROUPS = ["Theme"];
+export const HIDDEN_GROUPS = ["Theme", LOTTERY_ARCHIVE_GROUP];
 
 export function groupedDefs(skip: string[] = []): { group: string; defs: SettingDef[] }[] {
   const out: { group: string; defs: SettingDef[] }[] = [];

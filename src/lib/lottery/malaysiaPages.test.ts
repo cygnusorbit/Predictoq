@@ -32,16 +32,28 @@ describe("Magnum 4D draw view", () => {
     const card = buildDrawView("my_magnum_4d", "460/26", "2026-12-09", details, stored);
     expect(card.tiers.map((t) => t.tier)).toEqual(["first", "second", "third"]);
   });
-  it("turns the jackpot, mgold and Jackpot Gold amounts into prize rows", () => {
+  it("turns the jackpot amounts into prize rows (the gold prizes belong to the two gold games)", () => {
     const v = buildDrawView("my_magnum_4d", "460/26", "2026-12-09", details, stored);
     expect(v.jackpot).toBe("19065774.52");
     expect(v.groups).toEqual([
       { group: "jackpot1", amount: "19065774.52", winners: 0 },
       { group: "jackpot2", amount: "301122.86", winners: 2.5 },
-      { group: "mgold", amount: "870385.91", winners: null },
+    ]);
+  });
+  it("gives mgold its own view of the same draw: the 6-digit number and the mgold prize", () => {
+    const v = buildDrawView("my_magnum_mgold", "460/26", "2026-12-09", details, stored);
+    expect(v.tiers).toEqual([{ tier: "mgold", values: ["009015"] }]);
+    expect(v.groups).toEqual([{ group: "mgold", amount: "870385.91", winners: null }]);
+    expect(v.jackpot).toBeNull();
+  });
+  it("gives 4D Jackpot Gold its own view: the 6-digit number, the golden number and the two gold prizes", () => {
+    const v = buildDrawView("my_magnum_jackpot_gold", "460/26", "2026-12-09", details, stored);
+    expect(v.tiers).toEqual([{ tier: "mgold", values: ["009015"] }, { tier: "golden", values: ["04"] }]);
+    expect(v.groups).toEqual([
       { group: "goldJackpot1", amount: "15407718.20", winners: 0 },
       { group: "goldJackpot2", amount: "213691.00", winners: null },
     ]);
+    expect(v.jackpot).toBeNull();
   });
   it("leaves out prizes a draw never had, such as the gold prizes before 2014", () => {
     const old = JSON.stringify({ day: "SAT", jackpot: "1000.00", jackpot1: "1000.00", jackpot2: "50.00", jackpotWinners1: "1", jackpotWinners2: "3" });

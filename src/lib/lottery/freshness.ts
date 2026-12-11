@@ -9,6 +9,8 @@ export const MAX_QUIET_DAYS: Record<GameCode, number> = {
   sg_4d: 5,
   th_glo: 20,
   my_magnum_4d: 5,
+  my_magnum_mgold: 5,
+  my_magnum_jackpot_gold: 5,
   my_magnum_life: 5,
   my_magnum_powerball: Number.POSITIVE_INFINITY, // ended on 2018-04-22, so it is never overdue
 };
@@ -33,7 +35,7 @@ export function assessGame(code: GameCode, rows: DrawRef[], now: Date): Freshnes
   return { code, latest, daysSince, overdue: daysSince === null || daysSince > MAX_QUIET_DAYS[code], missing: missingKeys(code, rows) };
 }
 
-const NAME: Record<GameCode, string> = { sg_toto: "TOTO", sg_4d: "4D", th_glo: "Thailand", my_magnum_4d: "Magnum 4D", my_magnum_life: "Magnum Life", my_magnum_powerball: "Magnum Powerball" };
+const NAME: Record<GameCode, string> = { sg_toto: "TOTO", sg_4d: "4D", th_glo: "Thailand", my_magnum_4d: "Magnum 4D", my_magnum_mgold: "mgold", my_magnum_jackpot_gold: "4D Jackpot Gold", my_magnum_life: "Magnum Life", my_magnum_powerball: "Magnum Powerball" };
 
 /** One line for the daily note. */
 export function formatFreshnessNote(items: Freshness[]): string {

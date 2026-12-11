@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.30
+Stable tag: 0.0.31
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,21 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.31 =
+* Automatic Thailand (GLO) draws: the daily job now fetches new Thai Government Lottery draws, following GLO's own list of draw dates (holiday moves included). One line in the daily note; manual run with `npm run update-thailand`.
+* Scanner: the EIA spot price release lag (WTI and Henry Hub) is now 7 days, because EIA posts spot prices weekly. A test keeps it from going back.
+* Automatic Singapore draws: the daily job now fetches new Singapore Pools TOTO and 4D draws from the official result pages, by draw number. Two lines in the daily note; manual run with `npm run update-singapore`.
+* Research-only EIA futures series are no longer listed in the Data Library, Markets page or ticker (their licence says not shown to users).
+* Layout: Markets tabs wrap instead of being cut off, touch targets reach 44px on phones, long table cells wrap, admin sign-in card no longer touches the screen edges.
+* mgold and 4D Jackpot Gold are now two separate games (own pages, tabs, switches and draw history). They read the stored Magnum 4D draws that include the gold results.
+* New number search for both gold games: 6 digit boxes (plus the golden number 00 to 19 for 4D Jackpot Gold), a period picker and a My numbers list. It lists every past draw where the ticket would have won, at its highest prize, with the matched digits highlighted, and shows the chance-alone figure.
+* mgold prizes: 1st all 6 digits, 2nd first or last 5, 3rd first or last 4, 4th first or last 3, 5th first, middle or last 2. 4D Jackpot Gold: Jackpot 1 (6 digits + golden number), Jackpot 2 (5 digits + golden number), 3rd to 7th as on Magnum's Full results page. One shared rule in src/lib/lottery/goldSearch.ts, tested against a count of all 1,000,000 tickets. New API route /api/lottery/gold-search.
+* Fix: the prize table showed two columns both called "Prize". The money column is now "Prize amount".
+* Thai texts for the gold search are a draft for the final translation pass.
+* Third-party archive switch: Admin > Lottery data has a new "Third-party archive" panel with a Toggle-Slide for the Thai Government Lottery. The huayreview.net archive (CC BY 4.0) stays stored apart from the official GLO draws and is never changed; when the switch is on, its draws are added to the Thai pages, search and statistics. Off by default; each change is audited. One shared rule (countedStatuses in src/lib/lottery/countries.ts) used by every draw query in read.ts. Do not switch it on before the public archive labels and CC BY credit are added (next phase).
+* Fix: TOTO pick history read every stored draw whatever its status; it now follows the same rule. Locked pick lists are scored against official results only.
+* Draw status values ("verified", "third_party") now come from one constant (DRAW_STATUS) instead of loose strings.
 
 = 0.0.30 =
 * Malaysia (Magnum 4D, Magnum Life, Magnum Powerball) lottery pages and data pipeline.

@@ -7,7 +7,7 @@ const rows = (tier: string, values: string[]): StoredResult[] => values.map((val
 describe("Magnum Life", () => {
   const stored = [...rows("main", ["03", "07", "11", "19", "22", "28", "31", "36"]), ...rows("bonus", ["05", "14"])];
   it("is listed under Malaysia next to Magnum 4D, with its own address name", () => {
-    expect(findCountry("my")?.games.slice(0, 2)).toEqual(["my_magnum_4d", "my_magnum_life"]);
+    expect(findCountry("my")?.games.filter((g) => g !== "my_magnum_mgold" && g !== "my_magnum_jackpot_gold").slice(0, 2)).toEqual(["my_magnum_4d", "my_magnum_life"]);
     expect(gameFromParam("magnum-life")).toBe("my_magnum_life");
     expect(ALL_GAMES).toContain("my_magnum_life");
     expect(COUNTRIES.flatMap((c) => c.games).filter((g) => g === "my_magnum_life")).toHaveLength(1);

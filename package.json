@@ -1,6 +1,6 @@
 {
   "name": "predictoq",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,6 +19,8 @@
     "make-picks": "tsx scripts/make-picks.ts",
     "verify-lottery": "tsx scripts/verify-lottery.ts",
     "update-magnum": "tsx scripts/update-magnum.ts",
+    "update-thailand": "tsx scripts/update-thailand.ts",
+    "update-singapore": "tsx scripts/update-singapore.ts",
     "create-owner": "tsx scripts/create-owner.ts",
     "reset-two-step": "tsx scripts/reset-two-step.ts"
   },

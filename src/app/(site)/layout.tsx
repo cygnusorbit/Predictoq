@@ -33,7 +33,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           locale,
           today: new Date().toISOString().slice(0, 10),
           lottery: s["modules.lottery"] === "1",
-          malaysia: gameSwitch.my_magnum_4d === "on" || gameSwitch.my_magnum_life === "on",
+          malaysia: gameSwitch.my_magnum_4d === "on" || gameSwitch.my_magnum_life === "on" || gameSwitch.my_magnum_mgold === "on" || gameSwitch.my_magnum_jackpot_gold === "on",
           builtIn: (tip) => t(`app.ticker.tips.${tip.key}`),
         })
       : [];

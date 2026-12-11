@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db/client";
 import { lotteryDraws, lotteryGames, lotteryResults } from "@/lib/db/schema";
 import { toDbTime } from "@/lib/time";
 import { fingerprint, type DrawInput, type GameCode, type MagnumGameCode } from "@/lib/lottery/normalize";
+import { DRAW_STATUS } from "@/lib/lottery/countries";
 
 export const LOTTERY_GAMES: Array<{
   code: GameCode | MagnumGameCode; country: string; name: string; timezone: string; sourceName: string; sourceUrl: string;
@@ -30,8 +31,8 @@ export type AddReport = { added: number; skipped: number; conflicts: string[] };
  * Third-party archive draws are saved with their own status, so they stay apart from official data until someone decides otherwise.
  */
 export const IMPORT_SOURCES: Record<string, { status: string; label?: string }> = {
-  official: { status: "verified" },
-  huayreview: { status: "third_party", label: "huayreview.net (CC BY 4.0)" },
+  official: { status: DRAW_STATUS.official },
+  huayreview: { status: DRAW_STATUS.archive, label: "huayreview.net (CC BY 4.0)" },
 };
 
 /**
@@ -82,7 +83,7 @@ export async function addLotteryDraws(
         gameId: gid,
         drawKey: d.drawKey,
         drawDate: d.drawDate,
-        status: opts.status ?? "verified",
+        status: opts.status ?? DRAW_STATUS.official,
         details: JSON.stringify(opts.source ? { ...d.details, source: opts.source } : d.details),
         collectedAt: stamp,
       });
@@ -107,11 +108,11 @@ export async function lotteryCounts(): Promise<GameCount[]> {
     const [d] = await db
       .select({ n: sql<number>`count(*)`, first: sql<string | null>`min(${lotteryDraws.drawDate})`, last: sql<string | null>`max(${lotteryDraws.drawDate})` })
       .from(lotteryDraws)
-      .where(and(eq(lotteryDraws.gameId, g.id), eq(lotteryDraws.status, "verified")));
+      .where(and(eq(lotteryDraws.gameId, g.id), eq(lotteryDraws.status, DRAW_STATUS.official)));
     const [a] = await db
       .select({ n: sql<number>`count(*)` })
       .from(lotteryDraws)
-      .where(and(eq(lotteryDraws.gameId, g.id), eq(lotteryDraws.status, "third_party")));
+      .where(and(eq(lotteryDraws.gameId, g.id), eq(lotteryDraws.status, DRAW_STATUS.archive)));
     const [r] = await db
       .select({ n: sql<number>`count(*)` })
       .from(lotteryResults)

@@ -9,7 +9,7 @@ const balls: StoredResult[] = [{ tier: "ball", position: 1, value: "07" }, { tie
 
 describe("Magnum Powerball history", () => {
   it("is listed under Malaysia with its own address name and no picks", () => {
-    expect(findCountry("my")?.games).toEqual(["my_magnum_4d", "my_magnum_life", "my_magnum_powerball"]);
+    expect(findCountry("my")?.games).toEqual(["my_magnum_4d", "my_magnum_mgold", "my_magnum_jackpot_gold", "my_magnum_life", "my_magnum_powerball"]);
     expect(gameFromParam("magnum-powerball")).toBe("my_magnum_powerball");
     expect(hasPicks("my_magnum_powerball")).toBe(false);
     expect(COUNTRIES.flatMap((c) => c.games).filter((g) => g === "my_magnum_powerball")).toHaveLength(1);

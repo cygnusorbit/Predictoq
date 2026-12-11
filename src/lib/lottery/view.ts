@@ -1,3 +1,4 @@
+import { isGoldGame } from "@/lib/lottery/countries";
 import type { GameCode } from "@/lib/lottery/normalize";
 
 export type StoredResult = { tier: string; position: number; value: string };
@@ -18,6 +19,8 @@ export const SUMMARY_TIERS: Record<GameCode, string[]> = {
   sg_4d: ["first", "second", "third"],
   th_glo: ["first", "last3f", "last3b", "last2"],
   my_magnum_4d: ["first", "second", "third"],
+  my_magnum_mgold: ["mgold"],
+  my_magnum_jackpot_gold: ["mgold", "golden"],
   my_magnum_life: ["main", "bonus"],
   my_magnum_powerball: ["ball"],
 };
@@ -28,6 +31,8 @@ export const PAGE_TIERS: Record<GameCode, string[]> = {
   sg_4d: ["first", "second", "third", "starter", "consolation"],
   th_glo: ["first", "second", "third", "last3f", "last3b", "last2", "near1"],
   my_magnum_4d: ["first", "second", "third", "special", "consolation"],
+  my_magnum_mgold: ["mgold"],
+  my_magnum_jackpot_gold: ["mgold", "golden"],
   my_magnum_life: ["main", "bonus"],
   my_magnum_powerball: ["ball"],
 };
@@ -50,7 +55,11 @@ type MagnumRow = [string, string, string?];
 const MAGNUM_4D_ROWS: MagnumRow[] = [
   ["jackpot1", "jackpot1", "jackpotWinners1"],
   ["jackpot2", "jackpot2", "jackpotWinners2"],
-  ["mgold", "mgold"],
+];
+
+/** The two gold games take their prize rows from the same stored Magnum 4D draws. */
+const MAGNUM_MGOLD_ROWS: MagnumRow[] = [["mgold", "mgold"]];
+const MAGNUM_JACKPOT_GOLD_ROWS: MagnumRow[] = [
   ["goldJackpot1", "goldJackpot1", "goldJackpotWinners1"],
   ["goldJackpot2", "goldJackpot2", "goldJackpotWinners2"],
 ];
@@ -61,7 +70,12 @@ const MAGNUM_POWERBALL_ROWS: MagnumRow[] = [
   ["powerJackpot2", "jackpot2", "winners2"],
 ];
 
-const MAGNUM_ROWS: Partial<Record<GameCode, MagnumRow[]>> = { my_magnum_4d: MAGNUM_4D_ROWS, my_magnum_powerball: MAGNUM_POWERBALL_ROWS };
+const MAGNUM_ROWS: Partial<Record<GameCode, MagnumRow[]>> = {
+  my_magnum_4d: MAGNUM_4D_ROWS,
+  my_magnum_mgold: MAGNUM_MGOLD_ROWS,
+  my_magnum_jackpot_gold: MAGNUM_JACKPOT_GOLD_ROWS,
+  my_magnum_powerball: MAGNUM_POWERBALL_ROWS,
+};
 
 function magnumGroups(d: Record<string, unknown>, rows: MagnumRow[]): PrizeGroup[] {
   return rows.flatMap(([group, amountKey, winnersKey]) => {
@@ -84,7 +98,9 @@ function readDetails(text: string, gameCode: GameCode): { jackpot: string | null
         })
       : [];
     const magnumRows = MAGNUM_ROWS[gameCode];
-    return { jackpot: typeof d.jackpot === "string" ? d.jackpot : null, groups: magnumRows ? magnumGroups(d as Record<string, unknown>, magnumRows) : groups };
+    // The Magnum 4D jackpot belongs to Magnum 4D, not to the gold games read from the same draw.
+    const jackpot = typeof d.jackpot === "string" && !isGoldGame(gameCode) ? d.jackpot : null;
+    return { jackpot, groups: magnumRows ? magnumGroups(d as Record<string, unknown>, magnumRows) : groups };
   } catch {
     return { jackpot: null, groups: [] };
   }
@@ -105,6 +121,14 @@ export function buildDrawView(
     }))
     .filter((t) => t.values.length > 0);
   const d = readDetails(detailsText, gameCode);
+  if (isGoldGame(gameCode)) {
+    // The gold numbers are worked out from the first three prizes of the Magnum 4D draw (see mgoldNumber and goldenNumber).
+    const one = (tier: string): string => results.filter((r) => r.tier === tier).sort((a, b) => a.position - b.position)[0]?.value ?? "";
+    const mgold = mgoldNumber(one("first"), one("second"), one("third"));
+    const golden = gameCode === "my_magnum_jackpot_gold" ? goldenNumber(one("first")) : null;
+    const goldTiers = [{ tier: "mgold", values: mgold === null ? [] : [mgold] }, { tier: "golden", values: golden === null ? [] : [golden] }].filter((x) => x.values.length > 0);
+    return { gameCode, drawKey, drawDate, tiers: goldTiers, jackpot: null, groups: d.groups };
+  }
   return { gameCode, drawKey, drawDate, tiers, jackpot: d.jackpot, groups: d.groups };
 }
 

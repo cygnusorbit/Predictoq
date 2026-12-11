@@ -5,10 +5,13 @@
 /** Malaysia, the Magnum games: 4D, Magnum Life and Magnum Powerball (Powerball ended in April 2018). */
 export type MagnumGameCode = "my_magnum_4d" | "my_magnum_life" | "my_magnum_powerball";
 
-export type GameCode = "sg_toto" | "sg_4d" | "th_glo" | MagnumGameCode;
+/** mgold and 4D Jackpot Gold are their own games, but have no draws of their own: they are read from the Magnum 4D draws that include them. */
+export type GoldGameCode = "my_magnum_mgold" | "my_magnum_jackpot_gold";
+
+export type GameCode = "sg_toto" | "sg_4d" | "th_glo" | MagnumGameCode | GoldGameCode;
 
 /** The games the first collectors, importers and verifier were written for (Singapore and Thailand). */
-export type ClassicGameCode = Exclude<GameCode, MagnumGameCode>;
+export type ClassicGameCode = Exclude<GameCode, MagnumGameCode | GoldGameCode>;
 
 export type PrizeResult = {
   tier: string;

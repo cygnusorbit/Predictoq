@@ -1,12 +1,16 @@
 import { LotteryImportForm } from "@/components/LotteryImportForm";
+import { Toggle } from "@/components/Toggle";
 import { requirePermission } from "@/lib/auth/current";
 import { getT } from "@/lib/t";
 import { tr } from "@/lib/adminT";
 import { magnumPasses, verifyMagnumGame, type MagnumVerification } from "@/lib/lottery/magnum";
 import type { MagnumGameCode } from "@/lib/lottery/normalize";
 import { getDrawsForExport } from "@/lib/lottery/read";
-import { lotteryCounts } from "@/lib/lottery/store";
+import { IMPORT_SOURCES, lotteryCounts } from "@/lib/lottery/store";
+import { ARCHIVE_GAMES, archiveSettingKey } from "@/lib/lottery/countries";
+import { getSettingValues } from "@/lib/settings";
 import { passes, verifyGame, type Verification } from "@/lib/lottery/verify";
+import { saveArchiveSwitches } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +30,7 @@ const SHOWN_GAMES = [...GAMES, ...MALAYSIA_GAMES];
 const isMalaysia = (code: string): boolean => MALAYSIA_GAMES.some((g) => g.code === code);
 const isMagnumReport = (r: Verification | MagnumVerification): r is MagnumVerification => "numberNotes" in r;
 
-type Props = { searchParams: Promise<{ verify?: string; set?: string }> };
+type Props = { searchParams: Promise<{ verify?: string; set?: string; archiveSaved?: string; archiveError?: string }> };
 
 async function runVerification(code: "sg_toto" | "sg_4d" | "th_glo", set: "official" | "archive"): Promise<Verification> {
   const rows = [];
@@ -57,7 +61,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
     const name = tr(t, `app.lottery.games.${code}`, fallback);
     return code === "my_magnum_powerball" ? L("powerballEnded", "{name} (ended 2018)", { name }) : name;
   };
-  const { verify, set } = await searchParams;
+  const { verify, set, archiveSaved, archiveError } = await searchParams;
   const archive = set === "archive";
   const verifyCode = GAMES.find((g) => g.code === verify)?.code as "sg_toto" | "sg_4d" | "th_glo" | undefined;
   const magnumCode = MALAYSIA_GAMES.find((g) => g.code === verify)?.code;
@@ -71,7 +75,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
   const importLabels = {
     game: il("game", "Game"), source: il("source", "Source of the file"), sourceOfficial: il("sourceOfficial", "Official (GLO)"),
     sourceHuay: il("sourceHuay", "Third-party archive (huayreview.net)"), file: il("file", "CSV file"),
-    archiveNote: il("archiveNote", "Saved as third-party archive: kept apart from official GLO draws and not shown on the site or in statistics."),
+    archiveNote: il("archiveNote", "Saved as third-party archive: kept apart from official GLO draws. It is shown on the site and in statistics only while its archive switch is on."),
     switchLabel: il("switchLabel", "Check only, do not save"), checkOnlyOn: il("checkOnlyOn", "Check only: nothing is saved"),
     checkOnlyOff: il("checkOnlyOff", "Save valid draws to the database"), btnCheck: il("btnCheck", "Check file"), btnImport: il("btnImport", "Import file"),
     errNotAllowed: il("errNotAllowed", "You are not allowed to import data. Sign in again."),
@@ -86,6 +90,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
   };
   const counts = await lotteryCounts().catch(() => []);
   const byCode = new Map(counts.map((c) => [c.code, c]));
+  const settingValues = await getSettingValues();
   return (
     <div className="stack">
       <h1>{L("title", "Lottery data")}</h1>
@@ -123,6 +128,38 @@ export default async function LotteryDataPage({ searchParams }: Props) {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="panel stack" id="archive">
+        <h2>{L("archive.title", "Third-party archive")}</h2>
+        <p className="muted">{L("archive.intro", "Archive draws are stored apart from the official draws and are never changed. Switch one on to add its draws to that game's pages, search and statistics. Switch it off to take them out again.")}</p>
+        {archiveSaved !== undefined ? <div className="notice good" role="status">{L("archive.saved", "Saved.")}</div> : null}
+        {archiveError ? <div className="notice bad" role="alert">{archiveError}</div> : null}
+        <form action={saveArchiveSwitches} className="stack">
+          <div className="switchgrid">
+            {ARCHIVE_GAMES.map((code) => {
+              const key = archiveSettingKey(code);
+              const on = settingValues[key] === "1";
+              const name = gameName(code, SHOWN_GAMES.find((g) => g.code === code)?.name ?? code);
+              return (
+                <section key={code} className="panel switchbox">
+                  <div>
+                    <div className="muted">{IMPORT_SOURCES.huayreview?.label}</div>
+                    <h3>{name}</h3>
+                  </div>
+                  <div className="muted">{L("archive.count", "{n} archive draw(s) stored.", { n: (byCode.get(code)?.archive ?? 0).toLocaleString("en-US") })}</div>
+                  <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+                    <span className={on ? "badge good" : "badge warn"}>{on ? L("archive.on", "Combined with official draws") : L("archive.off", "Kept apart")}</span>
+                    <Toggle name={key} label={L("archive.toggle", "Combine the {name} archive with the official draws", { name })} defaultChecked={on} />
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+          <div className="row">
+            <button type="submit" className="btn primary">{L("archive.save", "Save")}</button>
+          </div>
+        </form>
       </section>
 
       {report ? (

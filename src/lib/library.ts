@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { fromDbTime } from "@/lib/time";
-import { SERIES_PAGES } from "@/lib/seriesConfig";
+import { EIA_FUTURES_SERIES, SERIES_PAGES } from "@/lib/seriesConfig";
 
 export type LibraryEntry = {
   /** Official page for this exact series, when we have one. */
@@ -47,7 +47,8 @@ export async function getLibrary(): Promise<LibraryEntry[]> {
     GROUP BY se.id, so.id
     ORDER BY so.name, se.name
   `);
-  return (rows as unknown as Row[]).map((r) => ({
+  // Research-only series (EIA futures) are licensed for private use and are never shown publicly.
+  return (rows as unknown as Row[]).filter((r) => !(r.seriesCode in EIA_FUTURES_SERIES)).map((r) => ({
     ...r,
     seriesUrl: SERIES_PAGES[r.seriesCode] ?? null,
     lastCollectedAt: r.lastCollectedAt ? fromDbTime(r.lastCollectedAt) : null,

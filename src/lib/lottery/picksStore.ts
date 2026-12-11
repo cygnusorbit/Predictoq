@@ -4,6 +4,8 @@ import { lotteryDraws, lotteryGames, lotteryPickSets, lotteryResults } from "@/l
 import { generateTotoSets, upcomingTotoDates } from "@/lib/lottery/picks";
 import { matchedCount, parsePickNumbers } from "@/lib/lottery/view";
 import { toDbTime } from "@/lib/time";
+import { archiveSettingKey, countedStatuses, DRAW_STATUS } from "@/lib/lottery/countries";
+import { getSettingValues } from "@/lib/settings";
 
 async function totoGameId(): Promise<number> {
   const [g] = await getDb().select().from(lotteryGames).where(eq(lotteryGames.code, "sg_toto"));
@@ -11,11 +13,13 @@ async function totoGameId(): Promise<number> {
   return g.id;
 }
 
-/** Main numbers of every stored TOTO draw, oldest first. */
+/** Main numbers of every counted TOTO draw (same rule as the pages), oldest first. */
 export async function getTotoHistory(): Promise<number[][]> {
   const db = getDb();
   const gid = await totoGameId();
-  const draws = await db.select().from(lotteryDraws).where(eq(lotteryDraws.gameId, gid)).orderBy(asc(lotteryDraws.drawDate), asc(lotteryDraws.id));
+  const settings = await getSettingValues();
+  const statuses = countedStatuses("sg_toto", settings[archiveSettingKey("sg_toto")]);
+  const draws = await db.select().from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryDraws.status, statuses))).orderBy(asc(lotteryDraws.drawDate), asc(lotteryDraws.id));
   if (draws.length === 0) return [];
   const rows = await db
     .select()
@@ -62,7 +66,8 @@ export async function scoreTotoPicks(now: Date = new Date()): Promise<number> {
   const open = await db.select().from(lotteryPickSets).where(and(eq(lotteryPickSets.gameId, gid), isNull(lotteryPickSets.matched)));
   if (open.length === 0) return 0;
   const dates = [...new Set(open.map((p) => p.targetDate))];
-  const draws = await db.select().from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), inArray(lotteryDraws.drawDate, dates)));
+  // A locked list is scored only against an official result.
+  const draws = await db.select().from(lotteryDraws).where(and(eq(lotteryDraws.gameId, gid), eq(lotteryDraws.status, DRAW_STATUS.official), inArray(lotteryDraws.drawDate, dates)));
   if (draws.length === 0) return 0;
   const rows = await db
     .select()
