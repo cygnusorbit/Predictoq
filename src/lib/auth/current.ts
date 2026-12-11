@@ -27,7 +27,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     if (!sessionCurrent(session.v, row.sessionVersion)) return null;
     // A kept sign-in follows the admin's current "Keep me signed in" settings.
     if (session.rem && !keptSessionAllowed(await getSettingValues(), session.exp, Date.now())) return null;
-    return { id: row.id, email: row.email, name: row.name, role: row.role, totpEnabled: row.totpEnabled === 1 && !!row.totpSecret };
+    return { id: row.id, email: row.email ?? "", name: row.name, role: row.role, totpEnabled: row.totpEnabled === 1 && !!row.totpSecret };
   } catch {
     return null;
   }

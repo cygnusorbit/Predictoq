@@ -2,6 +2,7 @@ import { asc } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { requirePermission } from "@/lib/auth/current";
+import { auditName } from "@/lib/auth/memberRules";
 import { can, ROLES } from "@/lib/auth/roles";
 import { getT } from "@/lib/t";
 import { tr } from "@/lib/adminT";
@@ -44,13 +45,13 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             <tbody>
               {rows.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.email}</td>
+                  <td>{auditName(u)}</td>
                   <td>{u.name}</td>
                   <td>
                     {manage && u.id !== me.id && u.role !== "customer" ? (
                       <form action={changeRole} className="row">
                         <input type="hidden" name="id" value={u.id} />
-                        <select name="role" defaultValue={u.role} className="input" aria-label={tr(t, "admin.users.roleFor", "Role for {email}", { email: u.email })}>
+                        <select name="role" defaultValue={u.role} className="input" aria-label={tr(t, "admin.users.roleFor", "Role for {email}", { email: auditName(u) })}>
                           {TEAM_ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
                         </select>
                         <button type="submit" className="btn">{tr(t, "admin.users.save", "Save")}</button>
@@ -86,7 +87,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       {u.id !== me.id && u.role !== "customer" ? (
                         <form action={signOutUser}>
                           <input type="hidden" name="id" value={u.id} />
-                          <button type="submit" className="btn" aria-label={tr(t, "admin.users.signOutFor", "Sign out {email} on every device", { email: u.email })}>{tr(t, "admin.users.signOut", "Sign out")}</button>
+                          <button type="submit" className="btn" aria-label={tr(t, "admin.users.signOutFor", "Sign out {email} on every device", { email: auditName(u) })}>{tr(t, "admin.users.signOut", "Sign out")}</button>
                         </form>
                       ) : null}
                     </td>

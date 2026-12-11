@@ -22,11 +22,14 @@ type Props = {
   showLang: boolean;
   showLottery?: boolean;
   showAdmin?: boolean;
+  /** Side menu and phone tab bar (Settings > Site > "Main menu shows to"). */
+  showMenu?: boolean;
+  member?: { name: string } | null;
 };
 
 const TICKER_CODES = ["WTI_SPOT", "HENRY_HUB_SPOT", "ILLINOIS_CORN_CASH_CHICAGO", "CRUDE_STOCKS_US", "NATGAS_STORAGE_L48"];
 
-export function Shell({ children, ticker, notes = [], tickerScroll = false, tickerSeconds = 40, brand, t, locale, showLang, showLottery = false, showAdmin = false }: Props) {
+export function Shell({ children, ticker, notes = [], tickerScroll = false, tickerSeconds = 40, brand, t, locale, showLang, showLottery = false, showAdmin = false, showMenu = true, member = null }: Props) {
   const items = TICKER_CODES.map((c) => ticker.find((r) => r.code === c)).filter((r): r is MarketRow => r !== undefined && r.last !== null);
   const tickerItems = items.map((r) => {
     const ch = formatChange(r.changePct);
@@ -60,7 +63,7 @@ export function Shell({ children, ticker, notes = [], tickerScroll = false, tick
         <span className="grow" />
         {showLang ? <LangSwitch locale={locale} label={t("app.lang.label")} /> : null}
         {showAdmin ? <NavLink href="/admin">{t("app.nav.admin")}</NavLink> : null}
-        <NavLink href="/login">{t("app.nav.account")}</NavLink>
+        {member ? <NavLink href="/account">{member.name || t("app.nav.account")}</NavLink> : <NavLink href="/login">{t("app.nav.signIn")}</NavLink>}
       </header>
       {items.length > 0 ? (
         <div className={tickerScroll ? "ticker scrolling" : "ticker"} aria-label="Key numbers" style={tickerScroll ? ({ "--ticker-seconds": `${tickerSeconds}s` } as CSSProperties) : undefined}>
@@ -74,27 +77,31 @@ export function Shell({ children, ticker, notes = [], tickerScroll = false, tick
           )}
         </div>
       ) : null}
-      <div className="layout">
-        <aside className="sidebar">
-          <nav className="sidenav" aria-label="Sections">
-            <NavLink href="/" exact>{t("app.nav.home")}</NavLink>
-            <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
-            <NavLink href="/library">{t("app.nav.library")}</NavLink>
-            {showLottery ? <NavLink href="/lottery">{t("app.nav.lottery")}</NavLink> : null}
-          </nav>
-        </aside>
+      <div className={showMenu ? "layout" : "layout nomenu"}>
+        {showMenu ? (
+          <aside className="sidebar">
+            <nav className="sidenav" aria-label="Sections">
+              <NavLink href="/" exact>{t("app.nav.home")}</NavLink>
+              <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
+              <NavLink href="/library">{t("app.nav.library")}</NavLink>
+              {showLottery ? <NavLink href="/lottery">{t("app.nav.lottery")}</NavLink> : null}
+            </nav>
+          </aside>
+        ) : null}
         <main className="main">
           {children}
           <p className="footer">{t("app.disclaimer")}</p>
         </main>
       </div>
-      <nav className="tabbar" aria-label="Tabs">
-        <NavLink href="/" exact><HomeIcon />{t("app.nav.home")}</NavLink>
-        <NavLink href="/markets"><ChartIcon />{t("app.nav.markets")}</NavLink>
-        <NavLink href="/library"><BookIcon />{t("app.nav.library")}</NavLink>
-        {showLottery ? <NavLink href="/lottery"><TicketIcon />{t("app.nav.lottery")}</NavLink> : null}
-        <NavLink href="/login"><UserIcon />{t("app.nav.account")}</NavLink>
-      </nav>
+      {showMenu ? (
+        <nav className="tabbar" aria-label="Tabs">
+          <NavLink href="/" exact><HomeIcon />{t("app.nav.home")}</NavLink>
+          <NavLink href="/markets"><ChartIcon />{t("app.nav.markets")}</NavLink>
+          <NavLink href="/library"><BookIcon />{t("app.nav.library")}</NavLink>
+          {showLottery ? <NavLink href="/lottery"><TicketIcon />{t("app.nav.lottery")}</NavLink> : null}
+          {member ? <NavLink href="/account"><UserIcon />{t("app.nav.account")}</NavLink> : <NavLink href="/login"><UserIcon />{t("app.nav.signIn")}</NavLink>}
+        </nav>
+      ) : null}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { ALL_GAMES, ARCHIVE_GAMES, archiveSettingKey, gameSettingKey } from "@/lib/lottery/countries";
 import { COLOR_TOKENS } from "@/lib/theme";
+import { MENU_AUDIENCES } from "@/lib/auth/memberRules";
 
 export type SettingDef = {
   key: string;
@@ -49,6 +50,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "site.tickerScroll", group: "Site", label: "Ticker scrolls", description: "Makes the ticker strip scroll slowly from right to left. It pauses when the pointer is over it, and stays still for visitors whose device asks for reduced motion.", kind: "bool", factory: "1" },
   { key: "site.tickerSeconds", group: "Site", label: "Ticker loop time", description: "Seconds the ticker takes to scroll once through all its numbers. A bigger number is slower.", kind: "number", factory: "40", min: 10, max: 300, unit: "seconds" },
   { key: "site.tickerTips", group: "Site", label: "Ticker tips and updates", description: "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Admin, Ticker.", kind: "bool", factory: "1" },
+  { key: "site.menuAudience", group: "Site", label: "Main menu shows to", description: "Who sees the side menu and the phone tab bar. Signed-in only: visitors see the top bar with Sign in and the page they opened. Hiding the menu does not lock any page; every page can still be opened by its address.", kind: "choice", factory: "members", options: [...MENU_AUDIENCES] },
   { key: "modules.markets", group: "Market pages", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
   { key: "modules.library", group: "Market pages", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
   { key: "site.sparklines", group: "Market pages", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
@@ -103,6 +105,7 @@ export const SETTING_DEFS: SettingDef[] = [
   ),
   { key: "theme.mode", group: "Theme", label: "Default color mode", description: "The look new visitors get.", kind: "choice", factory: "dark", options: ["dark", "light"] },
   { key: "theme.logoMaxKb", group: "Theme", label: "Largest logo file", description: "Uploads above this size are refused.", kind: "number", factory: "200", min: 20, max: 900, unit: "KB" },
+  { key: "customer.sessionDays", group: "Customer login", label: "Customer sign-in lasts", description: "Days before a signed-in customer has to sign in again.", kind: "number", factory: "30", min: 1, max: 365, unit: "days" },
   { key: "login.telegram", group: "Customer login", label: "Telegram login", description: "Let customers sign in with Telegram.", kind: "bool", factory: "0", note: "Not connected yet" },
   { key: "login.line", group: "Customer login", label: "LINE login", description: "Let customers sign in with LINE.", kind: "bool", factory: "0", note: "Not connected yet" },
   { key: "login.google", group: "Customer login", label: "Google login", description: "Let customers sign in with Google.", kind: "bool", factory: "0", note: "Not connected yet" },

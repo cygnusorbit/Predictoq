@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.34
+Stable tag: 0.0.35
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,15 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.35 =
+* BEFORE PUSHING: run the migration on the live database first (bash .patch-backups/migrate-live.sh). Migration drizzle/0007_customer_accounts.sql adds the tables user_identities and consents and makes users.email optional (its unique key stays). The 0.0.34 code works with it, so migrating first is safe. Without it a customer sign-in on live fails.
+* Main menu (side menu and phone tab bar) shows to signed-in people only. New setting Settings > General > Site > "Main menu shows to": Everyone / Signed-in only (default Signed-in only). Visitors see the top bar with "Sign in" and the page they opened. Hiding the menu does not lock any page.
+* Customer accounts: own sign-in cookie pq_member (signed with its own key, carries the session version). New page /account with Sign out and Sign out all devices. A team member signed in to /admin counts as signed in on the public site, and the top bar shows their name.
+* Sign-in page: already signed in goes straight on; "next" address kept (only paths on this site). Test sign-in form for localhost only, never in a production build (checked on the server), until Telegram and Google sign-in exist (Phase A2).
+* New setting Settings > General > Customer login > "Customer sign-in lasts" (customer.sessionDays, default 30 days, 1 to 365).
+* Users without an email show as member:<id> on the Users page and in the audit log (one helper, auditName). Team members still show by email.
+* New: src/lib/auth/member.ts (getCurrentMember, requireMember, startMemberSession), src/lib/auth/memberRules.ts (pure rules, tested), src/app/(site)/account/. English and Thai texts (Thai is a draft).
 
 = 0.0.34 =
 * Phones: links and buttons reach the 44px tap size (logo, Admin and Account in the top bar, lottery breadcrumbs, "Team sign-in", "Source:" links, clickable prize numbers). The source "i" icon keeps its small circle and gets an invisible 44px tap area (it was stretched into a pill before).

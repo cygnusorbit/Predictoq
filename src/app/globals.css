@@ -87,6 +87,8 @@ code { overflow-wrap: anywhere; }
 }
 .sidenav { display: flex; flex-direction: column; gap: 2px; }
 .main { flex: 1 1 auto; min-width: 0; padding: var(--sp-4) var(--sp-4) calc(var(--tabbar-h) + var(--sp-5)); }
+/* Main menu hidden (Settings > Site > "Main menu shows to"): no phone tab bar to leave room for. */
+.layout.nomenu .main { padding-bottom: var(--sp-5); }
 .footer { margin-top: var(--sp-6); color: var(--text-muted); font-size: var(--fs-sm); }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;

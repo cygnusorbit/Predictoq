@@ -76,7 +76,8 @@ export const dataFlags = mysqlTable("data_flags", {
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
-  email: varchar("email", { length: 200 }).notNull().unique(),
+  // Optional since 0.0.35: a customer who signs in with Telegram has no email. Team accounts always have one.
+  email: varchar("email", { length: 200 }).unique(),
   name: varchar("name", { length: 120 }).notNull().default(""),
   role: varchar("role", { length: 20 }).notNull().default("customer"),
   status: varchar("status", { length: 20 }).notNull().default("active"),
@@ -92,6 +93,32 @@ export const users = mysqlTable("users", {
   // Goes up by one to end every session of this user on every device ("Sign out all devices", suspend, two-step reset).
   sessionVersion: int("session_version").notNull().default(0),
 });
+
+/** Sign-in accounts linked to a user, one row per provider account (Telegram, Google, LINE and so on; "dev" is the localhost test sign-in). */
+export const userIdentities = mysqlTable(
+  "user_identities",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    provider: varchar("provider", { length: 20 }).notNull(),
+    providerUserId: varchar("provider_user_id", { length: 200 }).notNull(),
+    linkedAt: datetime("linked_at", { mode: "string" }).notNull(),
+  },
+  (t) => [uniqueIndex("uniq_identity").on(t.provider, t.providerUserId), index("idx_identity_user").on(t.userId)],
+);
+
+/** Terms, disclaimer and age confirmations: which version a user accepted and when. Insert-only (filled from Phase A2). */
+export const consents = mysqlTable(
+  "consents",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    document: varchar("document", { length: 30 }).notNull(),
+    version: varchar("version", { length: 20 }).notNull(),
+    acceptedAt: datetime("accepted_at", { mode: "string" }).notNull(),
+  },
+  (t) => [index("idx_consent_user").on(t.userId)],
+);
 
 export const settings = mysqlTable("settings", {
   settingKey: varchar("setting_key", { length: 100 }).primaryKey(),

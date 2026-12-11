@@ -9,6 +9,7 @@ import { writeAudit } from "@/lib/audit";
 import { getCurrentUser } from "@/lib/auth/current";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createLimiter } from "@/lib/auth/rateLimit";
+import { auditName } from "@/lib/auth/memberRules";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
 import { SESSION_COOKIE, readSecret } from "@/lib/auth/session";
 import { clearPending, setPending, startSession } from "@/lib/auth/sessionCookie";
@@ -46,7 +47,7 @@ export async function signIn(formData: FormData): Promise<void> {
 
   await clearPending();
   const started = await startSession(row.id, secret, { remember, version: row.sessionVersion });
-  await writeAudit(row.email, "login", "", loginDetail(started.remembered, started.minutes));
+  await writeAudit(auditName(row), "login", "", loginDetail(started.remembered, started.minutes));
   redirect("/admin");
 }
 

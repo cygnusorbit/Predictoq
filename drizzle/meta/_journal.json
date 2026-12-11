@@ -50,6 +50,13 @@
       "when": 1796966687469,
       "tag": "0006_session_version",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796976161782,
+      "tag": "0007_customer_accounts",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,7 @@
       "markets": "Markets",
       "library": "Data Library",
       "account": "Account",
+      "signIn": "Sign in",
       "admin": "Admin",
       "lottery": "Lottery"
     },
@@ -68,7 +69,27 @@
       "notConnected": "Not connected yet",
       "team": "Team sign-in",
       "continueWith": "Continue with {name}",
-      "onNeedsSetup": "On, needs setup"
+      "onNeedsSetup": "On, needs setup",
+      "signedOutAll": "You are signed out on every device.",
+      "devTitle": "Test sign-in (this computer only)",
+      "devHelp": "Only on localhost while developing. It never shows on the live site. Type a short name: the same name always signs in to the same test account.",
+      "devName": "Test name",
+      "devSubmit": "Sign in for testing",
+      "devNameError": "Use at least 2 letters or digits.",
+      "devBlocked": "This test account is suspended."
+    },
+    "account": {
+      "title": "Your account",
+      "name": "Name",
+      "type": "Account type",
+      "typeMember": "Member",
+      "typeTeam": "Team member",
+      "teamNote": "You are signed in with your team account.",
+      "teamProfile": "Open your team profile",
+      "signOut": "Sign out",
+      "devicesTitle": "Signed-in devices",
+      "devicesHelp": "Ends every sign-in on every device and browser, this one included. Use it when a device is lost or you signed in on a shared computer.",
+      "signOutAll": "Sign out all devices"
     },
     "off": {
       "title": "This page is switched off",
@@ -701,6 +722,18 @@
       "admin_rememberDays": {
         "label": "Keep me signed in for",
         "help": "How long a sign-in lasts when \"Keep me signed in\" is on. Lowering it also shortens sign-ins already kept. \"Sign out all devices\" on the Profile page ends them early."
+      },
+      "site_menuAudience": {
+        "label": "Main menu shows to",
+        "help": "Who sees the side menu and the phone tab bar. Signed-in only: visitors see the top bar with Sign in and the page they opened. Hiding the menu does not lock any page; every page can still be opened by its address.",
+        "options": {
+          "everyone": "Everyone",
+          "members": "Signed-in only"
+        }
+      },
+      "customer_sessionDays": {
+        "label": "Customer sign-in lasts",
+        "help": "Days before a signed-in customer has to sign in again."
       }
     },
     "settingsGroup": {

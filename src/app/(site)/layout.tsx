@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Shell } from "@/components/Shell";
-import { getCurrentUser } from "@/lib/auth/current";
+import { getCurrentMember } from "@/lib/auth/member";
+import { menuVisible } from "@/lib/auth/memberRules";
 import { getBrand } from "@/lib/brand";
 import { gameAccessAll } from "@/lib/lottery/access";
 import { getMarketRows } from "@/lib/marketData";
@@ -24,7 +25,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     );
   }
   const ticker = s["site.ticker"] === "1" ? await getMarketRows() : [];
-  const showAdmin = (await getCurrentUser()) !== null;
+  const member = await getCurrentMember();
+  // A team member signed in to /admin counts as signed in here too.
+  const showAdmin = member?.kind === "team";
+  const showMenu = menuVisible(s["site.menuAudience"], member !== null);
   const gameSwitch = await gameAccessAll();
   const notes =
     s["site.tickerScroll"] === "1" && s["site.tickerTips"] === "1"
@@ -38,7 +42,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         })
       : [];
   return (
-    <Shell ticker={ticker} notes={notes} tickerScroll={s["site.tickerScroll"] === "1"} tickerSeconds={Number(s["site.tickerSeconds"]) || 40} brand={brand} t={t} locale={locale} showLang={s["lang.th"] === "1"} showLottery={s["modules.lottery"] === "1" || showAdmin} showAdmin={showAdmin}>
+    <Shell ticker={ticker} notes={notes} tickerScroll={s["site.tickerScroll"] === "1"} tickerSeconds={Number(s["site.tickerSeconds"]) || 40} brand={brand} t={t} locale={locale} showLang={s["lang.th"] === "1"} showLottery={s["modules.lottery"] === "1" || showAdmin} showAdmin={showAdmin} showMenu={showMenu} member={member ? { name: member.name } : null}>
       {children}
     </Shell>
   );

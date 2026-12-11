@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { createLimiter } from "@/lib/auth/rateLimit";
+import { auditName } from "@/lib/auth/memberRules";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
 import { readSecret } from "@/lib/auth/session";
 import { clearPending, readPending, startSession } from "@/lib/auth/sessionCookie";
@@ -31,7 +32,7 @@ export async function verifyCode(formData: FormData): Promise<void> {
 
   const factor = evaluateFactor(row, String(formData.get("code") ?? ""), secret);
   if (!factor) {
-    await writeAudit(row.email, "login_2fa_failed");
+    await writeAudit(auditName(row), "login_2fa_failed");
     redirect("/admin/login/verify?error=bad");
   }
 
@@ -39,11 +40,11 @@ export async function verifyCode(formData: FormData): Promise<void> {
     await getDb().update(users).set({ totpLastStep: factor.step }).where(eq(users.id, row.id));
   } else {
     await getDb().update(users).set({ recoveryHashes: JSON.stringify(factor.hashes) }).where(eq(users.id, row.id));
-    await writeAudit(row.email, "login_recovery_used", "", `${factor.hashes.length} left`);
+    await writeAudit(auditName(row), "login_recovery_used", "", `${factor.hashes.length} left`);
   }
   await clearPending();
   const started = await startSession(row.id, secret, { remember, version: row.sessionVersion });
-  await writeAudit(row.email, "login", "", loginDetail(started.remembered, started.minutes));
+  await writeAudit(auditName(row), "login", "", loginDetail(started.remembered, started.minutes));
   redirect("/admin");
 }
 

@@ -8,6 +8,7 @@ import { users } from "@/lib/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { hashPassword } from "@/lib/auth/password";
+import { auditName } from "@/lib/auth/memberRules";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
 import { endAllSessions } from "@/lib/auth/sessionVersion";
 import { toDbTime } from "@/lib/time";
@@ -64,7 +65,7 @@ export async function changeRole(formData: FormData): Promise<void> {
   if (!target) done("invalid");
   if (target.role === "owner" && role !== "owner" && !(await otherOwnerExists(id))) done("lastowner");
   await getDb().update(users).set({ role }).where(eq(users.id, id));
-  await writeAudit(actor.email, "role_change", target.email, `${target.role} -> ${role}`);
+  await writeAudit(actor.email, "role_change", auditName(target), `${target.role} -> ${role}`);
   done("saved");
 }
 
@@ -77,7 +78,7 @@ export async function resetTwoStep(formData: FormData): Promise<void> {
   if (!target) done("invalid");
   // A reset is account recovery: end the member's sessions too, so only the new setup is trusted.
   await getDb().update(users).set({ totpEnabled: 0, totpSecret: null, totpLastStep: null, recoveryHashes: null, sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, id));
-  await writeAudit(actor.email, "2fa_reset", target.email);
+  await writeAudit(actor.email, "2fa_reset", auditName(target));
   done("reset");
 }
 
@@ -92,7 +93,7 @@ export async function setStatus(formData: FormData): Promise<void> {
   if (target.role === "owner" && status === "suspended" && !(await otherOwnerExists(id))) done("lastowner");
   // Suspending also ends their sessions, so activating them again does not bring old sign-ins back.
   await getDb().update(users).set(status === "suspended" ? { status, sessionVersion: sql`${users.sessionVersion} + 1` } : { status }).where(eq(users.id, id));
-  await writeAudit(actor.email, "status_change", target.email, `${target.status} -> ${status}`);
+  await writeAudit(actor.email, "status_change", auditName(target), `${target.status} -> ${status}`);
   done("saved");
 }
 
@@ -105,6 +106,6 @@ export async function signOutUser(formData: FormData): Promise<void> {
   const [target] = await getDb().select().from(users).where(eq(users.id, id)).limit(1);
   if (!target) done("invalid");
   await endAllSessions(id);
-  await writeAudit(actor.email, "sessions_ended", target.email);
+  await writeAudit(actor.email, "sessions_ended", auditName(target));
   done("signedout");
 }

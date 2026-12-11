@@ -16,7 +16,7 @@ function pendingKey(secret: string): string {
   return `${secret}:two-step-pending`;
 }
 
-function cookieOptions(maxAgeSeconds: number) {
+export function cookieOptions(maxAgeSeconds: number) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
