@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categorisedDefs, categoryOf, findDef, GROUP_CATEGORY, groupSlug, groupedDefs, HIDDEN_GROUPS } from "@/lib/settingsDefs";
 import { pickSection } from "@/lib/settingsNav";
-import { PAGE_SECTIONS, SECTION_ORDER, sectionsFor, settingsSections } from "@/lib/settingsSections";
+import { PAGE_SECTIONS, SECTION_ORDER, SECTION_PARENT, sectionsFor, settingsSections } from "@/lib/settingsSections";
 
 describe("settings tabs", () => {
   it("makes URL-safe tab names", () => {
@@ -53,13 +53,14 @@ describe("settings sections and pages", () => {
   });
   it("puts the moved pages where the owner asked", () => {
     const inTab = (c: string) => settingsSections().filter((s) => s.category === c).map((s) => s.slug);
-    expect(inTab("general")).toEqual(["site", "team-sign-in", "users", "security", "audit-log", "languages", "theme", "fonts", "customer-login", "members-only", "my-dashboard", "pages"]);
+    expect(inTab("general")).toEqual(["site", "team-sign-in", "team-members", "add-team-member", "customer-login", "members-only", "security", "audit-log", "languages", "theme", "fonts", "my-dashboard", "pages"]);
     expect(inTab("markets")).toEqual(["market-pages", "alerts-and-accuracy"]);
     expect(inTab("lottery")).toEqual(["lottery-pages", "lottery-games", "lottery-results", "lottery-picks", "lottery-data"]);
   });
   it("shows each member only the sections their role may open", () => {
     expect(slugs("owner")).toEqual(settingsSections().map((s) => s.slug));
-    expect(slugs("support")).toEqual(["users", "security"]);
+    expect(slugs("support")).toEqual(["team-members", "security"]);
+    expect(slugs("admin")).not.toContain("add-team-member");
     expect(slugs("analyst")).toEqual(["security", "audit-log"]);
     expect(slugs("publisher")).toEqual(["security"]);
     expect(slugs("customer")).toEqual([]);
@@ -69,7 +70,7 @@ describe("settings sections and pages", () => {
   });
   it("opens the asked section, old one-group links and the moved pages", () => {
     const all = settingsSections();
-    const open = (path: string, tab: string | null, section: string | null) => pickSection(all, path, tab, section)?.slug;
+    const open = (path: string, tab: string | null, section: string | null, view: string | null = null) => pickSection(all, path, tab, section, view)?.slug;
     expect(open("/admin/settings", "general", "fonts")).toBe("fonts");
     expect(open("/admin/settings", "lottery", null)).toBe("lottery-pages");
     expect(open("/admin/settings", "markets", "no-such")).toBe("market-pages");
@@ -78,5 +79,14 @@ describe("settings sections and pages", () => {
     expect(open("/admin/settings", "languages", null)).toBe("languages");
     expect(open("/admin/settings/theme", null, null)).toBe("theme");
     expect(open("/admin/settings/lottery-data", null, null)).toBe("lottery-data");
+    expect(open("/admin/settings/users", null, null)).toBe("team-members");
+    expect(open("/admin/settings/users", null, null, "add")).toBe("add-team-member");
+    expect(open("/admin/settings/users", null, null, "no-such")).toBe("team-members");
+    expect(open("/admin/settings", "general", "customer-login")).toBe("customer-login");
+    expect(open("/admin/settings", "general", "users")).toBe("team-members");
+  });
+  it("groups Team members, Add team member, Customer login and Members only under Users", () => {
+    expect(settingsSections().filter((s) => s.parent === "users").map((s) => s.slug)).toEqual(["team-members", "add-team-member", "customer-login", "members-only"]);
+    for (const slug of Object.keys(SECTION_PARENT)) expect(settingsSections().map((s) => s.slug)).toContain(slug);
   });
 });

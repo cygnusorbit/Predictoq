@@ -1098,6 +1098,7 @@
       "off": "off",
       "reset": "Reset",
       "addTitle": "Add team member",
+      "membersTitle": "Team members",
       "tempPassword": "Temporary password (12+ characters)",
       "add": "Add",
       "signOut": "Sign out",

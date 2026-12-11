@@ -15,9 +15,10 @@ import { toDbTime } from "@/lib/time";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function done(code: string): never {
+/** Back to the Users page with a message; `view` keeps the add form open after a failed add. */
+function done(code: string, view?: "add"): never {
   revalidatePath("/admin/settings/users");
-  redirect(`/admin/settings/users?msg=${code}`);
+  redirect(`/admin/settings/users?${view ? `view=${view}&` : ""}msg=${code}`);
 }
 
 /** True when at least one other active owner exists besides `exceptId`. */
@@ -36,9 +37,9 @@ export async function createUser(formData: FormData): Promise<void> {
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
   const role = String(formData.get("role") ?? "");
   const password = String(formData.get("password") ?? "");
-  if (!EMAIL.test(email) || email.length > 200) done("invalid");
-  if (!isRole(role) || !isTeamRole(role)) done("invalid");
-  if (password.length < 12) done("shortpw");
+  if (!EMAIL.test(email) || email.length > 200) done("invalid", "add");
+  if (!isRole(role) || !isTeamRole(role)) done("invalid", "add");
+  if (password.length < 12) done("shortpw", "add");
   try {
     await getDb().insert(users).values({
       email,
@@ -49,7 +50,7 @@ export async function createUser(formData: FormData): Promise<void> {
       createdAt: toDbTime(new Date().toISOString()),
     });
   } catch {
-    done("exists");
+    done("exists", "add");
   }
   await writeAudit(actor.email, "user_create", email, `role=${role}`);
   done("created");

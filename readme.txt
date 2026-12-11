@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.36
+Stable tag: 0.0.37
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,9 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.37 =
+* Settings > Users has its own tabs: Team members, Add team member, Customer login, Members only. Customer login and Members only moved out of the General row; the add form is its own tab (/admin/settings/users?view=add) and a failed add returns to it with its message. No migration.
 
 = 0.0.36 =
 * BEFORE PUSHING: run npm install (new dependency @puckeditor/core 0.24.2, MIT), then the migrations on the live database (bash .patch-backups/migrate-live.sh). Migrations 0008 to 0014 (site builder, menus, my_numbers, favorites and dashboard_layouts, blog columns, media, scheduled publishing) only add tables, columns and an index, so the 0.0.35 code keeps working; migrating first is safe. Without them the new pages fail on live.

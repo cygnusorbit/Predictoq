@@ -1,4 +1,5 @@
 import { asc } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { requirePermission } from "@/lib/auth/current";
@@ -24,20 +25,24 @@ const MESSAGES: Record<string, { text: string; bad: boolean }> = {
 
 const TEAM_ROLES = ROLES.filter((r) => r !== "customer");
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ msg?: string; view?: string }> }) {
   const me = await requirePermission("users.view");
-  const { msg } = await searchParams;
+  const { msg, view } = await searchParams;
   const t = await getT();
   const roleName = (r: string): string => tr(t, `admin.users.role.${r}`, r);
   const statusName = (s: string): string => tr(t, `admin.users.statusValue.${s}`, s);
   const found = msg ? MESSAGES[msg] : undefined;
   const flash = found && msg ? { ...found, text: tr(t, `admin.users.msg.${msg}`, found.text) } : undefined;
   const manage = can(me.role, "users.manage");
+  // ?view=add is the "Add team member" tab; only members who may add people get it.
+  if (view === "add" && !manage) redirect("/admin/settings/users");
+  const adding = view === "add";
   const rows = await getDb().select().from(users).orderBy(asc(users.id)).catch((): (typeof users.$inferSelect)[] => []);
   return (
     <div className="stack">
-      <h2>{tr(t, "admin.users.title", "Users")}</h2>
+      <h2>{adding ? tr(t, "admin.users.addTitle", "Add team member") : tr(t, "admin.users.membersTitle", "Team members")}</h2>
       {flash ? <div className={`notice ${flash.bad ? "bad" : "good"}`} role="status">{flash.text}</div> : null}
+      {adding ? null : (
       <section className="panel">
         <div className="tablewrap">
           <table className="table">
@@ -98,9 +103,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           </table>
         </div>
       </section>
-      {manage ? (
+      )}
+      {adding ? (
         <section className="panel">
-          <h3>{tr(t, "admin.users.addTitle", "Add team member")}</h3>
           <form action={createUser} className="stack" style={{ maxWidth: 420 }}>
             <div className="field"><label htmlFor="n-email">{tr(t, "admin.users.col.email", "Email")}</label><input id="n-email" name="email" type="email" className="input" required /></div>
             <div className="field"><label htmlFor="n-name">{tr(t, "admin.users.col.name", "Name")}</label><input id="n-name" name="name" className="input" /></div>
