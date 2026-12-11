@@ -11,7 +11,7 @@ import { findDef, validateSetting } from "@/lib/settingsDefs";
 import { defLabel } from "@/lib/settingsText";
 import { getT } from "@/lib/t";
 
-/** Saves the third-party archive switches (Admin > Lottery data). Only the archive keys are read from the form; each change is audited. */
+/** Saves the third-party archive switches (Settings > Lottery > Lottery data). Only the archive keys are read from the form; each change is audited. */
 export async function saveArchiveSwitches(formData: FormData): Promise<void> {
   const actor = await requirePermission("settings.edit");
   const t = await getT();
@@ -34,12 +34,12 @@ export async function saveArchiveSwitches(formData: FormData): Promise<void> {
     if (result.value !== before) changes.push({ key, before, value: result.value });
   }
 
-  if (errors.length > 0) redirect(`/admin/lottery-data?archiveError=${encodeURIComponent(errors.join(" | "))}#archive`);
+  if (errors.length > 0) redirect(`/admin/settings/lottery-data?archiveError=${encodeURIComponent(errors.join(" | "))}#archive`);
 
   for (const c of changes) {
     await saveSetting(c.key, c.value, actor.email);
     await writeAudit(actor.email, "setting_change", c.key, `${c.before} -> ${c.value}`);
   }
   revalidatePath("/", "layout");
-  redirect(`/admin/lottery-data?archiveSaved=${changes.length}#archive`);
+  redirect(`/admin/settings/lottery-data?archiveSaved=${changes.length}#archive`);
 }

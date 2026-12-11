@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { groupSlug, groupedDefs, HIDDEN_GROUPS } from "@/lib/settingsDefs";
+import { categorisedDefs, categoryOf, findDef, GROUP_CATEGORY, groupSlug, groupedDefs, HIDDEN_GROUPS } from "@/lib/settingsDefs";
+import { pickSection } from "@/lib/settingsNav";
+import { PAGE_SECTIONS, SECTION_ORDER, sectionsFor, settingsSections } from "@/lib/settingsSections";
 
 describe("settings tabs", () => {
   it("makes URL-safe tab names", () => {
@@ -10,5 +12,71 @@ describe("settings tabs", () => {
     const slugs = groupedDefs(HIDDEN_GROUPS).map((g) => groupSlug(g.group));
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(slugs.every((s) => /^[a-z0-9-]+$/.test(s))).toBe(true);
+  });
+});
+
+describe("settings categories", () => {
+  it("puts every shown group in one of the three tabs", () => {
+    for (const g of groupedDefs(HIDDEN_GROUPS)) expect(Object.keys(GROUP_CATEGORY)).toContain(g.group);
+  });
+  it("shows General, Markets and Lottery in that order, none empty", () => {
+    const cats = categorisedDefs(HIDDEN_GROUPS);
+    expect(cats.map((c) => c.category)).toEqual(["general", "markets", "lottery"]);
+    expect(cats.every((c) => c.groups.length > 0)).toBe(true);
+  });
+  it("keeps every shown setting on exactly one tab", () => {
+    const shown = categorisedDefs(HIDDEN_GROUPS).flatMap((c) => c.groups.flatMap((g) => g.defs.map((d) => d.key)));
+    const all = groupedDefs(HIDDEN_GROUPS).flatMap((g) => g.defs.map((d) => d.key));
+    expect([...shown].sort()).toEqual([...all].sort());
+  });
+  it("sorts market and lottery switches into their own tabs", () => {
+    const tabOf = (key: string) => categoryOf(findDef(key)!.group);
+    expect(tabOf("modules.markets")).toBe("markets");
+    expect(tabOf("modules.library")).toBe("markets");
+    expect(tabOf("site.sparklines")).toBe("markets");
+    expect(tabOf("alerts.threshold")).toBe("markets");
+    expect(tabOf("modules.lottery")).toBe("lottery");
+    expect(tabOf("lottery.picksSets")).toBe("lottery");
+    expect(tabOf("lottery.game.sg_toto")).toBe("lottery");
+    expect(tabOf("site.maintenance")).toBe("general");
+    expect(tabOf("site.ticker")).toBe("general");
+    expect(tabOf("login.google")).toBe("general");
+  });
+});
+
+describe("settings sections and pages", () => {
+  const slugs = (role: Parameters<typeof sectionsFor>[0]) => sectionsFor(role).map((s) => s.slug);
+  it("lists every section once, each in the tab order", () => {
+    const all = settingsSections();
+    expect(new Set(all.map((s) => s.slug)).size).toBe(all.length);
+    for (const s of all) expect(SECTION_ORDER[s.category]).toContain(s.slug);
+  });
+  it("puts the moved pages where the owner asked", () => {
+    const inTab = (c: string) => settingsSections().filter((s) => s.category === c).map((s) => s.slug);
+    expect(inTab("general")).toEqual(["site", "team-sign-in", "users", "security", "audit-log", "languages", "theme", "fonts", "customer-login"]);
+    expect(inTab("markets")).toEqual(["market-pages", "alerts-and-accuracy"]);
+    expect(inTab("lottery")).toEqual(["lottery-pages", "lottery-games", "lottery-results", "lottery-picks", "lottery-data"]);
+  });
+  it("shows each member only the sections their role may open", () => {
+    expect(slugs("owner")).toEqual(settingsSections().map((s) => s.slug));
+    expect(slugs("support")).toEqual(["users", "security"]);
+    expect(slugs("analyst")).toEqual(["security", "audit-log"]);
+    expect(slugs("publisher")).toEqual(["security"]);
+    expect(slugs("customer")).toEqual([]);
+  });
+  it("keeps Security at /admin/security, reachable before two-step is set up", () => {
+    expect(PAGE_SECTIONS.find((s) => s.slug === "security")?.href).toBe("/admin/security");
+  });
+  it("opens the asked section, old one-group links and the moved pages", () => {
+    const all = settingsSections();
+    const open = (path: string, tab: string | null, section: string | null) => pickSection(all, path, tab, section)?.slug;
+    expect(open("/admin/settings", "general", "fonts")).toBe("fonts");
+    expect(open("/admin/settings", "lottery", null)).toBe("lottery-pages");
+    expect(open("/admin/settings", "markets", "no-such")).toBe("market-pages");
+    expect(open("/admin/settings", null, null)).toBe("site");
+    expect(open("/admin/settings", "lottery-picks", null)).toBe("lottery-picks");
+    expect(open("/admin/settings", "languages", null)).toBe("languages");
+    expect(open("/admin/settings/theme", null, null)).toBe("theme");
+    expect(open("/admin/settings/lottery-data", null, null)).toBe("lottery-data");
   });
 });

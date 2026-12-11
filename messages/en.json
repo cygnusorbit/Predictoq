@@ -171,7 +171,7 @@
       "derivedNote": "The mgold and Jackpot Gold numbers are built from the first, second and third prize numbers, the same way Magnum's own results page shows them.",
       "endedBadge": "No longer drawn",
       "hiddenBadge": "Hidden from visitors",
-      "hiddenNotice": "Preview: this game is switched off for visitors. Only signed-in team members can see it. Turn it on in Settings > Lottery games.",
+      "hiddenNotice": "Preview: this game is switched off for visitors. Only signed-in team members can see it. Turn it on in Settings > Lottery > Lottery games.",
       "endedNote": "Magnum Powerball is no longer drawn. Its last draw was on {date}; these results are kept as history.",
       "prizeName": {
         "powerJackpot1": "Powerball Jackpot 1",
@@ -248,7 +248,7 @@
       "colChance": "Chance gives",
       "alwaysTitle": "Always",
       "alwaysText": "Every list loses most of the time. Lists are for fun and cannot raise anyone's chance.",
-      "preview": "Preview: these pages are switched off for visitors. Only signed-in team members can see them. Turn them on in Settings > Modules > Lottery pages.",
+      "preview": "Preview: these pages are switched off for visitors. Only signed-in team members can see them. Turn them on in Settings > Lottery > Lottery pages.",
       "officialBadge": "Official data",
       "sourceLink": "Source: {source}",
       "officialNote": "Draw results are copied from {source} and checked before they are stored. If anything differs, the official site is right.",
@@ -367,7 +367,11 @@
         },
         "listEmptyMgold": "Type 6 digits and press Add to keep a number here. Click a number to search it.",
         "listEmptyJackpotGold": "Type 6 digits and the golden number, then press Add to keep them here. Click a saved ticket to search it."
-      }
+      },
+      "archiveBadge": "Archive",
+      "drawsSplit": "{official} official + {archive} archive",
+      "archiveNote": "{count} older draws come from a third-party archive, not from the official source. They are shown for history and are not official results.",
+      "archiveDrawNote": "This draw comes from the third-party archive, not from the official source."
     }
   },
   "admin": {
@@ -408,6 +412,9 @@
       }
     },
     "theme": {
+      "guide": {
+        "colors": "Colors"
+      },
       "title": "Theme",
       "intro": "One set of tokens controls the whole look. Saving changes every public page. The logo must be your own, and must not be Binance's or imply a link with it.",
       "saved": "Saved.",
@@ -587,7 +594,12 @@
       },
       "lottery_picksSchedule": {
         "label": "Make pick lists",
-        "help": "When the daily job locks new data-only lists for upcoming TOTO draws. Weekly locks them on Mondays. Earlier lists are still scored every day unless this is off."
+        "help": "When the daily job locks new data-only lists for upcoming TOTO draws. Weekly locks them on Mondays. Earlier lists are still scored every day unless this is off.",
+        "options": {
+          "off": "Off",
+          "daily": "Daily",
+          "weekly": "Weekly"
+        }
       },
       "lottery_picksDraws": {
         "label": "Draws ahead",
@@ -685,7 +697,8 @@
     },
     "settingsGroup": {
       "site": "Site",
-      "modules": "Modules",
+      "market_pages": "Market pages",
+      "lottery_pages": "Lottery pages",
       "lottery_games": "Lottery games",
       "lottery_results": "Lottery results",
       "lottery_picks": "Lottery picks",
@@ -695,6 +708,11 @@
       "fonts": "Fonts",
       "theme": "Theme",
       "customer_login": "Customer login"
+    },
+    "settingsCategory": {
+      "general": "General",
+      "markets": "Markets",
+      "lottery": "Lottery"
     },
     "settingsNote": {
       "usedWhenAlerts": "Used when alerts are built",
@@ -708,6 +726,7 @@
       "savedReset": "Reset done.",
       "saved": "Saved.",
       "groupsLabel": "Settings groups",
+      "sectionsLabel": "Setting sections",
       "factoryDefault": "Factory default",
       "adminDefault": "Admin default",
       "on": "on",
@@ -727,7 +746,9 @@
         "draws": "draws",
         "lists": "lists",
         "years": "years",
-        "minutes": "minutes"
+        "minutes": "minutes",
+        "px": "px",
+        "KB": "KB"
       },
       "err": {
         "mustBool": "{label}: must be on or off",
@@ -743,7 +764,6 @@
       },
       "games": {
         "intro": "Switch a game off to hide it from visitors: its pages, search and picks. Signed-in team members can still open it, marked as hidden. Data collection is not affected.",
-        "countries": "Countries",
         "shown": "Shown to visitors",
         "hidden": "Hidden from visitors",
         "toggle": "Show {name} to visitors"
@@ -751,7 +771,7 @@
     },
     "ticker": {
       "title": "Ticker",
-      "intro": "Tips and updates that scroll after the numbers in the ticker. Turn the whole strip on or off under Settings, Site. Dates use UTC. A note with a page condition hides itself while that page is off. While this list is empty the site shows its built-in tips. Once you add a note, only your notes show.",
+      "intro": "Tips and updates that scroll after the numbers in the ticker. Turn the whole strip on or off under Settings > General > Site. Dates use UTC. A note with a page condition hides itself while that page is off. While this list is empty the site shows its built-in tips. Once you add a note, only your notes show.",
       "builtInTitle": "Built-in tips are showing",
       "builtInHelp": "Copy them here to edit, reorder or switch them off one by one.",
       "copyBuiltIn": "Copy the built-in tips here",

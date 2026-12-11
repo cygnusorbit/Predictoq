@@ -6,8 +6,7 @@ import { tr } from "@/lib/adminT";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { getStoredSettings, saveSetting } from "@/lib/settings";
-import { COUNTRIES } from "@/lib/lottery/countries";
-import { checkAccuracyRange, groupSlug, HIDDEN_GROUPS, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
+import { categoryOf, checkAccuracyRange, groupSlug, HIDDEN_GROUPS, isSettingCategory, SETTING_DEFS, validateSetting } from "@/lib/settingsDefs";
 import { defLabel } from "@/lib/settingsText";
 import { getT } from "@/lib/t";
 
@@ -16,18 +15,18 @@ export async function saveSettings(formData: FormData): Promise<void> {
   const t = await getT();
   const intent = String(formData.get("intent") ?? "save");
   const wanted = String(formData.get("tab") ?? "");
-  const tab = SETTING_DEFS.some((d) => !HIDDEN_GROUPS.includes(d.group) && groupSlug(d.group) === wanted) ? wanted : "";
-  const wantedCountry = String(formData.get("country") ?? "");
-  const countryQuery = tab && COUNTRIES.some((c) => c.slug === wantedCountry) ? `&country=${wantedCountry}` : "";
-  const tabQuery = tab ? `&tab=${tab}${countryQuery}` : "";
+  const tab = isSettingCategory(wanted) ? wanted : "";
+  const wantedSection = String(formData.get("section") ?? "");
+  const section = tab && SETTING_DEFS.some((d) => !HIDDEN_GROUPS.includes(d.group) && categoryOf(d.group) === tab && groupSlug(d.group) === wantedSection) ? wantedSection : "";
+  const tabQuery = tab ? `&tab=${tab}${section ? `&section=${section}` : ""}` : "";
   const stored = await getStoredSettings();
   const errors: string[] = [];
   const changes: { key: string; value: string; before: string; asDefault: boolean }[] = [];
 
   for (const def of SETTING_DEFS) {
     if (HIDDEN_GROUPS.includes(def.group)) continue;
-    // Reset only touches the open tab; saving only touches the fields that were sent.
-    if (intent === "reset" && tab && groupSlug(def.group) !== tab) continue;
+    // Reset only touches the open section; saving only touches the fields that were sent.
+    if (intent === "reset" && tab && (categoryOf(def.group) !== tab || (section && groupSlug(def.group) !== section))) continue;
     const before = stored.get(def.key)?.value ?? def.factory;
     let next: string;
     if (intent === "reset") {

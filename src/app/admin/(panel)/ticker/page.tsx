@@ -20,7 +20,7 @@ export default async function TickerAdminPage({ searchParams }: Props) {
     <div className="stack">
       <h1>{tr(t, "admin.ticker.title", "Ticker")}</h1>
       <p className="muted">
-        {tr(t, "admin.ticker.intro", "Tips and updates that scroll after the numbers in the ticker. Turn the whole strip on or off under Settings, Site. Dates use UTC. A note with a page condition hides itself while that page is off. While this list is empty the site shows its built-in tips. Once you add a note, only your notes show.")}
+        {tr(t, "admin.ticker.intro", "Tips and updates that scroll after the numbers in the ticker. Turn the whole strip on or off under Settings > General > Site. Dates use UTC. A note with a page condition hides itself while that page is off. While this list is empty the site shows its built-in tips. Once you add a note, only your notes show.")}
       </p>
       {saved ? <div className="notice good" role="status">{saved}</div> : null}
       {error ? <div className="notice bad" role="alert">{error}</div> : null}

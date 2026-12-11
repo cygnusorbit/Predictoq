@@ -18,7 +18,7 @@ const GOLD_FIELD: Partial<Record<GameCode, string>> = { my_magnum_mgold: '%"mgol
 /** A game's stored draws, and the statuses that count in pages and statistics. */
 type DrawScope = { gid: number; statuses: string[] };
 
-/** Official draws always count; a third-party archive joins only while its admin switch (Admin > Lottery data) is on. */
+/** Official draws always count; a third-party archive joins only while its admin switch (Settings > Lottery > Lottery data) is on. */
 async function drawScope(code: GameCode): Promise<DrawScope | null> {
   const gid = await gameIdOf(code);
   if (gid === null) return null;
@@ -53,7 +53,7 @@ export async function getRecentDraws(code: GameCode, limit: number, tiers?: stri
   const rows = await db.select().from(lotteryResults).where(inArray(lotteryResults.drawId, draws.map((d) => d.id)));
   const byDraw = new Map<number, StoredResult[]>();
   for (const r of rows) byDraw.set(r.drawId, [...(byDraw.get(r.drawId) ?? []), { tier: r.tier, position: r.position, value: r.value }]);
-  return draws.map((d) => buildDrawView(code, d.drawKey, d.drawDate, d.details, byDraw.get(d.id) ?? [], tiers));
+  return draws.map((d) => ({ ...buildDrawView(code, d.drawKey, d.drawDate, d.details, byDraw.get(d.id) ?? [], tiers), archive: d.status === DRAW_STATUS.archive }));
 }
 
 export async function getDrawCount(code: GameCode, period?: { from: string; to: string }): Promise<number> {
@@ -166,7 +166,15 @@ export async function getDrawByKey(code: GameCode, key: string, tiers?: string[]
   const [d] = await db.select().from(lotteryDraws).where(and(visible(ds, code), eq(lotteryDraws.drawKey, key)));
   if (!d) return null;
   const rows = await db.select().from(lotteryResults).where(eq(lotteryResults.drawId, d.id));
-  return buildDrawView(code, d.drawKey, d.drawDate, d.details, rows.map((r) => ({ tier: r.tier, position: r.position, value: r.value })), tiers);
+  return { ...buildDrawView(code, d.drawKey, d.drawDate, d.details, rows.map((r) => ({ tier: r.tier, position: r.position, value: r.value })), tiers), archive: d.status === DRAW_STATUS.archive };
+}
+
+/** Archive draws counted in pages right now: 0 while the game's archive switch is off. */
+export async function getArchiveCount(code: GameCode): Promise<number> {
+  const ds = await drawScope(code);
+  if (ds === null || !ds.statuses.includes(DRAW_STATUS.archive)) return 0;
+  const [row] = await getDb().select({ n: sql<number>`count(*)` }).from(lotteryDraws).where(and(eq(lotteryDraws.gameId, ds.gid), eq(lotteryDraws.status, DRAW_STATUS.archive)));
+  return Number(row?.n ?? 0);
 }
 
 /** The key of the draw held on a date (YYYY-MM-DD), or null. */
@@ -240,7 +248,7 @@ export async function getGoldDraws(code: GoldGameCode, period?: { from: string; 
   return out;
 }
 
-export type GameHit = { drawKey: string; drawDate: string; tier: string; value: string };
+export type GameHit = { drawKey: string; drawDate: string; tier: string; value: string; archive?: boolean };
 export type PartialHit = { drawKey: string; drawDate: string; matched: number; value: string };
 export type GroupHit = { drawKey: string; drawDate: string; group: number; value: string; additional: string };
 export type GameSearch = { draws: number; hits: GameHit[]; partial?: PartialHit[]; groups?: GroupHit[] };
@@ -287,12 +295,13 @@ export async function searchThai(digits: string): Promise<GameSearch | null> {
   const spec = thaiTiersFor(digits.length);
   if (ds === null || !spec) return null;
   const db = getDb();
-  const hits = await db
-    .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value })
+  const rows = await db
+    .select({ drawKey: lotteryDraws.drawKey, drawDate: lotteryDraws.drawDate, tier: lotteryResults.tier, value: lotteryResults.value, status: lotteryDraws.status })
     .from(lotteryResults)
     .innerJoin(lotteryDraws, eq(lotteryResults.drawId, lotteryDraws.id))
     .where(and(visible(ds, "th_glo"), inArray(lotteryResults.tier, spec.tiers), eq(lotteryResults.value, digits)))
     .orderBy(desc(lotteryDraws.drawDate), desc(lotteryDraws.id));
+  const hits: GameHit[] = rows.map(({ status, ...h }) => ({ ...h, archive: status === DRAW_STATUS.archive }));
   return { draws: await getDrawCount("th_glo"), hits };
 }
 

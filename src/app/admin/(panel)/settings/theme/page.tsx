@@ -57,7 +57,7 @@ export default async function ThemePage({ searchParams }: Props) {
 
   return (
     <div className="stack">
-      <h1>{x("title", "Theme")}</h1>
+      <h2>{x("title", "Theme")}</h2>
       <p className="muted">{x("intro", "One set of tokens controls the whole look. Saving changes every public page. The logo must be your own, and must not be Binance's or imply a link with it.")}</p>
       {saved ? <div className="notice good" role="status">{x("saved", "Saved.")}</div> : null}
       {error ? <div className="notice bad" role="alert">{error}</div> : null}
@@ -69,7 +69,7 @@ export default async function ThemePage({ searchParams }: Props) {
         const kindName = x(`kind.${kind}`, kind);
         return (
           <section key={kind} className="panel stack">
-            <h2>{x(`heading.${kind}`, kind === "logo" ? "Logo" : "Icon")}</h2>
+            <h3>{x(`heading.${kind}`, kind === "logo" ? "Logo" : "Icon")}</h3>
             <div className="brandrow">
               <div className="brandpreview" aria-label={x("currentAlt", "Current {kind}", { kind: kindName })}>
                 {activeId !== null ? (

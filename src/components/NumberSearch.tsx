@@ -9,7 +9,7 @@ import { InfoIcon } from "@/components/Icons";
 import { formatDrawDate } from "@/lib/lottery/view";
 
 type Game = "sg_toto" | "my_magnum_life" | "th_glo";
-type Hit = { drawKey: string; drawDate: string; tier: string; value: string };
+type Hit = { drawKey: string; drawDate: string; tier: string; value: string; archive?: boolean };
 type PartialRow = { drawKey: string; drawDate: string; matched: number; value: string };
 type GroupRow = { drawKey: string; drawDate: string; group: number; value: string; additional: string };
 type Found = { number: string; count: number; draws: number; expected: number; perDraw?: number; extra?: string | null; hits: Hit[]; partial?: PartialRow[]; groups?: GroupRow[] };
@@ -19,6 +19,8 @@ type Labels = {
   colDraw: string; colDate: string; colNumber: string; colPrize: string;
   range: string; perPage: string; prev: string; next: string; pageOf: string; pagination: string;
   tiers: Record<string, string>;
+  /** Label added to the date of a third-party archive draw. */
+  archive?: string;
 };
 /** Extras for the TOTO search only: the 4D-style period bar, My numbers list and info modal. */
 type TotoExtra = PeriodLabels & {
@@ -213,7 +215,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra, rule }: Prop
   const rows: HitRow[] = (result?.hits ?? []).map((h, i) => ({
     key: `${h.drawKey}-${h.tier}-${i}`,
     draw: h.drawKey,
-    date: formatDrawDate(h.drawDate),
+    date: h.archive && labels.archive ? `${formatDrawDate(h.drawDate)} · ${labels.archive}` : formatDrawDate(h.drawDate),
     number: h.value,
     balls: toto ? numberBalls(h.value.split(" ")) : undefined,
     prize: labels.tiers[h.tier] ?? h.tier,

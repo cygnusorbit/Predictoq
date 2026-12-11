@@ -14,7 +14,7 @@ import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
 import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isFourD, isGoldGame, numberGame } from "@/lib/lottery/countries";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
-import { getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
+import { getArchiveCount, getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
 import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
 import { getSettingValues } from "@/lib/settings";
 import { getLocale, getT } from "@/lib/t";
@@ -36,7 +36,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const gameSwitch = await gameAccess(code);
   if (gameSwitch === "off") notFound();
 
-  const [draws, total, range, settingValues] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawRange(code), getSettingValues()]);
+  const [draws, total, range, settingValues, archiveCount] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawRange(code), getSettingValues(), getArchiveCount(code)]);
   const listMonths = Number(settingValues["lottery.drawListMonths"]);
   const list = await getDrawList(code, listMonths > 0 && range ? monthsBefore(range.to, listMonths) : undefined);
   const query = find ? parseFind(find) : null;
@@ -169,6 +169,7 @@ export default async function GamePage({ params, searchParams }: Props) {
       <div className="titlerow">
         <h1>{t(`app.lottery.games.${code}`)}</h1>
         {total > 0 ? <span className="badge good">{t("app.lottery.drawsBadge", { count: total.toLocaleString("en-US") })}</span> : null}
+        {archiveCount > 0 ? <span className="badge warn">{t("app.lottery.drawsSplit", { official: (total - archiveCount).toLocaleString("en-US"), archive: archiveCount.toLocaleString("en-US") })}</span> : null}
       </div>
       {access === "preview" ? <LotteryPreview t={t} /> : null}
       {gameSwitch === "preview" ? <div className="notice" role="status">{t("app.lottery.hiddenNotice")}</div> : null}
@@ -253,6 +254,7 @@ export default async function GamePage({ params, searchParams }: Props) {
               >
                 {groupsTable}
                 {code === "th_glo" ? <p className="muted prizenote">{t("app.lottery.lowerTiersNote")}</p> : null}
+                {shown.archive ? <p className="muted prizenote"><span className="badge warn">{t("app.lottery.archiveBadge")}</span> {t("app.lottery.archiveDrawNote")}</p> : null}
               </GameResultBox>
             )}
 
@@ -268,8 +270,8 @@ export default async function GamePage({ params, searchParams }: Props) {
           </div>
           <div className="stack">
             <aside className="panel sourcebox stack">
-              <OfficialSource code={code} t={t} />
-              {total > 0 ? <span className="badge good">{t("app.lottery.allChecked", { count: total })}</span> : null}
+              <OfficialSource code={code} t={t} archive={archiveCount} />
+              {total > 0 ? <span className="badge good">{t("app.lottery.allChecked", { count: total - archiveCount })}</span> : null}
               {range ? <p className="muted rangenote">{t("app.lottery.dataRange", { from: formatDrawDate(range.from).replace(/^\w+, /, ""), to: formatDrawDate(range.to).replace(/^\w+, /, ""), years: yearsBetween(range.from, range.to) })}</p> : null}
               {code === "my_magnum_powerball" && range ? <p className="muted rangenote">{t("app.lottery.endedNote", { date: formatDrawDate(range.to).replace(/^\w+, /, "") })}</p> : null}
             </aside>
@@ -413,6 +415,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                 extraLabel: t("app.lottery.searchExtra"),
               } : undefined}
               labels={{
+                archive: t("app.lottery.archiveBadge"),
                 title: t(`app.lottery.numSearch.${code}.title`),
                 help: t(`app.lottery.numSearch.${code}.help`),
                 box: t("app.lottery.searchDigit", { n: "{n}" }),

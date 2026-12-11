@@ -34,7 +34,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const rows = await getDb().select().from(users).orderBy(asc(users.id)).catch((): (typeof users.$inferSelect)[] => []);
   return (
     <div className="stack">
-      <h1>{tr(t, "admin.users.title", "Users")}</h1>
+      <h2>{tr(t, "admin.users.title", "Users")}</h2>
       {flash ? <div className={`notice ${flash.bad ? "bad" : "good"}`} role="status">{flash.text}</div> : null}
       <section className="panel">
         <div className="tablewrap">
@@ -79,7 +79,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       </form>
                     ) : null}
                   </td>
-                  <td className="muted">{u.lastLoginAt ?? "-"}</td>
+                  <td className="muted nowrap">{u.lastLoginAt ?? "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -88,7 +88,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       </section>
       {manage ? (
         <section className="panel">
-          <h2>{tr(t, "admin.users.addTitle", "Add team member")}</h2>
+          <h3>{tr(t, "admin.users.addTitle", "Add team member")}</h3>
           <form action={createUser} className="stack" style={{ maxWidth: 420 }}>
             <div className="field"><label htmlFor="n-email">{tr(t, "admin.users.col.email", "Email")}</label><input id="n-email" name="email" type="email" className="input" required /></div>
             <div className="field"><label htmlFor="n-name">{tr(t, "admin.users.col.name", "Name")}</label><input id="n-name" name="name" className="input" /></div>

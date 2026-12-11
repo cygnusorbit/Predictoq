@@ -14,8 +14,8 @@ import { toDbTime } from "@/lib/time";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function done(code: string): never {
-  revalidatePath("/admin/users");
-  redirect(`/admin/users?msg=${code}`);
+  revalidatePath("/admin/settings/users");
+  redirect(`/admin/settings/users?msg=${code}`);
 }
 
 /** True when at least one other active owner exists besides `exceptId`. */

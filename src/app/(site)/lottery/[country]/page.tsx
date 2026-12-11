@@ -6,7 +6,7 @@ import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
 import { CHANCE_ONE_IN, GAME_SLUG, findCountry, hasPicks, numberGame } from "@/lib/lottery/countries";
 import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
-import { getNumberFrequency, getPickRecord, getPicksForDates, getRecentDraws } from "@/lib/lottery/read";
+import { getArchiveCount, getNumberFrequency, getPickRecord, getPicksForDates, getRecentDraws } from "@/lib/lottery/read";
 import {
   MIN_SCORED_LISTS,
   TOTO_EXPECTED_MATCHES,
@@ -36,7 +36,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
   if (shownGames.length === 0) notFound();
   const code = shownGames.find((g) => GAME_SLUG[g] === game) ?? shownGames[0]!;
   const chanceOne = CHANCE_ONE_IN[code];
-  const [draws, record] = await Promise.all([getRecentDraws(code, RECENT), getPickRecord(code)]);
+  const [draws, record, archiveCount] = await Promise.all([getRecentDraws(code, RECENT), getPickRecord(code), getArchiveCount(code)]);
   const picks = code === "sg_toto" ? await getPicksForDates(code, draws.map((d) => d.drawDate)) : new Map();
   const numberRule = numberGame(code);
   const freq = numberRule ? await getNumberFrequency(code) : null;
@@ -66,7 +66,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
       {access === "preview" ? <LotteryPreview t={t} /> : null}
       {gameSwitch[code] === "preview" ? <div className="notice" role="status">{t("app.lottery.hiddenNotice")}</div> : null}
       <p className="disclaimer">{t("app.lottery.fun")}</p>
-      <OfficialSource code={code} t={t} />
+      <OfficialSource code={code} t={t} archive={archiveCount} />
 
       {hasPicks(code) ? (
       <div className="grid three">

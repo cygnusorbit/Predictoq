@@ -22,5 +22,5 @@ export async function saveLanguages(formData: FormData): Promise<void> {
     await writeAudit(actor.email, "setting_change", l.setting, `${before} -> ${value}`);
   }
   revalidatePath("/", "layout");
-  redirect("/admin/languages?saved=1");
+  redirect("/admin/settings/languages?saved=1");
 }

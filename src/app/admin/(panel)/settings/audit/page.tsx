@@ -13,7 +13,7 @@ export default async function AuditPage() {
   const rows = await getDb().select().from(auditLog).orderBy(desc(auditLog.id)).limit(200).catch((): (typeof auditLog.$inferSelect)[] => []);
   return (
     <div className="stack">
-      <h1>{tr(t, "admin.audit.title", "Audit log")}</h1>
+      <h2>{tr(t, "admin.audit.title", "Audit log")}</h2>
       <p className="muted">{tr(t, "admin.audit.intro", "Newest first. The app can add entries but cannot edit or delete them.")}</p>
       <section className="panel">
         {rows.length === 0 ? (

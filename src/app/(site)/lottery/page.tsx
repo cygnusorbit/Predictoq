@@ -4,7 +4,7 @@ import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
 import { ALL_GAMES, COUNTRIES, COUNTRY_OF, GAME_SLUG, findCountry } from "@/lib/lottery/countries";
 import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
-import { getDrawCount, getRecentDraws } from "@/lib/lottery/read";
+import { getArchiveCount, getDrawCount, getRecentDraws } from "@/lib/lottery/read";
 import { getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export default async function LotteryPage({ searchParams }: Props) {
   const gameSwitch = await gameAccessAll();
   const games = (active ? active.games : ALL_GAMES).filter((g) => gameSwitch[g] !== "off");
   const cards = await Promise.all(
-    games.map(async (code) => ({ code, latest: (await getRecentDraws(code, 1))[0], count: await getDrawCount(code) })),
+    games.map(async (code) => ({ code, latest: (await getRecentDraws(code, 1))[0], count: await getDrawCount(code), archive: await getArchiveCount(code) })),
   );
   return (
     <div className="stack">
@@ -35,7 +35,7 @@ export default async function LotteryPage({ searchParams }: Props) {
         ))}
       </nav>
       <div className="grid two">
-        {cards.map(({ code, latest, count }) => (
+        {cards.map(({ code, latest, count, archive }) => (
           <section className="panel stack" key={code}>
             <div>
               <div className="muted">{t(`app.lottery.countries.${COUNTRY_OF[code]}`)}</div>
@@ -44,7 +44,7 @@ export default async function LotteryPage({ searchParams }: Props) {
               {code === "my_magnum_powerball" ? <span className="badge">{t("app.lottery.endedBadge")}</span> : null}
             </div>
             {latest ? <DrawBlock draw={latest} t={t} /> : <div className="empty">{t("app.lottery.noDraws")}</div>}
-            <OfficialSource code={code} t={t} compact />
+            <OfficialSource code={code} t={t} compact archive={archive} />
             <div className="muted">{t("app.lottery.onRecord", { count })}</div>
             <div className="row">
               <Link className="btn primary" href={`/lottery/${COUNTRY_OF[code]}?game=${GAME_SLUG[code]}`}>

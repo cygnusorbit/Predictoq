@@ -14,7 +14,7 @@ import { colorIssues, colorKey, COLOR_TOKENS, DEFAULT_PRIMARY, deriveHover, type
 
 function back(query: string): never {
   revalidatePath("/", "layout");
-  redirect(`/admin/theme?${query}`);
+  redirect(`/admin/settings/theme?${query}`);
 }
 
 async function msg(key: string, fallback: string): Promise<string> {

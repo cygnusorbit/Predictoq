@@ -27,18 +27,10 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         </div>
         <nav className="topnav" aria-label={tr(t, "admin.shell.navLabel", "Admin")} style={{ display: "flex", overflowX: "auto" }}>
           <NavLink href="/admin" exact>{tr(t, "admin.nav.overview", "Overview")}</NavLink>
-          {can(user.role, "users.view") ? <NavLink href="/admin/users">{tr(t, "admin.nav.users", "Users")}</NavLink> : null}
-          {can(user.role, "settings.edit") ? <NavLink href="/admin/settings">{tr(t, "admin.nav.settings", "Settings")}</NavLink> : null}
-          {can(user.role, "settings.edit") ? <NavLink href="/admin/theme">{tr(t, "admin.nav.theme", "Theme")}</NavLink> : null}
+          <NavLink href="/admin/settings">
+            {tr(t, "admin.nav.settings", "Settings")}{attention > 0 ? <span className="attn-dot" role="img" aria-label={tr(t, "admin.nav.needAttention", "{n} need attention", { n: attention })} /> : null}
+          </NavLink>
           {can(user.role, "settings.edit") ? <NavLink href="/admin/ticker">{tr(t, "admin.nav.ticker", "Ticker")}</NavLink> : null}
-          {can(user.role, "settings.edit") ? (
-            <NavLink href="/admin/languages">
-              {tr(t, "admin.nav.languages", "Languages")}{attention > 0 ? <span className="attn-dot" role="img" aria-label={tr(t, "admin.nav.needAttention", "{n} need attention", { n: attention })} /> : null}
-            </NavLink>
-          ) : null}
-          {can(user.role, "settings.edit") ? <NavLink href="/admin/lottery-data">{tr(t, "admin.nav.lotteryData", "Lottery data")}</NavLink> : null}
-          {can(user.role, "audit.view") ? <NavLink href="/admin/audit">{tr(t, "admin.nav.audit", "Audit log")}</NavLink> : null}
-          <NavLink href="/admin/security">{tr(t, "admin.nav.security", "Security")}</NavLink>
         </nav>
         <span className="grow" />
         <LangSwitch locale={locale} label={tr(t, "admin.shell.language", "Language")} />

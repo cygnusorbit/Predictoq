@@ -40,7 +40,7 @@ const GAME_LABELS: Record<(typeof ALL_GAMES)[number], string> = {
   my_magnum_powerball: "Magnum Powerball (Malaysia, history only)",
 };
 
-/** Archive switches live on Admin > Lottery data, not on the general Settings page. */
+/** Archive switches live on Settings > Lottery > Lottery data, not in the Settings form. */
 export const LOTTERY_ARCHIVE_GROUP = "Lottery archive";
 
 export const SETTING_DEFS: SettingDef[] = [
@@ -49,10 +49,10 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "site.tickerScroll", group: "Site", label: "Ticker scrolls", description: "Makes the ticker strip scroll slowly from right to left. It pauses when the pointer is over it, and stays still for visitors whose device asks for reduced motion.", kind: "bool", factory: "1" },
   { key: "site.tickerSeconds", group: "Site", label: "Ticker loop time", description: "Seconds the ticker takes to scroll once through all its numbers. A bigger number is slower.", kind: "number", factory: "40", min: 10, max: 300, unit: "seconds" },
   { key: "site.tickerTips", group: "Site", label: "Ticker tips and updates", description: "Adds short tips and updates after the numbers in the scrolling ticker, so the strip is never empty on a wide screen. Only used while the ticker scrolls. Edit them under Admin, Ticker.", kind: "bool", factory: "1" },
-  { key: "site.sparklines", group: "Site", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
-  { key: "modules.markets", group: "Modules", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
-  { key: "modules.library", group: "Modules", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
-  { key: "modules.lottery", group: "Modules", label: "Lottery pages", description: "Turns the Lottery pages on or off. Keep off until the data is loaded.", kind: "bool", factory: "0" },
+  { key: "modules.markets", group: "Market pages", label: "Markets page", description: "Turns the Markets page on or off.", kind: "bool", factory: "1" },
+  { key: "modules.library", group: "Market pages", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
+  { key: "site.sparklines", group: "Market pages", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
+  { key: "modules.lottery", group: "Lottery pages", label: "Lottery pages", description: "Turns the Lottery pages on or off. Keep off until the data is loaded.", kind: "bool", factory: "0" },
   ...ALL_GAMES.map((code): SettingDef => ({
     key: gameSettingKey(code),
     group: "Lottery games",
@@ -145,8 +145,8 @@ export function checkAccuracyRange(min: number, max: number): string | null {
   return null;
 }
 
-/** Groups edited on their own page, not on the general Settings page. */
-export const HIDDEN_GROUPS = ["Theme", LOTTERY_ARCHIVE_GROUP];
+/** Groups edited on their own page, not in the Settings form. Languages: the language switches sit on the Languages page. */
+export const HIDDEN_GROUPS = ["Theme", "Languages", LOTTERY_ARCHIVE_GROUP];
 
 export function groupedDefs(skip: string[] = []): { group: string; defs: SettingDef[] }[] {
   const out: { group: string; defs: SettingDef[] }[] = [];
@@ -162,4 +162,38 @@ export function groupedDefs(skip: string[] = []): { group: string; defs: Setting
 /** URL-safe tab name for a settings group: "Alerts and accuracy" -> "alerts-and-accuracy". */
 export function groupSlug(group: string): string {
   return group.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+/** The three Settings tabs, in the order shown. Each visible settings group sits in exactly one of them. */
+export const SETTING_CATEGORIES = ["general", "markets", "lottery"] as const;
+export type SettingCategory = (typeof SETTING_CATEGORIES)[number];
+
+/** Tab of each visible group. A new group must be added here; settingsTabs.test.ts fails until it is. */
+export const GROUP_CATEGORY: Record<string, SettingCategory> = {
+  Site: "general",
+  "Team sign-in": "general",
+  Languages: "general",
+  Fonts: "general",
+  "Customer login": "general",
+  "Market pages": "markets",
+  "Alerts and accuracy": "markets",
+  "Lottery pages": "lottery",
+  "Lottery games": "lottery",
+  "Lottery results": "lottery",
+  "Lottery picks": "lottery",
+};
+
+export function isSettingCategory(value: string | undefined): value is SettingCategory {
+  return SETTING_CATEGORIES.some((c) => c === value);
+}
+
+/** Tab of a group. A group missing from GROUP_CATEGORY shows under General instead of vanishing (the test still fails). */
+export function categoryOf(group: string): SettingCategory {
+  return GROUP_CATEGORY[group] ?? "general";
+}
+
+/** Settings by tab, then by group, in definition order. */
+export function categorisedDefs(skip: string[] = []): { category: SettingCategory; groups: { group: string; defs: SettingDef[] }[] }[] {
+  const groups = groupedDefs(skip);
+  return SETTING_CATEGORIES.map((category) => ({ category, groups: groups.filter((g) => categoryOf(g.group) === category) }));
 }

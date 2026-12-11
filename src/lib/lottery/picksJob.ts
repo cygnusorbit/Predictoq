@@ -6,7 +6,7 @@ import { SETTING_DEFS } from "@/lib/settingsDefs";
 
 export type PicksPlan = { score: boolean; lock: boolean; draws: number; sets: number; schedule: string };
 
-/** Settings the admin controls (Settings > Lottery picks), falling back to the factory values. */
+/** Settings the admin controls (Settings > Lottery > Lottery picks), falling back to the factory values. */
 export async function loadPickSettings(): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const def of SETTING_DEFS) if (def.key.startsWith("lottery.picks")) out[def.key] = def.factory;
@@ -32,7 +32,7 @@ export function planPicksRun(values: Record<string, string>, now: Date): PicksPl
 export async function runPicksJob(now: Date = new Date()): Promise<string> {
   try {
     const plan = planPicksRun(await loadPickSettings(), now);
-    if (!plan.score && !plan.lock) return "Lottery picks: off (Settings > Lottery picks).";
+    if (!plan.score && !plan.lock) return "Lottery picks: off (Settings > Lottery > Lottery picks).";
     const scored = await scoreTotoPicks(now);
     if (!plan.lock) return `Lottery picks: scored ${scored}; no new lists today (${plan.schedule}).`;
     const report = await lockTotoPicks({ draws: plan.draws, sets: plan.sets, now });

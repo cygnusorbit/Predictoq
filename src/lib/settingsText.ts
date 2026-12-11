@@ -1,6 +1,6 @@
 import { tr } from "@/lib/adminT";
 import type { T } from "@/lib/t";
-import { groupSlug, type SettingDef } from "@/lib/settingsDefs";
+import { groupSlug, type SettingCategory, type SettingDef } from "@/lib/settingsDefs";
 
 const idOf = (key: string): string => key.replace(/\./g, "_");
 const FONT = /^font\.(h[1-5])(Size|Weight)$/;
@@ -34,6 +34,11 @@ export function defHelp(t: T, d: SettingDef): string {
   return tr(t, `admin.settingsDef.${idOf(d.key)}.help`, d.description);
 }
 
+/** Label of one option of a "choice" setting, in the visitor's language. Numbers (font weights) read the same in every language and have no text to look up. */
+export function optionLabel(t: T, d: SettingDef, value: string): string {
+  return /^\d+$/.test(value) ? value : tr(t, `admin.settingsDef.${idOf(d.key)}.options.${value}`, value);
+}
+
 export function defNote(t: T, note: string): string {
   const id = NOTES[note];
   return id ? tr(t, `admin.settingsNote.${id}`, note) : note;
@@ -41,6 +46,12 @@ export function defNote(t: T, note: string): string {
 
 export function groupLabel(t: T, group: string): string {
   return tr(t, `admin.settingsGroup.${groupSlug(group).replace(/-/g, "_")}`, group);
+}
+
+const CATEGORY_NAME: Record<SettingCategory, string> = { general: "General", markets: "Markets", lottery: "Lottery" };
+
+export function categoryLabel(t: T, category: SettingCategory): string {
+  return tr(t, `admin.settingsCategory.${category}`, CATEGORY_NAME[category]);
 }
 
 export function unitLabel(t: T, unit: string): string {

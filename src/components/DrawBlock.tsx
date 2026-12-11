@@ -31,6 +31,7 @@ export function DrawBlock({ draw, t, children }: { draw: DrawView; t: T; childre
           </>
         )}
         {jackpot ? <span className="muted">{t(COUNTRY_OF[draw.gameCode] === "my" ? "app.lottery.jackpotMy" : "app.lottery.jackpot", { amount: jackpot })}</span> : null}
+        {draw.archive ? <span className="badge warn">{t("app.lottery.archiveBadge")}</span> : null}
       </div>
       {tiles ? (
         <div

@@ -10,7 +10,7 @@ export async function lotteryAccess(): Promise<"on" | "preview" | "off"> {
   return (await getCurrentUser()) !== null ? "preview" : "off";
 }
 
-/** Per-game switch from Settings > Lottery games, for every game at once. */
+/** Per-game switch from Settings > Lottery > Lottery games, for every game at once. */
 export async function gameAccessAll(): Promise<Record<GameCode, GameAccess>> {
   const [s, user] = await Promise.all([getSettingValues(), getCurrentUser()]);
   const signedIn = user !== null;

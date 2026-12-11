@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.31
+Stable tag: 0.0.32
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,14 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.32 =
+* Thai archive labels on the public site (only while Admin > Lottery data > Third-party archive is switched on): the Thai game page shows "N official + M archive" next to the draw count, archive draws carry an Archive badge in the draw history, the dashboard and the result box, and the Thai number search marks archive draws in the date column.
+* The Official data box credits the archive with its source and licence links (huayreview.net, CC BY 4.0, as the licence requires) on the game page, the Thailand dashboard and the lottery index. "All checked" now counts official draws only.
+* New: ARCHIVE_SOURCES in src/lib/lottery/countries.ts, getArchiveCount() in read.ts (0 while the switch is off). Thai texts are a draft.
+* Settings page in three tabs, General, Markets and Lottery, with each group as a panel inside its tab. Save and "Reset this tab" act on the whole tab; Lottery games list every country at once; old ?tab=<group> links open the right tab. Setting keys unchanged, no migration. Missing unit words px and KB added.
+* Settings: "choice" settings (Make pick lists, heading weights) are now a dropdown instead of a text box; word options are translated (Off, Daily, Weekly / ปิด, รายวัน, รายสัปดาห์) and the default lines show the same labels; text settings no longer open a number keypad on phones.
+* Tables on phones: words are no longer split inside a cell ("Sing apor e" is now "Singapore"); long cells still wrap between words and the table scrolls sideways. Dates in Admin > Lottery data (stored range, verification gaps) and Users (last sign-in) stay on one line.
 
 = 0.0.31 =
 * Automatic Thailand (GLO) draws: the daily job now fetches new Thai Government Lottery draws, following GLO's own list of draw dates (holiday moves included). One line in the daily note; manual run with `npm run update-thailand`.

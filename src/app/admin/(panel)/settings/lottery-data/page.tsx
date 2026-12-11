@@ -93,11 +93,11 @@ export default async function LotteryDataPage({ searchParams }: Props) {
   const settingValues = await getSettingValues();
   return (
     <div className="stack">
-      <h1>{L("title", "Lottery data")}</h1>
+      <h2>{L("title", "Lottery data")}</h2>
       <p className="muted">{L("intro", "Import draws from a vendor CSV, or download what is stored in the same layout. An exported file can be imported again.")}</p>
 
       <section className="panel stack">
-        <h2>{L("storedNow", "Stored now")}</h2>
+        <h3>{L("storedNow", "Stored now")}</h3>
         <div className="tablewrap">
           <table className="table">
             <thead><tr><th>{L("col.game", "Game")}</th><th className="num">{L("col.draws", "Draws")}</th><th className="num">{L("col.archive", "Archive")}</th><th>{L("col.from", "From")}</th><th>{L("col.to", "To")}</th><th>{L("col.download", "Download")}</th></tr></thead>
@@ -109,8 +109,8 @@ export default async function LotteryDataPage({ searchParams }: Props) {
                     <td>{gameName(g.code, g.name)}</td>
                     <td className="num">{(c?.draws ?? 0).toLocaleString("en-US")}</td>
                     <td className="num">{(c?.archive ?? 0).toLocaleString("en-US")}</td>
-                    <td>{c?.first?.slice(0, 10) ?? "-"}</td>
-                    <td>{c?.last?.slice(0, 10) ?? "-"}</td>
+                    <td className="nowrap">{c?.first?.slice(0, 10) ?? "-"}</td>
+                    <td className="nowrap">{c?.last?.slice(0, 10) ?? "-"}</td>
                     <td className="row">
                       {isMalaysia(g.code) ? null : (
                         <>
@@ -118,9 +118,9 @@ export default async function LotteryDataPage({ searchParams }: Props) {
                           <a className="btn" href={`/api/admin/lottery-export?game=${g.code}&template=1`}>{L("blankTemplate", "Blank template")}</a>
                         </>
                       )}
-                      <a className="btn" href={`/admin/lottery-data?verify=${g.code}#verify`}>{L("verify", "Verify")}</a>
+                      <a className="btn" href={`/admin/settings/lottery-data?verify=${g.code}#verify`}>{L("verify", "Verify")}</a>
                       {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/api/admin/lottery-export?game=${g.code}&set=archive`}>{L("exportArchive", "Export archive")}</a> : null}
-                      {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/admin/lottery-data?verify=${g.code}&set=archive#verify`}>{L("verifyArchive", "Verify archive")}</a> : null}
+                      {(c?.archive ?? 0) > 0 ? <a className="btn" href={`/admin/settings/lottery-data?verify=${g.code}&set=archive#verify`}>{L("verifyArchive", "Verify archive")}</a> : null}
                     </td>
                   </tr>
                 );
@@ -131,7 +131,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
       </section>
 
       <section className="panel stack" id="archive">
-        <h2>{L("archive.title", "Third-party archive")}</h2>
+        <h3>{L("archive.title", "Third-party archive")}</h3>
         <p className="muted">{L("archive.intro", "Archive draws are stored apart from the official draws and are never changed. Switch one on to add its draws to that game's pages, search and statistics. Switch it off to take them out again.")}</p>
         {archiveSaved !== undefined ? <div className="notice good" role="status">{L("archive.saved", "Saved.")}</div> : null}
         {archiveError ? <div className="notice bad" role="alert">{archiveError}</div> : null}
@@ -145,7 +145,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
                 <section key={code} className="panel switchbox">
                   <div>
                     <div className="muted">{IMPORT_SOURCES.huayreview?.label}</div>
-                    <h3>{name}</h3>
+                    <h4>{name}</h4>
                   </div>
                   <div className="muted">{L("archive.count", "{n} archive draw(s) stored.", { n: (byCode.get(code)?.archive ?? 0).toLocaleString("en-US") })}</div>
                   <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
@@ -164,7 +164,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
 
       {report ? (
         <section className="panel stack" id="verify">
-          <h2>{L(archive ? "verificationArchive" : "verification", archive ? "Verification: {name} (third-party archive)" : "Verification: {name}", { name: gameName(report.code, SHOWN_GAMES.find((g) => g.code === report.code)?.name ?? report.code) })}</h2>
+          <h3>{L(archive ? "verificationArchive" : "verification", archive ? "Verification: {name} (third-party archive)" : "Verification: {name}", { name: gameName(report.code, SHOWN_GAMES.find((g) => g.code === report.code)?.name ?? report.code) })}</h3>
           <p><strong>{(isMagnumReport(report) ? magnumPasses(report) : passes(report)) ? L("noErrors", "No data errors found.") : L("problemsFound", "Problems found.")}</strong> {L("drawsRange", "{draws} draws, {from} to {to}.", { draws: report.draws.toLocaleString("en-US"), from: report.from ?? "-", to: report.to ?? "-" })} {archive ? L("archiveSource", "Third-party archive (huayreview.net, CC BY 4.0), kept apart from the official GLO draws.") : report.source}</p>
           <ul className="stack">
             {report.checks.map((c) => <li key={c.name}><strong>{c.ok ? L("passed", "Passed") : L("lookAtThis", "Look at this")}:</strong> {c.name}. <span className="muted">{c.detail}</span></li>)}
@@ -173,7 +173,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
             <div className="tablewrap">
               <table className="table">
                 <thead><tr><th>{L("gap.from", "Gap from")}</th><th>{L("gap.to", "To")}</th><th className="num">{L("gap.days", "Days")}</th></tr></thead>
-                <tbody>{report.gaps.map((g) => <tr key={g.from}><td>{g.from}</td><td>{g.to}</td><td className="num">{g.days}</td></tr>)}</tbody>
+                <tbody>{report.gaps.map((g) => <tr key={g.from}><td className="nowrap">{g.from}</td><td className="nowrap">{g.to}</td><td className="num">{g.days}</td></tr>)}</tbody>
               </table>
             </div>
           ) : null}
@@ -185,7 +185,7 @@ export default async function LotteryDataPage({ searchParams }: Props) {
       ) : null}
 
       <section className="panel stack">
-        <h2>{L("importTitle", "Import a CSV")}</h2>
+        <h3>{L("importTitle", "Import a CSV")}</h3>
         <p className="muted">{L("importIntro", "Start with Check file: it reads every row and lists each problem with its row number. Switch the slide off to save. A file with any problem saves nothing. Draws already stored are skipped, and a draw that disagrees with the stored one is reported and never overwritten.")}</p>
         <LotteryImportForm games={GAMES.map((g) => ({ ...g, name: gameName(g.code, g.name) }))} labels={importLabels} />
       </section>

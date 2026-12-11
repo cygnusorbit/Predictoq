@@ -24,14 +24,18 @@ export function flagEmoji(code: string): string {
   return String.fromCodePoint(...[...letters].map((c) => 0x1f1e6 + c.charCodeAt(0) - 97));
 }
 
-/** Admin switch per game (Settings > Lottery games). Stored under this key; a missing value means on. */
+/** Admin switch per game (Settings > Lottery > Lottery games). Stored under this key; a missing value means on. */
 export const gameSettingKey = (code: GameCode): string => `lottery.game.${code}`;
 
 /** Stored status of a draw: official results, or a third-party archive kept apart from them. */
 export const DRAW_STATUS = { official: "verified", archive: "third_party" } as const;
 /** Games that can hold a third-party archive. The Thai archive (huayreview.net) stays under the Thai Government Lottery. */
 export const ARCHIVE_GAMES: GameCode[] = ["th_glo"];
-/** Admin switch per archive game (Admin > Lottery data). A missing value means off: the archive stays apart. */
+/** Where each archive comes from and its licence. CC BY needs this credit wherever the archive draws are shown. */
+export const ARCHIVE_SOURCES: Partial<Record<GameCode, { name: string; url: string; licence: string; licenceUrl: string }>> = {
+  th_glo: { name: "huayreview.net", url: "https://huayreview.net/stats/ten-year-data/", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/" },
+};
+/** Admin switch per archive game (Settings > Lottery > Lottery data). A missing value means off: the archive stays apart. */
 export const archiveSettingKey = (code: GameCode): string => `lottery.archive.${code}`;
 /** Statuses that count in pages and statistics. The archive joins only for an archive game whose switch is exactly "1". */
 export const countedStatuses = (code: GameCode, archiveSwitch: string | undefined): string[] =>

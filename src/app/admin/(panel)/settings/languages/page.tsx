@@ -6,7 +6,7 @@ import { tr } from "@/lib/adminT";
 import type { T } from "@/lib/t";
 import { languageOverview } from "@/lib/languageOverview";
 import { flatten, problemCount, type Messages } from "@/lib/translationStatus";
-import en from "../../../../../messages/en.json";
+import en from "../../../../../../messages/en.json";
 import { saveLanguages } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
   const o = await languageOverview();
   return (
     <div className="stack">
-      <h1>{L("title", "Languages")}</h1>
+      <h2>{L("title", "Languages")}</h2>
       <p className="muted">
         {L("intro", "Each language is a file in the messages folder. This page compares every language with English and flags what is missing, blank or broken. A red dot in the admin menu means a language that is switched on needs attention.")}
       </p>
@@ -56,7 +56,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
             <section key={l.code} className="panel stack">
               <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div>
-                  <h2>{l.name} <span className="muted">{l.native} · {l.code}</span></h2>
+                  <h3>{l.name} <span className="muted">{l.native} · {l.code}</span></h3>
                   <div className="muted">{r ? L("comparedWithEnglish", "Compared with English.") : L("baseLanguage", "The base language. Every other language is checked against it. Always on.")}</div>
                 </div>
                 {l.setting !== null ? (
@@ -100,12 +100,12 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
 
       {o.unregistered.length > 0 ? (
         <section className="panel stack">
-          <h2>{L("unregisteredTitle", "Language files not registered")}</h2>
+          <h3>{L("unregisteredTitle", "Language files not registered")}</h3>
           <p className="muted">{L("unregisteredBody", "These files exist but the site does not use them yet: {list}. Ask Claude to register the language.", { list: o.unregistered.map((c) => `${c}.json`).join(", ") })}</p>
         </section>
       ) : null}
       <section className="panel stack">
-        <h2>{L("addingTitle", "Adding a language")}</h2>
+        <h3>{L("addingTitle", "Adding a language")}</h3>
         <p className="muted">{L("addingBody", "Copy messages/en.json to messages/xx.json (xx is the new language code), translate the values, then ask Claude to register it. It appears here with its progress, and stays hidden from visitors until you switch it on.")}</p>
       </section>
     </div>

@@ -115,7 +115,7 @@ export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault
   return (
     <div className="themegrid">
       <section className="panel themecolors">
-        <h2>{labels.brandAndColors}</h2>
+        <h3>{labels.brandAndColors}</h3>
         <form action={action} className="stack">
           <div className="row">
             <div className="field" style={{ minWidth: 220 }}>
@@ -184,7 +184,7 @@ export function ThemeEditor({ appName, mode, primary: primaryNow, primaryDefault
 
       <section className="panel stack themeguide">
         <div className="row">
-          <h2>{labels.styleGuide}</h2>
+          <h3>{labels.styleGuide}</h3>
           <span className="grow" />
           <div className="row" role="group" aria-label={labels.previewMode}>
             {MODES.map((m) => (

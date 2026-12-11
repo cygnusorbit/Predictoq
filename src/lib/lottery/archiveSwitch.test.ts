@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_GAMES, ARCHIVE_GAMES, archiveSettingKey, countedStatuses, DRAW_STATUS } from "@/lib/lottery/countries";
+import { ALL_GAMES, ARCHIVE_GAMES, ARCHIVE_SOURCES, archiveSettingKey, countedStatuses, DRAW_STATUS } from "@/lib/lottery/countries";
 import { findDef, groupedDefs, HIDDEN_GROUPS, LOTTERY_ARCHIVE_GROUP, SETTING_DEFS } from "@/lib/settingsDefs";
 
 describe("third-party archive switch", () => {
@@ -17,6 +17,16 @@ describe("third-party archive switch", () => {
   });
   it("keeps the Thai archive under the Thai Government Lottery", () => {
     expect(ARCHIVE_GAMES).toEqual(["th_glo"]);
+  });
+  it("credits every archive with its source and licence links", () => {
+    for (const g of ARCHIVE_GAMES) {
+      const s = ARCHIVE_SOURCES[g];
+      expect(s?.name).toBeTruthy();
+      expect(s?.licence).toBeTruthy();
+      expect(s?.url.startsWith("https://")).toBe(true);
+      expect(s?.licenceUrl.startsWith("https://")).toBe(true);
+    }
+    expect(Object.keys(ARCHIVE_SOURCES).sort()).toEqual([...ARCHIVE_GAMES].sort());
   });
   it("has one off-by-default switch per archive game, kept off the general Settings page", () => {
     for (const g of ARCHIVE_GAMES) {

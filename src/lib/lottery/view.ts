@@ -11,6 +11,8 @@ export type DrawView = {
   tiers: TierView[];
   jackpot: string | null;
   groups: PrizeGroup[];
+  /** True for a third-party archive draw (counted only while the game's archive switch is on). */
+  archive?: boolean;
 };
 
 /** Tiers shown on cards and dashboards. */

@@ -115,7 +115,7 @@ p { margin: 0; }
 .flag { display: inline-block; margin-right: var(--sp-2); font-size: var(--fs-md, 1em); line-height: 1; }
 .switchgrid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); }
 .switchbox { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-2); min-height: 240px; }
-.switchbox h3 { margin: 0; }
+.switchbox h3, .switchbox h4 { margin: 0; }
 @media (min-width: 900px) { .grid.two { grid-template-columns: 1fr 1fr; } .grid.three { grid-template-columns: repeat(3, 1fr); } }
 .tablewrap { overflow-x: auto; }
 table.table { width: 100%; border-collapse: collapse; }
@@ -211,7 +211,7 @@ table.table { width: 100%; border-collapse: collapse; }
   .topnav a, .sidenav a, .tabs a, .src > summary, .table td a, .footer a { display: inline-flex; align-items: center; min-height: var(--touch); }
   .chipbtn { min-height: var(--touch); }
   .table td:first-child { min-width: 0; }
-  .table td { overflow-wrap: anywhere; }
+  .table td { overflow-wrap: break-word; }
 }
 
 /* Language switch */
@@ -531,12 +531,12 @@ button.pagerbtn:disabled { cursor: default; }
 .colortable .grouprow th { text-align: left; background: var(--surface-2); color: var(--text-muted); font-size: var(--fs-sm); }
 .themepreview { padding: var(--sp-4); background: var(--bg); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
 
-/* Admin > Theme: colors on the left (2/3), style guide on the right (1/3); stacked on narrow screens. */
+/* Settings > General > Theme: colors on the left (2/3), style guide on the right (1/3); stacked on narrow screens. */
 .themegrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
 .themeguide { position: sticky; top: var(--sp-4); max-height: calc(100vh - 2 * var(--sp-4)); overflow: auto; }
 @media (max-width: 1100px) { .themegrid { grid-template-columns: minmax(0, 1fr); } .themeguide { position: static; max-height: none; overflow: visible; } }
 
-/* Admin > Theme: Logo and Icon side by side (1/2 each); stacked on narrow screens. */
+/* Settings > General > Theme: Logo and Icon side by side (1/2 each); stacked on narrow screens. */
 .halfgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: stretch; }
 @media (max-width: 900px) { .halfgrid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -606,12 +606,12 @@ select.input, .input { box-sizing: border-box; }
 .prizenum.hit.pickable { background: var(--warning); color: var(--bg); padding: 0 var(--sp-3); border-radius: var(--radius); }
 .prizenum.hit.order.pickable { background: var(--up); }
 
-/* Hover and pressed colors (editable in Admin > Theme > States). Colored highlights just dim a little. */
+/* Hover and pressed colors (editable in Settings > General > Theme > States). Colored highlights just dim a little. */
 .btn:not(.primary):hover:not([disabled]) { background: var(--hover); }
 .btn:not(.primary):active:not([disabled]) { background: var(--active); }
 .prizenum.hit.pickable:hover, .prizenum.hit.pickable:active { opacity: 0.85; }
 
-/* Primary buttons: hover color is editable in Admin > Theme > Brand. */
+/* Primary buttons: hover color is editable in Settings > General > Theme > Brand. */
 .btn.primary:hover:not([disabled]) { background: var(--brand-primary-hover); border-color: var(--brand-primary-hover); color: var(--brand-primary-hover-text); }
 .btn.primary:active:not([disabled]) { filter: brightness(0.92); }
 
@@ -662,7 +662,7 @@ select.input, .input { box-sizing: border-box; }
 .numresult .tierbar > .tiercounts { justify-content: flex-start; }
 .numresult .tierbar > .tiercounts li { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .numresult .tierbar > .tiercounts li strong { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 var(--sp-1); border: var(--border-width) solid var(--border); border-radius: 999px; font-variant-numeric: tabular-nums; line-height: 1; }
-/* Each prize tier has its own outline (Admin > Theme > Prize ranks); every chip gets the same light tint of its color. Tiers with none stay dimmed. */
+/* Each prize tier has its own outline (Settings > General > Theme > Prize ranks); every chip gets the same light tint of its color. Tiers with none stay dimmed. */
 .numresult .tierbar > .tiercounts li { border-color: var(--rank, var(--border)); background: color-mix(in srgb, var(--rank, var(--surface-2)) 14%, var(--surface-2)); }
 .tier-first { --rank: var(--prize-first); }
 .tier-second { --rank: var(--prize-second); }

@@ -10,7 +10,7 @@ const SWATCHES = ["--brand-primary", ...COLOR_TOKENS.map((c) => c.cssVar)];
 const DEMO_UP = [3, 4, 3.6, 4.2, 4.8, 5.1, 5.0, 5.6];
 const DEMO_DOWN = [6, 5.5, 5.7, 5.0, 4.6, 4.7, 4.1, 3.9];
 
-/** Every element built from theme tokens only. Lives inside Admin > Theme, where colors are edited. */
+/** Every element built from theme tokens only. Lives inside Settings > General > Theme, where colors are edited. */
 export async function StyleGuide() {
   const t = await getT();
   return (
