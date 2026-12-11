@@ -89,6 +89,8 @@ export const users = mysqlTable("users", {
   recoveryHashes: varchar("recovery_hashes", { length: 1000 }),
   createdAt: datetime("created_at", { mode: "string" }).notNull(),
   lastLoginAt: datetime("last_login_at", { mode: "string" }),
+  // Goes up by one to end every session of this user on every device ("Sign out all devices", suspend, two-step reset).
+  sessionVersion: int("session_version").notNull().default(0),
 });
 
 export const settings = mysqlTable("settings", {

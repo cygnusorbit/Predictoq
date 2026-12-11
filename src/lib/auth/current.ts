@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { can, isRole, isTeamRole, type Permission, type Role } from "@/lib/auth/roles";
 import { SESSION_COOKIE, readSecret, verifySession } from "@/lib/auth/session";
+import { keptSessionAllowed, sessionCurrent } from "@/lib/auth/sessionLength";
 import { twoStepApplies } from "@/lib/auth/twoStepMode";
 import { getSettingValues } from "@/lib/settings";
 
@@ -22,6 +23,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   try {
     const [row] = await getDb().select().from(users).where(eq(users.id, session.uid)).limit(1);
     if (!row || row.status !== "active" || !isRole(row.role) || !isTeamRole(row.role)) return null;
+    // "Sign out all devices", suspend or a two-step reset raised the version: this cookie is from before that.
+    if (!sessionCurrent(session.v, row.sessionVersion)) return null;
+    // A kept sign-in follows the admin's current "Keep me signed in" settings.
+    if (session.rem && !keptSessionAllowed(await getSettingValues(), session.exp, Date.now())) return null;
     return { id: row.id, email: row.email, name: row.name, role: row.role, totpEnabled: row.totpEnabled === 1 && !!row.totpSecret };
   } catch {
     return null;

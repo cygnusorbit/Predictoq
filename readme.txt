@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.32
+Stable tag: 0.0.33
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,15 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.33 =
+* BEFORE PUSHING: run the migration on the live database first (bash .patch-backups/migrate-live.sh). New column users.session_version (drizzle/0006_session_version.sql). Without it the live admin cannot read users and nobody can sign in. The old code works with the new column, so migrating first is safe.
+* Team sign-in: "Keep me signed in on this device" Toggle-Slide. When on, the sign-in lasts the remember days (Settings > General > Team sign-in > "Keep me signed in for", default 30, 1 to 90) instead of the admin session length. The choice carries through the two-step code page. The audit log notes kept sign-ins ("kept signed in, 30 days").
+* Setting "Allow \"Keep me signed in\"" (default on). Off hides the switch and ends sign-ins that were kept; lowering the days also shortens kept sign-ins.
+* "Sign out all devices" on Admin > Profile ends every session of yours on every device (this one included). Owners get a "Sign out" button per member in Settings > Users (Sessions column). Audited (logout_all, sessions_ended).
+* Sessions also end when a member is suspended or their two-step is reset (Users page and scripts/reset-two-step.ts), and when scripts/create-owner.ts or scripts/test-user.ts sets a new password.
+* Existing sign-ins keep working after the upgrade (cookies from before count as version 0).
+* New: src/lib/auth/sessionLength.ts (rules, tested), sessionVersion.ts (endAllSessions). English and Thai texts (Thai is a draft).
 
 = 0.0.32 =
 * Thai archive labels on the public site (only while Admin > Lottery data > Third-party archive is switched on): the Thai game page shows "N official + M archive" next to the draw count, archive draws carry an Archive badge in the draw history, the dashboard and the result box, and the Thai number search marks archive draws in the date column.

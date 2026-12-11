@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/auth/current";
 import { can, ROLES } from "@/lib/auth/roles";
 import { getT } from "@/lib/t";
 import { tr } from "@/lib/adminT";
-import { changeRole, createUser, resetTwoStep, setStatus } from "./actions";
+import { changeRole, createUser, resetTwoStep, setStatus, signOutUser } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +13,7 @@ const MESSAGES: Record<string, { text: string; bad: boolean }> = {
   created: { text: "Team member added.", bad: false },
   saved: { text: "Saved.", bad: false },
   reset: { text: "Two-step reset. They set it up again at their next sign-in.", bad: false },
+  signedout: { text: "Signed out on every device. They need to sign in again.", bad: false },
   invalid: { text: "That input is not valid.", bad: true },
   shortpw: { text: "The password must have at least 12 characters.", bad: true },
   exists: { text: "That email already exists.", bad: true },
@@ -39,7 +40,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <section className="panel">
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>{tr(t, "admin.users.col.email", "Email")}</th><th>{tr(t, "admin.users.col.name", "Name")}</th><th>{tr(t, "admin.users.col.role", "Role")}</th><th>{tr(t, "admin.users.col.status", "Status")}</th><th>{tr(t, "admin.users.col.twoStep", "Two-step")}</th><th>{tr(t, "admin.users.col.lastLogin", "Last sign-in (UTC)")}</th></tr></thead>
+            <thead><tr><th>{tr(t, "admin.users.col.email", "Email")}</th><th>{tr(t, "admin.users.col.name", "Name")}</th><th>{tr(t, "admin.users.col.role", "Role")}</th><th>{tr(t, "admin.users.col.status", "Status")}</th><th>{tr(t, "admin.users.col.twoStep", "Two-step")}</th><th>{tr(t, "admin.users.col.lastLogin", "Last sign-in (UTC)")}</th>{manage ? <th>{tr(t, "admin.users.col.sessions", "Sessions")}</th> : null}</tr></thead>
             <tbody>
               {rows.map((u) => (
                 <tr key={u.id}>
@@ -80,6 +81,16 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     ) : null}
                   </td>
                   <td className="muted nowrap">{u.lastLoginAt ?? "-"}</td>
+                  {manage ? (
+                    <td>
+                      {u.id !== me.id && u.role !== "customer" ? (
+                        <form action={signOutUser}>
+                          <input type="hidden" name="id" value={u.id} />
+                          <button type="submit" className="btn" aria-label={tr(t, "admin.users.signOutFor", "Sign out {email} on every device", { email: u.email })}>{tr(t, "admin.users.signOut", "Sign out")}</button>
+                        </form>
+                      ) : null}
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

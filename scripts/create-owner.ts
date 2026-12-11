@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../src/lib/db/client";
 import { users } from "../src/lib/db/schema";
 import { hashPassword } from "../src/lib/auth/password";
@@ -17,8 +17,8 @@ if (password.length < 12) throw new Error("OWNER_PASSWORD must have at least 12 
 const db = getDb();
 const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
 if (existing) {
-  await db.update(users).set({ role: "owner", status: "active", passwordHash: hashPassword(password) }).where(eq(users.id, existing.id));
-  console.log(`Updated ${email}: role owner, new password set.`);
+  await db.update(users).set({ role: "owner", status: "active", passwordHash: hashPassword(password), sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, existing.id));
+  console.log(`Updated ${email}: role owner, new password set, signed out everywhere.`);
 } else {
   await db.insert(users).values({
     email,

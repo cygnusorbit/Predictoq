@@ -9,6 +9,7 @@ import { createLimiter } from "@/lib/auth/rateLimit";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
 import { readSecret } from "@/lib/auth/session";
 import { clearPending, readPending, startSession } from "@/lib/auth/sessionCookie";
+import { loginDetail } from "@/lib/auth/sessionLength";
 import { evaluateFactor } from "@/lib/auth/totp";
 
 const limiter = createLimiter(5, 15 * 60 * 1000);
@@ -16,8 +17,9 @@ const limiter = createLimiter(5, 15 * 60 * 1000);
 export async function verifyCode(formData: FormData): Promise<void> {
   const secret = readSecret();
   if (!secret) redirect("/admin/login?error=config");
-  const uid = await readPending(secret);
-  if (uid === null) redirect("/admin/login?error=expired");
+  const pending = await readPending(secret);
+  if (pending === null) redirect("/admin/login?error=expired");
+  const { uid, remember } = pending;
   if (!limiter.allow(String(uid))) redirect("/admin/login/verify?error=wait");
 
   const [row] = await getDb().select().from(users).where(eq(users.id, uid)).limit(1);
@@ -40,8 +42,8 @@ export async function verifyCode(formData: FormData): Promise<void> {
     await writeAudit(row.email, "login_recovery_used", "", `${factor.hashes.length} left`);
   }
   await clearPending();
-  await startSession(row.id, secret);
-  await writeAudit(row.email, "login");
+  const started = await startSession(row.id, secret, { remember, version: row.sessionVersion });
+  await writeAudit(row.email, "login", "", loginDetail(started.remembered, started.minutes));
   redirect("/admin");
 }
 

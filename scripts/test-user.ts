@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../src/lib/db/client";
 import { users } from "../src/lib/db/schema";
 import { hashPassword } from "../src/lib/auth/password";
@@ -24,7 +24,7 @@ if (mode === "remove") {
 } else {
   const password = randomBytes(18).toString("base64url");
   if (existing) {
-    await db.update(users).set({ role: "editor", status: "active", passwordHash: hashPassword(password), totpEnabled: 0, totpSecret: null, totpLastStep: null, recoveryHashes: null }).where(eq(users.id, existing.id));
+    await db.update(users).set({ role: "editor", status: "active", passwordHash: hashPassword(password), totpEnabled: 0, totpSecret: null, totpLastStep: null, recoveryHashes: null, sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, existing.id));
   } else {
     await db.insert(users).values({ email: EMAIL, name: "Throwaway Test", role: "editor", status: "active", passwordHash: hashPassword(password), createdAt: toDbTime(new Date().toISOString()) });
   }

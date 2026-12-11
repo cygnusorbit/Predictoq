@@ -12,6 +12,7 @@ import { createLimiter } from "@/lib/auth/rateLimit";
 import { isRole, isTeamRole } from "@/lib/auth/roles";
 import { SESSION_COOKIE, readSecret } from "@/lib/auth/session";
 import { clearPending, setPending, startSession } from "@/lib/auth/sessionCookie";
+import { loginDetail } from "@/lib/auth/sessionLength";
 import { twoStepApplies } from "@/lib/auth/twoStepMode";
 
 const limiter = createLimiter(5, 15 * 60 * 1000);
@@ -21,6 +22,8 @@ let dummyHash: string | undefined;
 export async function signIn(formData: FormData): Promise<void> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   const password = String(formData.get("password") ?? "").slice(0, 200);
+  // The Toggle-Slide posts "1" when on. Whether the admin allows it is checked when the session starts.
+  const remember = formData.get("remember") === "1";
 
   const secret = readSecret();
   if (!secret) redirect("/admin/login?error=config");
@@ -37,13 +40,13 @@ export async function signIn(formData: FormData): Promise<void> {
 
   // Password is right. Anyone who set up two-step still has to give the code before a session starts.
   if (twoStepApplies() && row.totpEnabled === 1 && row.totpSecret) {
-    await setPending(row.id, secret);
+    await setPending(row.id, secret, remember);
     redirect("/admin/login/verify");
   }
 
   await clearPending();
-  await startSession(row.id, secret);
-  await writeAudit(row.email, "login");
+  const started = await startSession(row.id, secret, { remember, version: row.sessionVersion });
+  await writeAudit(row.email, "login", "", loginDetail(started.remembered, started.minutes));
   redirect("/admin");
 }
 

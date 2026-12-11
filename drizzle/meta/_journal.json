@@ -43,6 +43,13 @@
       "when": 1796888992342,
       "tag": "0005_ticker_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796966687469,
+      "tag": "0006_session_version",
+      "breakpoints": true
     }
   ]
 }

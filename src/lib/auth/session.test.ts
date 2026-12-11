@@ -11,6 +11,11 @@ describe("session", () => {
     expect(verifySession(token, SECRET, 1_000_000)).toEqual({ uid: 7, exp: 2_000_000 });
   });
 
+  it("round-trips the session version and the remember flag", () => {
+    const token = signSession({ uid: 7, exp: 2_000_000, v: 3, rem: true }, SECRET);
+    expect(verifySession(token, SECRET, 1_000_000)).toEqual({ uid: 7, exp: 2_000_000, v: 3, rem: true });
+  });
+
   it("rejects an expired token", () => {
     const token = signSession({ uid: 7, exp: 2_000_000 }, SECRET);
     expect(verifySession(token, SECRET, 2_000_000)).toBeNull();

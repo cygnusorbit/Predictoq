@@ -693,6 +693,14 @@
       "lottery_archive_th_glo": {
         "label": "Thai Government Lottery: third-party archive",
         "help": "Adds the third-party archive draws to this game's pages, search and statistics. Off keeps them apart. The stored draws are never changed."
+      },
+      "admin_rememberAllowed": {
+        "label": "Allow \"Keep me signed in\"",
+        "help": "Shows a \"Keep me signed in\" switch on the team sign-in page. Off hides it, every sign-in lasts the admin session length, and sign-ins that were kept end."
+      },
+      "admin_rememberDays": {
+        "label": "Keep me signed in for",
+        "help": "How long a sign-in lasts when \"Keep me signed in\" is on. Lowering it also shortens sign-ins already kept. \"Sign out all devices\" on the Profile page ends them early."
       }
     },
     "settingsGroup": {
@@ -748,7 +756,8 @@
         "years": "years",
         "minutes": "minutes",
         "px": "px",
-        "KB": "KB"
+        "KB": "KB",
+        "days": "days"
       },
       "err": {
         "mustBool": "{label}: must be on or off",
@@ -859,7 +868,10 @@
       "errBad": "Email or password is not correct.",
       "errWait": "Too many attempts. Wait 15 minutes and try again.",
       "errConfig": "The server is missing SESSION_SECRET (32 or more characters).",
-      "errExpired": "The two-step check timed out. Sign in again."
+      "errExpired": "The two-step check timed out. Sign in again.",
+      "remember": "Keep me signed in on this device",
+      "rememberHint": "{days, plural, one {For # day.} other {For # days.}} Do not use it on a shared computer.",
+      "signedOutAll": "You are signed out on every device. Sign in again to continue."
     },
     "verify": {
       "title": "Two-step check",
@@ -877,7 +889,10 @@
       "twoStep": "Two-step sign-in",
       "on": "On",
       "off": "Off",
-      "security": "Security settings"
+      "security": "Security settings",
+      "devicesTitle": "Signed-in devices",
+      "devicesHelp": "Ends every sign-in on every device and browser, including \"Keep me signed in\" ones and this one. Use it when a device is lost or you signed in on a shared computer.",
+      "signOutAll": "Sign out all devices"
     },
     "users": {
       "title": "Users",
@@ -889,7 +904,8 @@
         "shortpw": "The password must have at least 12 characters.",
         "exists": "That email already exists.",
         "self": "You cannot change your own role or status.",
-        "lastowner": "There must always be at least one active Owner."
+        "lastowner": "There must always be at least one active Owner.",
+        "signedout": "Signed out on every device. They need to sign in again."
       },
       "col": {
         "email": "Email",
@@ -897,7 +913,8 @@
         "role": "Role",
         "status": "Status",
         "twoStep": "Two-step",
-        "lastLogin": "Last sign-in (UTC)"
+        "lastLogin": "Last sign-in (UTC)",
+        "sessions": "Sessions"
       },
       "role": {
         "owner": "owner",
@@ -921,7 +938,9 @@
       "reset": "Reset",
       "addTitle": "Add team member",
       "tempPassword": "Temporary password (12+ characters)",
-      "add": "Add"
+      "add": "Add",
+      "signOut": "Sign out",
+      "signOutFor": "Sign out {email} on every device"
     },
     "audit": {
       "title": "Audit log",
