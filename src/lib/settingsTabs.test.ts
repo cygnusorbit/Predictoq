@@ -87,6 +87,13 @@ describe("settings sections and pages", () => {
     expect(open("/admin/settings/ticker", null, null)).toBe("ticker");
     expect(open("/admin/settings", "website", "builder-settings")).toBe("builder-settings");
     expect(open("/admin/settings/no-such-page", null, null)).toBe(undefined);
+    // "Settings" with no tab opens the first tab that shows the Settings tabs, never the standalone Security page.
+    const firstFor = (role: Parameters<typeof sectionsFor>[0]) => pickSection(sectionsFor(role), "/admin/settings", null, null)?.slug;
+    expect(firstFor("owner")).toBe("site");
+    expect(firstFor("publisher")).toBe("pages");
+    expect(firstFor("editor")).toBe("pages");
+    expect(firstFor("support")).toBe("team-members");
+    expect(firstFor("analyst")).toBe("audit-log");
     expect(open("/admin/settings/users", null, null, "add")).toBe("add-team-member");
     expect(open("/admin/settings/users", null, null, "no-such")).toBe("team-members");
     expect(open("/admin/settings", "general", "customer-login")).toBe("customer-login");

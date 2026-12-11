@@ -27,7 +27,9 @@ export function SettingsTabs({ sections, categories, tabsLabel, sectionsLabel }:
     <>
       <nav className="tabs" aria-label={tabsLabel}>
         {categories.map((c) => {
-          const first = sections.find((s) => s.category === c.category);
+          // Prefer a section that shows these tabs; Security is a page of its own.
+          const inCategory = sections.filter((s) => s.category === c.category);
+          const first = inCategory.find((s) => s.href.startsWith("/admin/settings")) ?? inCategory[0];
           return first ? (
             <Link key={c.category} href={first.href} aria-current={active?.category === c.category ? "page" : undefined}>
               {c.label}

@@ -1066,7 +1066,9 @@
         "exists": "That email already exists.",
         "self": "You cannot change your own role or status.",
         "lastowner": "There must always be at least one active Owner.",
-        "signedout": "Signed out on every device. They need to sign in again."
+        "signedout": "Signed out on every device. They need to sign in again.",
+        "deleted": "Team member deleted.",
+        "hascontent": "This member's name is on pages or menu items, so the account cannot be deleted. Suspend it instead: the name stays on their work."
       },
       "col": {
         "email": "Email",
@@ -1075,7 +1077,7 @@
         "status": "Status",
         "twoStep": "Two-step",
         "lastLogin": "Last sign-in (UTC)",
-        "sessions": "Sessions"
+        "actions": "Actions"
       },
       "role": {
         "owner": "owner",
@@ -1102,7 +1104,13 @@
       "tempPassword": "Temporary password (12+ characters)",
       "add": "Add",
       "signOut": "Sign out",
-      "signOutFor": "Sign out {email} on every device"
+      "signOutFor": "Sign out {email} on every device",
+      "deleteTitle": "Delete {email}?",
+      "deleteHelp": "The account is removed for good. This cannot be undone. Their audit log entries stay. Suspend instead if they may come back.",
+      "deleteNow": "Delete the member",
+      "keep": "Keep it",
+      "delete": "Delete",
+      "deleteFor": "Delete {email}"
     },
     "audit": {
       "title": "Audit log",

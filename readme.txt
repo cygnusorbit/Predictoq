@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.38
+Stable tag: 0.0.39
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,11 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.39 =
+* Fix: for a Publisher or Editor, Settings opened the Security page (outside Settings), so their Website tabs could not be reached from the menu. Settings now opens a member's first tab inside Settings (Publisher and Editor: Website > Pages; Analyst: Audit log).
+* Fix: a top-row Settings tab (General, Markets, Lottery, Website) now links to its first tab inside Settings, so an Analyst's General tab no longer leaves Settings.
+* Settings > Users > Team members: Delete button per team member (Owner only), with a confirm box like Media. Refused for yourself, the last active Owner, customer accounts, and members whose name is on pages or menu items (suspend them instead). Audited as user_delete; their audit entries stay. The table's last column is now Actions (Sign out, Delete). No migration.
 
 = 0.0.38 =
 * Settings gets a fourth top tab, Website: Pages, Blog, Sections, Media, Menus and Builder settings (the old "Pages" settings section, renamed; same settings and values). Ticker moved to Settings > General, next to Site. The admin top menu is now Overview and Settings.

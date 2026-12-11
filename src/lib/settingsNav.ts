@@ -35,5 +35,8 @@ export function pickSection<S extends Pick<NavSection, "category" | "slug" | "hr
     return onPage.find((s) => viewOf(s.href) === view) ?? onPage.find((s) => viewOf(s.href) === null) ?? onPage[0];
   }
   const inTab = sections.filter((s) => s.category === tab);
-  return inTab.find((s) => s.slug === section) ?? inTab.find((s) => s.parent === section) ?? sections.find((s) => s.slug === tab) ?? inTab[0] ?? sections[0];
+  // With no tab asked, open the first section that shows the Settings tabs. Security is a page of its own, so a member
+  // whose only General tab is Security (Publisher, Editor) would otherwise leave Settings at once.
+  const insideSettings = (s: S) => (s.href.split("?")[0] ?? "").startsWith(SETTINGS_PATH);
+  return inTab.find((s) => s.slug === section) ?? inTab.find((s) => s.parent === section) ?? sections.find((s) => s.slug === tab) ?? inTab[0] ?? sections.find(insideSettings) ?? sections[0];
 }

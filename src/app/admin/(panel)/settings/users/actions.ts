@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { users } from "@/lib/db/schema";
+import { menuItems, pageDrafts, pages, pageVersions, userIdentities, users } from "@/lib/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/current";
 import { hashPassword } from "@/lib/auth/password";
@@ -109,4 +109,34 @@ export async function signOutUser(formData: FormData): Promise<void> {
   await endAllSessions(id);
   await writeAudit(actor.email, "sessions_ended", auditName(target));
   done("signedout");
+}
+
+/** True when this member's id is on site content (pages, drafts, published versions, menu items). Deleting them would
+ *  leave that work without a name, so they are suspended instead. */
+async function hasContent(id: number): Promise<boolean> {
+  const db = getDb();
+  const counts = await Promise.all([
+    db.select({ n: sql<number>`count(*)` }).from(pages).where(or(eq(pages.createdBy, id), eq(pages.updatedBy, id), eq(pages.lockedBy, id))),
+    db.select({ n: sql<number>`count(*)` }).from(pageDrafts).where(eq(pageDrafts.updatedBy, id)),
+    db.select({ n: sql<number>`count(*)` }).from(pageVersions).where(eq(pageVersions.publishedBy, id)),
+    db.select({ n: sql<number>`count(*)` }).from(menuItems).where(eq(menuItems.updatedBy, id)),
+  ]);
+  return counts.some(([row]) => Number(row?.n ?? 0) > 0);
+}
+
+/** Owner action: deletes a team member's account for good. Refused for yourself, the last active Owner, customers, and
+ *  members whose name is on site content. Their sign-in identities go with them; their audit log entries stay. */
+export async function deleteUser(formData: FormData): Promise<void> {
+  const actor = await requirePermission("users.manage");
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) done("invalid");
+  if (id === actor.id) done("self");
+  const [target] = await getDb().select().from(users).where(eq(users.id, id)).limit(1);
+  if (!target || !isRole(target.role) || !isTeamRole(target.role)) done("invalid");
+  if (target.role === "owner" && !(await otherOwnerExists(id))) done("lastowner");
+  if (await hasContent(id)) done("hascontent");
+  await getDb().delete(userIdentities).where(eq(userIdentities.userId, id));
+  await getDb().delete(users).where(eq(users.id, id));
+  await writeAudit(actor.email, "user_delete", auditName(target), `role=${target.role}`);
+  done("deleted");
 }
