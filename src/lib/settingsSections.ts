@@ -15,7 +15,7 @@ export const PAGE_SECTIONS: SectionDef[] = [
 
 /** Tab order inside each Settings tab. settingsTabs.test.ts fails while a section is missing here. */
 export const SECTION_ORDER: Record<SettingCategory, string[]> = {
-  general: ["site", "team-sign-in", "users", "security", "audit-log", "languages", "theme", "fonts", "customer-login"],
+  general: ["site", "team-sign-in", "users", "security", "audit-log", "languages", "theme", "fonts", "customer-login", "members-only", "my-dashboard", "pages"],
   markets: ["market-pages", "alerts-and-accuracy"],
   lottery: ["lottery-pages", "lottery-games", "lottery-results", "lottery-picks", "lottery-data"],
 };

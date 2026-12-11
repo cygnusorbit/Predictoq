@@ -1,6 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, useCallback } from "react";
+import { useMyNumbers } from "@/components/useMyNumbers";
+import { MAX_ITEMS } from "@/lib/myNumbers/rules";
 import { HitTable, type Ball, type HitRow } from "@/components/HitTable";
 import { InfoIcon } from "@/components/Icons";
 import { InfoModal } from "@/components/InfoModal";
@@ -62,7 +64,6 @@ const rich = (template: string, vars: Record<string, string | number>) =>
   });
 
 const STORE_KEY = "predictoq.gold.numbers";
-const MAX_SAVED = 30;
 const nf = (n: number): string => n.toLocaleString("en-US");
 /** Expected counts are small, so one decimal (two when under 1) keeps them readable. */
 const round = (n: number): string => (n < 1 ? n.toFixed(2) : n.toFixed(1));
@@ -81,30 +82,10 @@ export function GoldSearch({ labels, drawHref, span, game }: { labels: Labels; d
   const [busy, setBusy] = useState(false);
   const [perPage, setPerPage] = useState<number>(25);
   const [range, setRange] = useState<Period>(() => startRange(span));
-  const [saved, setSaved] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const savedOk = useCallback((x: string) => savedPattern.test(x) && x.includes("+") === hasGolden, [hasGolden]);
+  const [saved, setSaved] = useMyNumbers(storeKey, savedOk);
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   const latest = useRef(0);
-
-  // My numbers live in this browser only. Storage can be blocked, so every access is guarded.
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storeKey);
-      const list: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && savedPattern.test(x) && x.includes("+") === hasGolden))).slice(0, MAX_SAVED));
-    } catch {
-      // keep the empty list
-    }
-    setLoaded(true);
-  }, [storeKey, hasGolden]);
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      window.localStorage.setItem(storeKey, JSON.stringify(saved));
-    } catch {
-      // the list still works for this visit
-    }
-  }, [saved, loaded, storeKey]);
 
   const focusBox = (i: number) => boxes.current[Math.max(0, Math.min(size - 1, i))]?.focus();
   const put = (start: number, text: string) => {
@@ -185,7 +166,7 @@ export function GoldSearch({ labels, drawHref, span, game }: { labels: Labels; d
       return;
     }
     setError(null);
-    setSaved((s) => [key, ...s].slice(0, MAX_SAVED));
+    setSaved((s) => [key, ...s].slice(0, MAX_ITEMS));
     setDigits(Array(size).fill(""));
     focusBox(0);
   };

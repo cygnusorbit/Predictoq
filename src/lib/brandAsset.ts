@@ -1,9 +1,11 @@
-export type AssetKind = "logo" | "icon";
-export function isAssetKind(value: string): value is AssetKind {
+/** "media" is a picture for builder pages (Admin > Media, Phase B6); "logo" and "icon" are the brand. */
+export type AssetKind = "logo" | "icon" | "media";
+/** Brand files only: the theme page and /brand/<kind> never take "media". */
+export function isAssetKind(value: string): value is Exclude<AssetKind, "media"> {
   return value === "logo" || value === "icon";
 }
 
-export type Inspection = { ok: true; mime: "image/png" | "image/svg+xml"; width?: number; height?: number } | { ok: false; error: string };
+export type Inspection = { ok: true; mime: "image/png" | "image/jpeg" | "image/svg+xml"; width?: number; height?: number } | { ok: false; error: string };
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const MIN_SIDE = 32;
@@ -12,6 +14,32 @@ const MIN_ICON_SIDE = 64;
 
 function isPng(bytes: Uint8Array): boolean {
   return PNG_SIGNATURE.every((b, i) => bytes[i] === b);
+}
+
+/**
+ * Width and height of a JPEG from its frame header (SOF0 to SOF15, except DHT, JPG and DAC), walking the
+ * segments from the start. null when the file is not a well-formed JPEG.
+ */
+export function jpegSize(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let at = 2;
+  while (at + 9 < bytes.length) {
+    if (bytes[at] !== 0xff) return null;
+    const marker = bytes[at + 1] ?? 0;
+    // Padding bytes and markers without a length.
+    if (marker === 0xff) { at += 1; continue; }
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { at += 2; continue; }
+    const length = ((bytes[at + 2] ?? 0) << 8) + (bytes[at + 3] ?? 0);
+    if (length < 2) return null;
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      const height = ((bytes[at + 5] ?? 0) << 8) + (bytes[at + 6] ?? 0);
+      const width = ((bytes[at + 7] ?? 0) << 8) + (bytes[at + 8] ?? 0);
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (marker === 0xd9 || marker === 0xda) return null;
+    at += 2 + length;
+  }
+  return null;
 }
 
 function readUint32(bytes: Uint8Array, at: number): number {
@@ -51,6 +79,15 @@ export function inspectImage(kind: AssetKind, bytes: Uint8Array, maxBytes: numbe
     }
     return { ok: true, mime: "image/png", width, height };
   }
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    if (kind !== "media") return { ok: false, error: "Only PNG or SVG files are accepted." };
+    const size = jpegSize(bytes);
+    if (!size) return { ok: false, error: "The JPEG file is damaged." };
+    const { width, height } = size;
+    if (width < MIN_SIDE || height < MIN_SIDE) return { ok: false, error: `The image is ${width}x${height}. Each side must be at least ${MIN_SIDE} pixels.` };
+    if (width > MAX_SIDE || height > MAX_SIDE) return { ok: false, error: `The image is ${width}x${height}. Each side must be at most ${MAX_SIDE} pixels.` };
+    return { ok: true, mime: "image/jpeg", width, height };
+  }
   const text = new TextDecoder("utf-8").decode(bytes).trim();
   if (SVG_START.test(text) && /<\/svg>\s*$/i.test(text)) {
     if (kind === "icon") return { ok: false, error: "The icon must be a PNG file." };
@@ -59,5 +96,5 @@ export function inspectImage(kind: AssetKind, bytes: Uint8Array, maxBytes: numbe
     }
     return { ok: true, mime: "image/svg+xml" };
   }
-  return { ok: false, error: "Only PNG or SVG files are accepted." };
+  return { ok: false, error: kind === "media" ? "Only PNG, JPEG or SVG files are accepted." : "Only PNG or SVG files are accepted." };
 }

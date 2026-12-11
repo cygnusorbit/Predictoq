@@ -22,6 +22,18 @@ describe("roles", () => {
     expect(isTeamRole("support")).toBe(true);
   });
 
+  it("admin and publisher edit and publish pages, editor only edits, support and analyst cannot", () => {
+    for (const r of ["owner", "admin", "publisher"] as const) {
+      expect(can(r, "pages.edit")).toBe(true);
+      expect(can(r, "pages.publish")).toBe(true);
+    }
+    expect(can("editor", "pages.edit")).toBe(true);
+    expect(can("editor", "pages.publish")).toBe(false);
+    for (const r of ["support", "analyst", "customer"] as const) expect(can(r, "pages.view")).toBe(false);
+    for (const r of ["owner", "admin", "publisher"] as const) expect(can(r, "menus.edit")).toBe(true);
+    for (const r of ["editor", "support", "analyst", "customer"] as const) expect(can(r, "menus.edit")).toBe(false);
+  });
+
   it("admin can edit settings but support cannot", () => {
     expect(can("admin", "settings.edit")).toBe(true);
     expect(can("support", "settings.edit")).toBe(false);

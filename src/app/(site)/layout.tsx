@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { Shell } from "@/components/Shell";
 import { getCurrentMember } from "@/lib/auth/member";
 import { menuVisible } from "@/lib/auth/memberRules";
+import { siteParts } from "@/lib/site/parts";
 import { getBrand } from "@/lib/brand";
+import { runScheduledSoon } from "@/lib/builder/scheduler";
 import { gameAccessAll } from "@/lib/lottery/access";
 import { getMarketRows } from "@/lib/marketData";
 import { getSettingValues } from "@/lib/settings";
@@ -14,6 +16,8 @@ import { listNotes } from "@/lib/tickerNotesDb";
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
+  // Scheduled pages and posts go live here, at most once a minute (no extra cron job needed on shared hosting).
+  await runScheduledSoon();
   const [s, brand, locale] = await Promise.all([getSettingValues(), getBrand(), getLocale()]);
   const t = getTranslator(locale);
   if (s["site.maintenance"] === "1") {
@@ -29,6 +33,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   // A team member signed in to /admin counts as signed in here too.
   const showAdmin = member?.kind === "team";
   const showMenu = menuVisible(s["site.menuAudience"], member !== null);
+  const parts = await siteParts(member, locale, s["modules.lottery"] === "1" || showAdmin);
   const gameSwitch = await gameAccessAll();
   const notes =
     s["site.tickerScroll"] === "1" && s["site.tickerTips"] === "1"
@@ -42,7 +47,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         })
       : [];
   return (
-    <Shell ticker={ticker} notes={notes} tickerScroll={s["site.tickerScroll"] === "1"} tickerSeconds={Number(s["site.tickerSeconds"]) || 40} brand={brand} t={t} locale={locale} showLang={s["lang.th"] === "1"} showLottery={s["modules.lottery"] === "1" || showAdmin} showAdmin={showAdmin} showMenu={showMenu} member={member ? { name: member.name } : null}>
+    <Shell ticker={ticker} notes={notes} tickerScroll={s["site.tickerScroll"] === "1"} tickerSeconds={Number(s["site.tickerSeconds"]) || 40} brand={brand} t={t} locale={locale} showLang={s["lang.th"] === "1"} showLottery={s["modules.lottery"] === "1" || showAdmin} showDashboard={member !== null && s["dashboard.on"] === "1"} showAdmin={showAdmin} showMenu={showMenu} member={member ? { name: member.name } : null} mainItems={parts.mainItems} footerItems={parts.footerItems} headerArea={parts.headerArea} footerArea={parts.footerArea}>
       {children}
     </Shell>
   );

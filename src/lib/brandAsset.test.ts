@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectImage } from "@/lib/brandAsset";
+import { inspectImage, jpegSize } from "@/lib/brandAsset";
 
 const MAX = 200 * 1024;
 
@@ -61,5 +61,23 @@ describe("inspectImage", () => {
   it("refuses other file types whatever their name", () => {
     expect(inspectImage("logo", new TextEncoder().encode("GIF89a......"), MAX).ok).toBe(false);
     expect(inspectImage("logo", new TextEncoder().encode("<html><svg></svg></html>"), MAX).ok).toBe(false);
+  });
+});
+
+describe("media pictures (B6)", () => {
+  const jpeg = Uint8Array.from(Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAhACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDiKKKKsgKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//Z", "base64"));
+  const progressive = Uint8Array.from(Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wgARCAAhACgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAQL/2gAMAwEAAhADEAAAAYYuQAAAAAAAP//EABQQAQAAAAAAAAAAAAAAAAAAAED/2gAIAQEAAQUCT//EABQRAQAAAAAAAAAAAAAAAAAAADD/2gAIAQMBAT8BH//EABQRAQAAAAAAAAAAAAAAAAAAADD/2gAIAQIBAT8BH//EABQQAQAAAAAAAAAAAAAAAAAAAED/2gAIAQEABj8CT//EABQQAQAAAAAAAAAAAAAAAAAAAED/2gAIAQEAAT8hT//aAAwDAQACAAMAAAAQ/wD/AP8A/wD/AP8A/wD/xAAUEQEAAAAAAAAAAAAAAAAAAAAw/9oACAEDAQE/EB//xAAUEQEAAAAAAAAAAAAAAAAAAAAw/9oACAECAQE/EB//xAAUEAEAAAAAAAAAAAAAAAAAAABA/9oACAEBAAE/EE//2Q==", "base64"));
+  it("reads the size of baseline and progressive JPEGs", () => {
+    expect(jpegSize(jpeg)).toEqual({ width: 40, height: 33 });
+    expect(jpegSize(progressive)).toEqual({ width: 40, height: 33 });
+  });
+  it("accepts JPEG only as a media picture", () => {
+    expect(inspectImage("media", jpeg, 100_000)).toEqual({ ok: true, mime: "image/jpeg", width: 40, height: 33 });
+    expect(inspectImage("logo", jpeg, 100_000).ok).toBe(false);
+  });
+  it("refuses a cut-off JPEG and a file pretending to be one", () => {
+    expect(inspectImage("media", jpeg.slice(0, 20), 100_000)).toEqual({ ok: false, error: "The JPEG file is damaged." });
+    expect(jpegSize(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 1, 0, 0, 0, 0, 0, 0]))).toBeNull();
+    expect(inspectImage("media", new TextEncoder().encode("GIF89a....."), 100_000)).toEqual({ ok: false, error: "Only PNG, JPEG or SVG files are accepted." });
   });
 });

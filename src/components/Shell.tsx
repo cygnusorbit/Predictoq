@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { LangSwitch } from "@/components/LangSwitch";
 import { NavLink } from "@/components/NavLink";
-import { BookIcon, ChartIcon, HomeIcon, TicketIcon, UserIcon } from "@/components/Icons";
+import { tr } from "@/lib/adminT";
+import { BookIcon, ChartIcon, HomeIcon, TicketIcon, UserIcon, GridIcon } from "@/components/Icons";
 import { formatChange, formatValue } from "@/lib/marketFormat";
 import type { MarketRow } from "@/lib/marketData";
 import type { Brand } from "@/lib/brand";
@@ -9,6 +10,7 @@ import { APP_VERSION } from "@/lib/version";
 import type { Locale } from "@/lib/locale";
 import type { TickerItem } from "@/lib/tickerFeed";
 import type { T } from "@/lib/t";
+import type { MenuIcon, NavItem } from "@/lib/site/menuRules";
 
 type Props = {
   children: ReactNode;
@@ -21,15 +23,34 @@ type Props = {
   locale: Locale;
   showLang: boolean;
   showLottery?: boolean;
+  /** My Dashboard link in the built-in menu (signed-in people, when the dashboard is on). */
+  showDashboard?: boolean;
   showAdmin?: boolean;
   /** Side menu and phone tab bar (Settings > Site > "Main menu shows to"). */
   showMenu?: boolean;
   member?: { name: string } | null;
+  /** Main menu from Admin > Menus, already filtered for this viewer; null while no items exist (the built-in menu shows). */
+  mainItems?: NavItem[] | null;
+  footerItems?: NavItem[];
+  /** Site-wide builder areas (Admin > Menus > Header area / Footer area), rendered on the server. */
+  headerArea?: ReactNode;
+  footerArea?: ReactNode;
 };
+
+const ICON: Record<MenuIcon, ReactNode> = { home: <HomeIcon />, chart: <ChartIcon />, book: <BookIcon />, ticket: <TicketIcon />, grid: <GridIcon />, none: null };
+/** The phone tab bar holds the first main items, then Account or Sign in. */
+const TAB_ITEMS = 4;
 
 const TICKER_CODES = ["WTI_SPOT", "HENRY_HUB_SPOT", "ILLINOIS_CORN_CASH_CHICAGO", "CRUDE_STOCKS_US", "NATGAS_STORAGE_L48"];
 
-export function Shell({ children, ticker, notes = [], tickerScroll = false, tickerSeconds = 40, brand, t, locale, showLang, showLottery = false, showAdmin = false, showMenu = true, member = null }: Props) {
+export function Shell({ children, ticker, notes = [], tickerScroll = false, tickerSeconds = 40, brand, t, locale, showLang, showLottery = false, showDashboard = false, showAdmin = false, showMenu = true, member = null, mainItems = null, footerItems = [], headerArea = null, footerArea = null }: Props) {
+  const nav: NavItem[] = mainItems ?? [
+    { href: "/", label: t("app.nav.home"), icon: "home" },
+    { href: "/markets", label: t("app.nav.markets"), icon: "chart" },
+    { href: "/library", label: t("app.nav.library"), icon: "book" },
+    ...(showLottery ? [{ href: "/lottery", label: t("app.nav.lottery"), icon: "ticket" as const }] : []),
+    ...(showDashboard ? [{ href: "/dashboard", label: tr(t, "app.nav.dashboard", "My Dashboard"), icon: "grid" as const }] : []),
+  ];
   const items = TICKER_CODES.map((c) => ticker.find((r) => r.code === c)).filter((r): r is MarketRow => r !== undefined && r.last !== null);
   const tickerItems = items.map((r) => {
     const ch = formatChange(r.changePct);
@@ -81,24 +102,31 @@ export function Shell({ children, ticker, notes = [], tickerScroll = false, tick
         {showMenu ? (
           <aside className="sidebar">
             <nav className="sidenav" aria-label="Sections">
-              <NavLink href="/" exact>{t("app.nav.home")}</NavLink>
-              <NavLink href="/markets">{t("app.nav.markets")}</NavLink>
-              <NavLink href="/library">{t("app.nav.library")}</NavLink>
-              {showLottery ? <NavLink href="/lottery">{t("app.nav.lottery")}</NavLink> : null}
+              {nav.map((item) => (
+                <NavLink key={`${item.href}-${item.label}`} href={item.href} exact={item.href === "/"}>{item.label}</NavLink>
+              ))}
             </nav>
           </aside>
         ) : null}
         <main className="main">
+          {headerArea ? <div className="site-area site-header">{headerArea}</div> : null}
           {children}
+          {footerArea ? <div className="site-area site-footer">{footerArea}</div> : null}
+          {footerItems.length > 0 ? (
+            <nav className="footnav" aria-label={t("app.nav.footer")}>
+              {footerItems.map((item) => (
+                <NavLink key={`${item.href}-${item.label}`} href={item.href} exact={item.href === "/"}>{item.label}</NavLink>
+              ))}
+            </nav>
+          ) : null}
           <p className="footer">{t("app.disclaimer")}</p>
         </main>
       </div>
       {showMenu ? (
         <nav className="tabbar" aria-label="Tabs">
-          <NavLink href="/" exact><HomeIcon />{t("app.nav.home")}</NavLink>
-          <NavLink href="/markets"><ChartIcon />{t("app.nav.markets")}</NavLink>
-          <NavLink href="/library"><BookIcon />{t("app.nav.library")}</NavLink>
-          {showLottery ? <NavLink href="/lottery"><TicketIcon />{t("app.nav.lottery")}</NavLink> : null}
+          {nav.slice(0, TAB_ITEMS).map((item) => (
+            <NavLink key={`${item.href}-${item.label}`} href={item.href} exact={item.href === "/"}>{ICON[item.icon]}{item.label}</NavLink>
+          ))}
           {member ? <NavLink href="/account"><UserIcon />{t("app.nav.account")}</NavLink> : <NavLink href="/login"><UserIcon />{t("app.nav.signIn")}</NavLink>}
         </nav>
       ) : null}

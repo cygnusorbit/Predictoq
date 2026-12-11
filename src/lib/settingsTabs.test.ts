@@ -53,7 +53,7 @@ describe("settings sections and pages", () => {
   });
   it("puts the moved pages where the owner asked", () => {
     const inTab = (c: string) => settingsSections().filter((s) => s.category === c).map((s) => s.slug);
-    expect(inTab("general")).toEqual(["site", "team-sign-in", "users", "security", "audit-log", "languages", "theme", "fonts", "customer-login"]);
+    expect(inTab("general")).toEqual(["site", "team-sign-in", "users", "security", "audit-log", "languages", "theme", "fonts", "customer-login", "members-only", "my-dashboard", "pages"]);
     expect(inTab("markets")).toEqual(["market-pages", "alerts-and-accuracy"]);
     expect(inTab("lottery")).toEqual(["lottery-pages", "lottery-games", "lottery-results", "lottery-picks", "lottery-data"]);
   });

@@ -9,6 +9,7 @@ import {
   text,
   uniqueIndex,
   varchar,
+  primaryKey,
 } from "drizzle-orm/mysql-core";
 
 export const sources = mysqlTable("sources", {
@@ -118,6 +119,86 @@ export const consents = mysqlTable(
     acceptedAt: datetime("accepted_at", { mode: "string" }).notNull(),
   },
   (t) => [index("idx_consent_user").on(t.userId)],
+);
+
+/** Site builder pages (Admin > Pages). The address is predictoq.com/<slug>. */
+export const pages = mysqlTable("pages", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  title: varchar("title", { length: 200 }).notNull(),
+  // "page" is served at /<slug>; "header" and "footer" are the site-wide areas (Admin > Menus); "post" is a blog post.
+  kind: varchar("kind", { length: 10 }).notNull().default("page"),
+  createdBy: int("created_by").notNull(),
+  createdAt: datetime("created_at", { mode: "string" }).notNull(),
+  updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+  updatedBy: int("updated_by").notNull(),
+  // One editor at a time: who has the editor open, renewed while it stays open.
+  lockedBy: int("locked_by"),
+  lockedAt: datetime("locked_at", { mode: "string" }),
+  deletedAt: datetime("deleted_at", { mode: "string" }),
+  // Blog (Phase B4): copied from the English version when it is published, so the blog list needs no page data.
+  category: varchar("category", { length: 40 }).notNull().default(""),
+  excerpt: varchar("excerpt", { length: 300 }).notNull().default(""),
+  firstPublishedAt: datetime("first_published_at", { mode: "string" }),
+});
+
+/** The working copy of a page, one per language. Publishing copies it into page_versions. */
+export const pageDrafts = mysqlTable(
+  "page_drafts",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    pageId: int("page_id").notNull(),
+    lang: varchar("lang", { length: 5 }).notNull(),
+    // Puck page data as JSON, checked by checkPageData() before it is stored.
+    data: mediumtext("data").notNull(),
+    hash: varchar("hash", { length: 64 }).notNull(),
+    updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+    updatedBy: int("updated_by").notNull(),
+    // Scheduled publishing (Phase B7): this exact draft (hash) goes live at publishAt (UTC), as publishBy.
+    // Saving a different draft cancels the schedule, so nothing unchecked can slip through.
+    publishAt: datetime("publish_at", { mode: "string" }),
+    publishBy: int("publish_by"),
+    publishHash: varchar("publish_hash", { length: 64 }),
+    publishAccept: int("publish_accept").notNull().default(0),
+  },
+  (t) => [uniqueIndex("uniq_page_draft").on(t.pageId, t.lang), index("idx_draft_publish_at").on(t.publishAt)],
+);
+
+/** Published versions. The newest one per page and language is live; older ones can be restored as a draft. */
+export const pageVersions = mysqlTable(
+  "page_versions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    pageId: int("page_id").notNull(),
+    lang: varchar("lang", { length: 5 }).notNull(),
+    data: mediumtext("data").notNull(),
+    hash: varchar("hash", { length: 64 }).notNull(),
+    publishedAt: datetime("published_at", { mode: "string" }).notNull(),
+    publishedBy: int("published_by").notNull(),
+  },
+  (t) => [index("idx_page_version").on(t.pageId, t.lang, t.id)],
+);
+
+/** Main menu (side menu and phone tab bar) and footer menu items, edited in Admin > Menus. */
+export const menuItems = mysqlTable(
+  "menu_items",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    // "main" or "footer"
+    location: varchar("location", { length: 10 }).notNull(),
+    position: int("position").notNull(),
+    labelEn: varchar("label_en", { length: 60 }).notNull(),
+    // Empty means: show the English label.
+    labelTh: varchar("label_th", { length: 60 }).notNull().default(""),
+    href: varchar("href", { length: 300 }).notNull(),
+    // Phone tab bar icon: home, chart, book, ticket or none.
+    icon: varchar("icon", { length: 10 }).notNull().default("none"),
+    // all, visitors, members or team
+    showTo: varchar("show_to", { length: 10 }).notNull().default("all"),
+    updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+    updatedBy: int("updated_by").notNull(),
+  },
+  (t) => [index("idx_menu_location").on(t.location, t.position)],
 );
 
 export const settings = mysqlTable("settings", {
@@ -235,3 +316,50 @@ export const lotteryPickSets = mysqlTable(
   },
   (t) => [index("idx_lottery_pick_target").on(t.gameId, t.targetDate)],
 );
+
+/** "My numbers" lists of a signed-in customer, one row per list (the same key the browser uses, e.g. predictoq.4d.numbers). Phase A3. */
+export const myNumbers = mysqlTable(
+  "my_numbers",
+  {
+    userId: int("user_id").notNull(),
+    listKey: varchar("list_key", { length: 80 }).notNull(),
+    items: text("items").notNull(),
+    updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.listKey] })],
+);
+
+/** Stars: markets (series code) and lottery games (game code) a signed-in person follows. Phase A4. */
+export const favorites = mysqlTable(
+  "favorites",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    kind: varchar("kind", { length: 10 }).notNull(),
+    ref: varchar("ref", { length: 40 }).notNull(),
+    position: int("position").notNull().default(0),
+    createdAt: datetime("created_at", { mode: "string" }).notNull(),
+  },
+  (t) => [uniqueIndex("uniq_favorite").on(t.userId, t.kind, t.ref)],
+);
+
+/** "My Dashboard" layout of one person: which widgets show, in which order (JSON). Phase A4. */
+export const dashboardLayouts = mysqlTable("dashboard_layouts", {
+  userId: int("user_id").primaryKey(),
+  layout: text("layout").notNull(),
+  updatedAt: datetime("updated_at", { mode: "string" }).notNull(),
+});
+
+/** Pictures for builder pages (Admin > Media, Phase B6), served at /media/<id>. Checked by content on upload. */
+export const media = mysqlTable("media", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  alt: varchar("alt", { length: 300 }).notNull().default(""),
+  mime: varchar("mime", { length: 40 }).notNull(),
+  dataBase64: mediumtext("data_base64").notNull(),
+  bytes: int("bytes").notNull(),
+  width: int("width"),
+  height: int("height"),
+  createdAt: datetime("created_at", { mode: "string" }).notNull(),
+  createdBy: varchar("created_by", { length: 200 }).notNull().default(""),
+});

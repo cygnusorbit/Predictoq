@@ -1,3 +1,4 @@
+import { membersOnlyResponse } from "@/lib/auth/membersOnly";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { fourDGroup, gameFromParam, isFourD } from "@/lib/lottery/countries";
 import { getDrawRange, searchFourD } from "@/lib/lottery/read";
@@ -9,6 +10,8 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export async function GET(request: Request): Promise<Response> {
   if ((await lotteryAccess()) === "off") return Response.json({ status: "off" }, { status: 404 });
+  const signIn = await membersOnlyResponse("members.search");
+  if (signIn) return signIn;
   const params = new URL(request.url).searchParams;
   const number = params.get("n") ?? "";
   if (!/^\d{4}$/.test(number)) return Response.json({ status: "bad-number" }, { status: 400 });

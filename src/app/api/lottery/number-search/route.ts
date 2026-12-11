@@ -1,3 +1,4 @@
+import { membersOnlyResponse } from "@/lib/auth/membersOnly";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { gameFromParam, numberGame } from "@/lib/lottery/countries";
 import { searchNumbers, searchThai } from "@/lib/lottery/read";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 /** Number search for the numbers games (TOTO, Magnum Life: n = comma list of numbers) and Thailand (n = 2, 3 or 6 digits). */
 export async function GET(request: Request): Promise<Response> {
   if ((await lotteryAccess()) === "off") return Response.json({ status: "off" }, { status: 404 });
+  const signIn = await membersOnlyResponse("members.search");
+  if (signIn) return signIn;
   const params = new URL(request.url).searchParams;
   const game = params.get("game");
   const n = params.get("n") ?? "";

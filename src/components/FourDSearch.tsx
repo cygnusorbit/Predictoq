@@ -6,6 +6,8 @@ import { InfoIcon } from "@/components/Icons";
 import { HitTable } from "@/components/HitTable";
 import { InfoModal } from "@/components/InfoModal";
 import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
+import { useMyNumbers } from "@/components/useMyNumbers";
+import { MAX_ITEMS } from "@/lib/myNumbers/rules";
 
 type Labels = {
   title: string;
@@ -84,7 +86,7 @@ const rich = (template: string, vars: Record<string, string | number>) =>
 const STORE_KEY = "predictoq.4d.numbers";
 /** Singapore 4D keeps the original key, so lists saved before Malaysia was added stay. Every other game has its own list. */
 const storeKeyFor = (game: string): string => (game === "sg_4d" ? STORE_KEY : `${STORE_KEY}.${game}`);
-const MAX_SAVED = 30;
+const isFourDigits = (x: string): boolean => /^\d{4}$/.test(x);
 const nf = (n: number): string => n.toLocaleString("en-US");
 
 type Span = { minYear: number; maxYear: number; from: string; to: string; months: string[] };
@@ -122,30 +124,9 @@ export function FourDSearch({ labels, drawHref, span, game }: { labels: Labels; 
   const [picked, setPicked] = useState<string | null>(null);
   const [perPage, setPerPage] = useState<number>(25);
   const [range, setRange] = useState<Period>(() => startRange(span));
-  const [saved, setSaved] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [saved, setSaved] = useMyNumbers(storeKey, isFourDigits);
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   const latest = useRef(0);
-
-  // The list lives in this browser only. Storage can be blocked, so every access is guarded.
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storeKey);
-      const list: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && /^\d{4}$/.test(x)))).slice(0, MAX_SAVED));
-    } catch {
-      // keep the empty list
-    }
-    setLoaded(true);
-  }, [storeKey]);
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      window.localStorage.setItem(storeKey, JSON.stringify(saved));
-    } catch {
-      // the list still works for this visit
-    }
-  }, [saved, loaded, storeKey]);
 
   // A click on a prize number elsewhere on the page fills the boxes and brings them into view.
   useEffect(() => {
@@ -232,7 +213,7 @@ export function FourDSearch({ labels, drawHref, span, game }: { labels: Labels; 
       return;
     }
     setError(null);
-    setSaved((s) => [number, ...s].slice(0, MAX_SAVED));
+    setSaved((s) => [number, ...s].slice(0, MAX_ITEMS));
     setDigits(["", "", "", ""]);
     focusBox(0);
   };

@@ -8,6 +8,8 @@ import { gameAccessAll, lotteryAccess } from "@/lib/lottery/access";
 import { getRecordByMethod, getUpcomingPicks } from "@/lib/lottery/read";
 import { TOTO_EXPECTED_MATCHES } from "@/lib/lottery/view";
 import { getT } from "@/lib/t";
+import { SignInToUse } from "@/components/SignInToUse";
+import { lockedForViewer } from "@/lib/auth/membersOnly";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,15 @@ export default async function PicksPage({ searchParams }: Props) {
   const pickGames = PICK_GAMES.filter((g) => gameSwitch[g] !== "off");
   if (pickGames.length === 0) notFound();
   const code = asked !== undefined && hasPicks(asked) && pickGames.includes(asked) ? asked : pickGames[0]!;
+  if (await lockedForViewer("members.picks")) {
+    return (
+      <div className="stack">
+        <p className="muted navline"><Link href="/lottery">{t("app.lottery.title")}</Link> / {t("app.lottery.tabPicks")}</p>
+        <h1>{t("app.lottery.picksTitle")}</h1>
+        <SignInToUse t={t} next={`/lottery/picks?game=${GAME_SLUG[code]}`} />
+      </div>
+    );
+  }
   const today = new Date().toISOString().slice(0, 10);
   const [picks, record] = await Promise.all([getUpcomingPicks(code, today), getRecordByMethod(code)]);
   const byDate = new Map<string, typeof picks>();

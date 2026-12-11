@@ -17,6 +17,12 @@ import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { getArchiveCount, getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
 import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
 import { getSettingValues } from "@/lib/settings";
+import { MembersGate } from "@/components/SignInToUse";
+import { lockedForViewer } from "@/lib/auth/membersOnly";
+import { FavoriteStar } from "@/components/FavoriteStar";
+import { starState } from "@/lib/dashboard/stars";
+import { starKey } from "@/lib/dashboard/starKey";
+import { starLabels } from "@/lib/dashboard/starLabels";
 import { getLocale, getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +42,7 @@ export default async function GamePage({ params, searchParams }: Props) {
   const gameSwitch = await gameAccess(code);
   if (gameSwitch === "off") notFound();
 
-  const [draws, total, range, settingValues, archiveCount] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawRange(code), getSettingValues(), getArchiveCount(code)]);
+  const [draws, total, range, settingValues, archiveCount, searchLocked, stars] = await Promise.all([getRecentDraws(code, HISTORY, PAGE_TIERS[code]), getDrawCount(code), getDrawRange(code), getSettingValues(), getArchiveCount(code), lockedForViewer("members.search"), starState()]);
   const listMonths = Number(settingValues["lottery.drawListMonths"]);
   const list = await getDrawList(code, listMonths > 0 && range ? monthsBefore(range.to, listMonths) : undefined);
   const query = find ? parseFind(find) : null;
@@ -168,6 +174,7 @@ export default async function GamePage({ params, searchParams }: Props) {
       </p>
       <div className="titlerow">
         <h1>{t(`app.lottery.games.${code}`)}</h1>
+        {stars.show ? <FavoriteStar kind="lottery" refCode={code} initial={stars.on.has(starKey("lottery", code))} signedIn={stars.signedIn} next={`/lottery/game/${code}`} name={t(`app.lottery.games.${code}`)} labels={starLabels(t)} /> : null}
         {total > 0 ? <span className="badge good">{t("app.lottery.drawsBadge", { count: total.toLocaleString("en-US") })}</span> : null}
         {archiveCount > 0 ? <span className="badge warn">{t("app.lottery.drawsSplit", { official: (total - archiveCount).toLocaleString("en-US"), archive: archiveCount.toLocaleString("en-US") })}</span> : null}
       </div>
@@ -279,6 +286,7 @@ export default async function GamePage({ params, searchParams }: Props) {
           </div>
           </div>
           {isGoldGame(code) ? (
+            <MembersGate locked={searchLocked} t={t} next={`/lottery/game/${code}`}>
             <GoldSearch
               game={code}
               drawHref={`/lottery/game/${code}`}
@@ -325,8 +333,10 @@ export default async function GamePage({ params, searchParams }: Props) {
                 levels: Object.fromEntries(["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "jackpot1", "jackpot2"].map((k) => [k, t(`app.lottery.goldSearch.level.${k}`)])),
               }}
             />
+            </MembersGate>
           ) : null}
           {isFourD(code) ? (
+        <MembersGate locked={searchLocked} t={t} next={`/lottery/game/${code}`}>
         <FourDSearch
           game={code}
           drawHref={`/lottery/game/${code}`}
@@ -386,8 +396,10 @@ export default async function GamePage({ params, searchParams }: Props) {
             },
           }}
         />
+        </MembersGate>
           ) : null}
           {code === "sg_toto" || code === "my_magnum_life" || code === "th_glo" ? (
+            <MembersGate locked={searchLocked} t={t} next={`/lottery/game/${code}`}>
             <NumberSearch
               game={code}
               rule={numberRule}
@@ -442,6 +454,7 @@ export default async function GamePage({ params, searchParams }: Props) {
                 tiers: Object.fromEntries(["main", "first", "second", "third", "fourth", "fifth", "last2", "last3f", "last3b", "near1"].map((k) => [k, t(`app.lottery.tier.${k}`)])),
               }}
             />
+            </MembersGate>
           ) : null}
         </>
       )}

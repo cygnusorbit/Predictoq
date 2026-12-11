@@ -35,3 +35,23 @@ export function verifySession(token: string, secret: string, nowMs = Date.now())
     return null;
   }
 }
+
+/** Signs any small JSON value (for short-lived cookies that are not sessions). Use a purpose-specific key. */
+export function signData(value: unknown, key: string): string {
+  const body = Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${body}.${sign(body, key)}`;
+}
+
+/** The value signed by signData with the same key, or null when the signature does not match. */
+export function verifyData(token: string, key: string): unknown {
+  const [body, sig, extra] = token.split(".");
+  if (!body || !sig || extra !== undefined) return null;
+  const expected = Buffer.from(sign(body, key));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  try {
+    return JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as unknown;
+  } catch {
+    return null;
+  }
+}

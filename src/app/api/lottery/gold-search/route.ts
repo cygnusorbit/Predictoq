@@ -1,3 +1,4 @@
+import { membersOnlyResponse } from "@/lib/auth/membersOnly";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { gameFromParam, isGoldGame } from "@/lib/lottery/countries";
 import { searchGold } from "@/lib/lottery/goldSearch";
@@ -11,6 +12,8 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 /** Past draws a 6-digit ticket (and a golden number, for 4D Jackpot Gold) would have won, with the chance-alone figures. */
 export async function GET(request: Request): Promise<Response> {
   if ((await lotteryAccess()) === "off") return Response.json({ status: "off" }, { status: 404 });
+  const signIn = await membersOnlyResponse("members.search");
+  if (signIn) return signIn;
   const params = new URL(request.url).searchParams;
   const game = gameFromParam(params.get("game") ?? "");
   if (!game || !isGoldGame(game)) return Response.json({ status: "bad-game" }, { status: 400 });

@@ -4,6 +4,9 @@ import { getMarketRows } from "@/lib/marketData";
 import { GROUPS } from "@/lib/marketFormat";
 import { getSettingValues } from "@/lib/settings";
 import { getT } from "@/lib/t";
+import { tr } from "@/lib/adminT";
+import { starState } from "@/lib/dashboard/stars";
+import { starLabels } from "@/lib/dashboard/starLabels";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +23,7 @@ export default async function MarketsPage({ searchParams }: Props) {
       </div>
     );
   }
-  const rows = await getMarketRows();
+  const [rows, stars] = await Promise.all([getMarketRows(), starState()]);
   const active = GROUPS.find((g) => g === tab);
   const shown = active ? rows.filter((r) => r.group === active) : rows;
   return (
@@ -33,7 +36,7 @@ export default async function MarketsPage({ searchParams }: Props) {
             <Link key={g} href={`/markets?tab=${g}`} aria-current={active === g ? "page" : undefined}>{t(`app.groups.${g}`)}</Link>
           ))}
         </nav>
-        <MarketTable rows={shown} sparklines={s["site.sparklines"] === "1"} t={t} />
+        <MarketTable rows={shown} sparklines={s["site.sparklines"] === "1"} t={t} stars={{ state: stars, next: active ? `/markets?tab=${active}` : "/markets", labels: starLabels(t), column: tr(t, "app.star.column", "Follow") }} />
       </section>
     </div>
   );

@@ -88,7 +88,7 @@ export default async function ThemePage({ searchParams }: Props) {
                     ? x("logoHelp", "PNG or SVG, up to {kb} KB, PNG sides 32 to 4096 pixels. SVG with scripts or outside links is refused. Until a logo is uploaded, the app name shows as text.", { kb: maxKb })
                     : x("iconHelp", "Square PNG, at least 64 pixels, up to {kb} KB. Used as the browser tab icon.", { kb: maxKb })}
                 </p>
-                <form action={uploadBrand} encType="multipart/form-data" className="row">
+                <form action={uploadBrand} className="row">
                   <input type="hidden" name="kind" value={kind} />
                   <input type="file" name="file" accept={kind === "logo" ? "image/png,image/svg+xml" : "image/png"} className="input" aria-label={x("fileLabel", "{kind} file", { kind: kindName })} required />
                   <button type="submit" className="btn primary">{x("upload", "Upload")}</button>

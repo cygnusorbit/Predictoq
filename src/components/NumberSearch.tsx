@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useMyNumbers } from "@/components/useMyNumbers";
+import { MAX_ITEMS } from "@/lib/myNumbers/rules";
 import { HitTable, PER_PAGE_CHOICES, type Ball, type HitRow } from "@/components/HitTable";
 import { InfoModal } from "@/components/InfoModal";
 import { PeriodPicker, startRange, type Period, type PeriodLabels, type Span } from "@/components/PeriodPicker";
@@ -33,7 +35,6 @@ type Props = { game: Game; drawHref: string; labels: Labels; toto?: TotoExtra; r
 
 /** TOTO keeps the original key, so lists saved before Magnum Life was added stay. Every other game has its own list. */
 const storeKeyFor = (game: Game): string => (game === "sg_toto" ? "predictoq.toto.numbers" : `predictoq.${game}.numbers`);
-const MAX_SAVED = 30;
 const EMPTY_PERIOD: Period = { fm: "01", fy: "2000", tm: "12", ty: "2000" };
 
 const fill = (template: string, vars: Record<string, string | number>): string =>
@@ -76,30 +77,9 @@ export function NumberSearch({ game, drawHref, labels, toto: extra, rule }: Prop
   const boxesNow = useRef<string[]>([]);
   boxesNow.current = boxes;
   const [range, setRange] = useState<Period>(() => (extra ? startRange(extra.span) : EMPTY_PERIOD));
-  const [saved, setSaved] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const savedOk = useCallback((x: string) => new RegExp(`^\\d{2}( \\d{2}){0,${pick - 1}}( \\+ \\d{2})?$`).test(x), [pick]);
+  const [saved, setSaved] = useMyNumbers(storeKey, savedOk, mirror);
   const latest = useRef(0);
-
-  // My numbers live in this browser only. Storage can be blocked, so every access is guarded.
-  useEffect(() => {
-    if (!mirror) return;
-    try {
-      const raw = window.localStorage.getItem(storeKey);
-      const list: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(list)) setSaved(Array.from(new Set(list.filter((x): x is string => typeof x === "string" && new RegExp(`^\\d{2}( \\d{2}){0,${pick - 1}}( \\+ \\d{2})?$`).test(x)))).slice(0, MAX_SAVED));
-    } catch {
-      // keep the empty list
-    }
-    setLoaded(true);
-  }, [mirror, storeKey, pick]);
-  useEffect(() => {
-    if (!mirror || !loaded) return;
-    try {
-      window.localStorage.setItem(storeKey, JSON.stringify(saved));
-    } catch {
-      // the list still works for this visit
-    }
-  }, [saved, loaded, mirror, storeKey]);
 
   useEffect(() => {
     const onFill = (e: Event) => {
@@ -194,7 +174,7 @@ export function NumberSearch({ game, drawHref, labels, toto: extra, rule }: Prop
     const key = n.split(",").sort().join(" ") + (x ? ` + ${x}` : "");
     if (saved.includes(key)) { setError(fill(extra.duplicate, { number: key })); return; }
     setError(null);
-    setSaved((s) => [key, ...s].slice(0, MAX_SAVED));
+    setSaved((s) => [key, ...s].slice(0, MAX_ITEMS));
     setBoxes(Array(pick).fill(""));
     setExtraBox("");
     refs.current[0]?.focus();

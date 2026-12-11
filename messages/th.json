@@ -22,7 +22,9 @@
       "account": "บัญชี",
       "signIn": "เข้าสู่ระบบ",
       "admin": "ผู้ดูแล",
-      "lottery": "ลอตเตอรี่"
+      "lottery": "ลอตเตอรี่",
+      "footer": "Footer links",
+      "dashboard": "My Dashboard"
     },
     "home": {
       "headline": "พยากรณ์จากข้อมูลทางการ",
@@ -76,7 +78,18 @@
       "devName": "ชื่อทดสอบ",
       "devSubmit": "เข้าสู่ระบบเพื่อทดสอบ",
       "devNameError": "ใช้ตัวอักษรหรือตัวเลขอย่างน้อย 2 ตัว",
-      "devBlocked": "บัญชีทดสอบนี้ถูกระงับ"
+      "devBlocked": "บัญชีทดสอบนี้ถูกระงับ",
+      "err": {
+        "provider": "This sign-in method is not available right now.",
+        "telegram": "Telegram sign-in could not be checked. Please try again.",
+        "google": "Google sign-in did not finish. Please try again.",
+        "suspended": "This account is suspended. Contact us if you think this is a mistake.",
+        "team": "This account belongs to the team. Use Team sign-in.",
+        "wait": "Too many tries. Please wait a few minutes.",
+        "config": "Sign-in is not set up on this server yet.",
+        "join": "The sign-in step timed out. Please sign in again.",
+        "exists": "This account already exists. Please sign in again."
+      }
     },
     "account": {
       "title": "บัญชีของคุณ",
@@ -393,6 +406,70 @@
       "drawsSplit": "ทางการ {official} + คลังข้อมูล {archive}",
       "archiveNote": "งวดเก่า {count} งวดมาจากคลังข้อมูลบุคคลที่สาม ไม่ใช่แหล่งข้อมูลทางการ แสดงไว้เพื่อดูประวัติ ไม่ใช่ผลรางวัลทางการ",
       "archiveDrawNote": "งวดนี้มาจากคลังข้อมูลบุคคลที่สาม ไม่ใช่แหล่งข้อมูลทางการ"
+    },
+    "builder": {
+      "preview": "Preview of the draft. Visitors see the published version."
+    },
+    "join": {
+      "title": "Create your account",
+      "intro": "You signed in with {provider} as {name}. One last step before your account is made.",
+      "needBoth": "Switch on both to continue.",
+      "age": "I am 18 years old or older",
+      "termsPre": "I accept the",
+      "terms": "Terms",
+      "and": "and the",
+      "disclaimer": "Disclaimer",
+      "termsLabel": "I accept the Terms and the Disclaimer",
+      "note": "Predictoq is a forecasting and analytics tool, not gambling. We store your name and the account you signed in with, no password and no email.",
+      "create": "Create my account"
+    },
+    "members": {
+      "signInTitle": "Sign in to use this",
+      "signInText": "This part of Predictoq is for signed-in members. Signing in is free with Telegram or Google.",
+      "signInButton": "Sign in"
+    },
+    "star": {
+      "column": "Follow",
+      "add": "Add {name} to My Dashboard",
+      "remove": "Remove {name} from My Dashboard",
+      "signIn": "Sign in to follow {name}",
+      "full": "You have the most stars allowed. Remove one first.",
+      "failed": "Could not save. Please try again."
+    },
+    "dash": {
+      "favorites": "My stars",
+      "myNumbers": "My numbers",
+      "markets": "Market overview",
+      "health": "Data health",
+      "noStars": "Star a market or a lottery game to see it here.",
+      "openMarkets": "Open Markets",
+      "openLottery": "Open Lottery",
+      "noNumbers": "Numbers you add in a lottery number search show here, on every device.",
+      "healthNote": "Newest data from each source behind your markets, and how many days old it is.",
+      "daysOld": "{n} days old",
+      "title": "My Dashboard",
+      "intro": "Hello {name}. Your stars and saved numbers, the same on every device.",
+      "wasReset": "Your dashboard is back to the standard layout. Your stars are kept.",
+      "allHidden": "Every widget is hidden. Switch some on in Customize below.",
+      "customize": "Customize",
+      "saved": "Saved.",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "showWidget": "Show {name}",
+      "save": "Save layout",
+      "reset": "Reset my dashboard"
+    },
+    "blog": {
+      "title": "Blog",
+      "rss": "RSS feed",
+      "categories": "Categories",
+      "all": "All",
+      "empty": "No posts yet.",
+      "read": "Read the post",
+      "pages": "More posts",
+      "newer": "Newer posts",
+      "pageOf": "Page {n} of {total}",
+      "older": "Older posts"
     }
   },
   "admin": {
@@ -734,6 +811,46 @@
       "customer_sessionDays": {
         "label": "การเข้าสู่ระบบของลูกค้าอยู่ได้",
         "help": "จำนวนวันก่อนที่ลูกค้าต้องเข้าสู่ระบบอีกครั้ง"
+      },
+      "pages_keepVersions": {
+        "label": "Versions kept per page",
+        "help": "Published versions kept for each page and language. Older ones are removed when a page is published again. The newest is always kept."
+      },
+      "pages_lockMinutes": {
+        "label": "Editing lock",
+        "help": "One person edits a page at a time. The lock ends this many minutes after the editor was closed, or the computer slept."
+      },
+      "customer_termsVersion": {
+        "label": "Terms version",
+        "help": "Version of the Terms and Disclaimer that new customers accept when they create an account. It is stored with each acceptance."
+      },
+      "members_picks": {
+        "label": "Pick lists for members only",
+        "help": "Visitors see \"Sign in to use this\" on the lottery pick lists page instead of the lists."
+      },
+      "members_search": {
+        "label": "Number search for members only",
+        "help": "Visitors see \"Sign in to use this\" in place of the number search boxes on lottery game pages. The search itself refuses visitors too."
+      },
+      "dashboard_on": {
+        "label": "My Dashboard",
+        "help": "Signed-in people get My Dashboard and a star on markets and lottery games to follow them. Off hides the dashboard and the stars; saved stars and layouts are kept."
+      },
+      "dashboard_maxFavorites": {
+        "label": "Most stars per person",
+        "help": "How many markets and lottery games one person can star. Keeps the dashboard light on shared hosting."
+      },
+      "blog_perPage": {
+        "label": "Blog posts per page",
+        "help": "How many posts the blog list (/blog) shows before the next-page link."
+      },
+      "media_maxKb": {
+        "label": "Largest picture in Media",
+        "help": "Biggest file Admin > Media accepts (PNG, JPEG or SVG). Smaller pictures load faster on phones."
+      },
+      "pages_binDays": {
+        "label": "Recycle bin keeps",
+        "help": "Deleted pages and posts stay in the recycle bin this many days, then they are removed for good with all their versions."
       }
     },
     "settingsGroup": {
@@ -748,7 +865,10 @@
       "languages": "ภาษา",
       "fonts": "ฟอนต์",
       "theme": "ธีม",
-      "customer_login": "การเข้าสู่ระบบของลูกค้า"
+      "customer_login": "การเข้าสู่ระบบของลูกค้า",
+      "pages": "Pages",
+      "members_only": "Members only",
+      "my_dashboard": "My Dashboard"
     },
     "settingsCategory": {
       "general": "ทั่วไป",
@@ -790,7 +910,10 @@
         "minutes": "นาที",
         "px": "px",
         "KB": "KB",
-        "days": "วัน"
+        "days": "วัน",
+        "versions": "versions",
+        "stars": "stars",
+        "posts": "posts"
       },
       "err": {
         "mustBool": "{label}: ต้องเป็นเปิดหรือปิด",
@@ -867,7 +990,12 @@
       "needAttention": "{n} รายการต้องตรวจสอบ",
       "lotteryData": "ข้อมูลหวย",
       "audit": "บันทึกการใช้งาน",
-      "security": "ความปลอดภัย"
+      "security": "ความปลอดภัย",
+      "pages": "Pages",
+      "menus": "Menus",
+      "posts": "Blog",
+      "sections": "Sections",
+      "media": "Media"
     },
     "roles": {
       "owner": "เจ้าของ",
@@ -1096,6 +1224,460 @@
       "unregisteredBody": "มีไฟล์เหล่านี้แต่เว็บไซต์ยังไม่ใช้: {list} ให้ Claude ลงทะเบียนภาษานี้",
       "addingTitle": "การเพิ่มภาษา",
       "addingBody": "คัดลอก messages/en.json เป็น messages/xx.json (xx คือรหัสภาษาใหม่) แปลค่าทั้งหมด แล้วให้ Claude ลงทะเบียน ภาษานั้นจะแสดงที่นี่พร้อมความคืบหน้า และซ่อนจากผู้เยี่ยมชมจนกว่าคุณจะเปิด"
+    },
+    "pages": {
+      "new": {
+        "title": "Title",
+        "address": "Address",
+        "addressHelp": "Small letters, digits and dashes. The page opens at this address on the site.",
+        "startFrom": "Start from",
+        "blank": "Blank page",
+        "copyOf": "Copy of \"{title}\"",
+        "create": "Create and open the editor",
+        "cancel": "Cancel",
+        "error": {
+          "empty": "Type an address.",
+          "format": "Use small letters, digits and single dashes, like how-it-works.",
+          "tooLong": "At most 80 characters.",
+          "reserved": "\"/{slug}\" is already a page of the app. Choose another address.",
+          "title": "Type a title of at most 200 characters.",
+          "taken": "Another page, post or section already uses \"{slug}\" (it may be in a recycle bin)."
+        },
+        "heading": "New page"
+      },
+      "tabAll": "All",
+      "tabPublished": "Published",
+      "tabDrafts": "Drafts",
+      "title": "Pages",
+      "empty": "No pages here yet. Create one with New page.",
+      "col": {
+        "title": "Title",
+        "address": "Address",
+        "status": "Status",
+        "languages": "Languages",
+        "edited": "Last edited (UTC)",
+        "by": "By",
+        "actions": "Actions"
+      },
+      "beingEdited": "Being edited by {name}",
+      "status": {
+        "published": "Published",
+        "changed": "Published, changed since",
+        "draft": "Draft"
+      },
+      "langMissing": "{lang} missing",
+      "openReadOnly": "Open read-only",
+      "edit": "Edit",
+      "view": "View",
+      "newPage": "New page",
+      "tabBin": "Recycle bin"
+    },
+    "builder": {
+      "err": {
+        "format": "The page could not be read. Reload the editor and try again.",
+        "unknownWidget": "The page holds a widget this site does not know ({widget}).",
+        "tooDeep": "Widgets are nested too deeply (at most {n} levels).",
+        "tooMany": "The page has too many widgets (at most {n}).",
+        "tooLong": "A text is too long in {widget}.",
+        "badValue": "A setting has a value the site does not accept in {widget}.",
+        "badImage": "An image address must start with https:// or with /.",
+        "badLink": "A button link must start with https://, / or #.",
+        "tooBig": "The page is too large to save. Split it into two pages.",
+        "noPage": "This page no longer exists.",
+        "locked": "{name} is editing this page now. Your changes were not saved.",
+        "lang": "Unknown language.",
+        "noDraft": "Save the page first.",
+        "blocked": "Fix the items listed before publishing.",
+        "wording": "Confirm the wording, or change it, before publishing.",
+        "noVersion": "That version no longer exists.",
+        "badVideo": "A video must be a YouTube or Vimeo link.",
+        "sectionInSection": "A saved section cannot hold another saved section. Remove it first.",
+        "scheduleSoon": "Choose a time at least one minute from now.",
+        "scheduleFar": "Choose a time within the next year."
+      },
+      "wording": "\"{word}\" in {widget}",
+      "ui": {
+        "pages": "Pages",
+        "statusDraft": "Draft",
+        "statusPublished": "Published",
+        "statusChanged": "Changed since publish",
+        "unsaved": "Unsaved changes",
+        "saved": "Draft saved.",
+        "published": "Published. The page is live.",
+        "restored": "Version restored as the draft.",
+        "versions": "Versions",
+        "preview": "Preview",
+        "previewFirst": "Save the draft to preview it.",
+        "saveDraft": "Save draft",
+        "saving": "Saving…",
+        "publish": "Publish",
+        "readOnlyLocked": "{name} is editing this page. You can look but not change it.",
+        "readOnlyRole": "Your role can look at pages but not change them.",
+        "fromEnglish": "This version starts as a copy of the English page. Translate it, then save.",
+        "language": "Page language",
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "phone": "Phone",
+        "versionsTitle": "Versions",
+        "versionsNone": "Not published yet.",
+        "versionLive": "Live",
+        "versionEarlier": "Earlier",
+        "restore": "Restore as draft",
+        "restoreConfirm": "Replace the current draft with this version? Unsaved changes are lost.",
+        "versionsKept": "The newest {n} published versions are kept (Settings > General > Pages).",
+        "close": "Close",
+        "publishTitle": "Publish \"{title}\" ({lang})?",
+        "blockersTitle": "Fix these first:",
+        "wordingTitle": "Wording the project does not use:",
+        "wordingHelp": "Change it, or confirm it is quoted on purpose (for example in the Terms).",
+        "wordingAccept": "I checked it, publish anyway",
+        "disclaimerOk": "The site footer shows the disclaimer on this page.",
+        "allClear": "No problems found.",
+        "backToEditor": "Back to the editor",
+        "leaveWarning": "You have unsaved changes.",
+        "posts": "Blog",
+        "menus": "Menus",
+        "sections": "Sections",
+        "scheduledFor": "Goes live {when}",
+        "scheduleLabel": "Or publish later, at (your local time)",
+        "scheduleButton": "Schedule",
+        "cancelSchedule": "Cancel the schedule",
+        "scheduledDone": "Scheduled. This draft goes live at the time you chose.",
+        "scheduleCancelled": "The schedule was cancelled.",
+        "scheduleHelp": "The draft as saved now goes live then. Saving other changes cancels the schedule."
+      },
+      "block": {
+        "missingAlt": "An Image has no description for screen readers.",
+        "emptyButton": "A Button has no text.",
+        "emptyLink": "A Button has no link."
+      },
+      "d": {
+        "noImage": "Add an image address in the settings on the right.",
+        "heading": "Heading",
+        "text": "Write your text here. A blank line starts a new paragraph.",
+        "button": "Open the Data Library",
+        "noVideo": "Add a YouTube or Vimeo link in the settings on the right.",
+        "source": "Source",
+        "tab": "Tab",
+        "tab1": "First tab",
+        "tabText": "Text of this tab.",
+        "tab2": "Second tab",
+        "question": "Question",
+        "answer": "Answer.",
+        "item": "Item",
+        "calloutTitle": "Good to know",
+        "card": "Card",
+        "counterLabel": "official data series",
+        "progress": "Progress",
+        "link": "Link",
+        "liveNote": "Live data. The numbers show on the published page and in Preview.",
+        "noSections": "No saved sections yet. Make one in Admin > Sections.",
+        "pickSection": "Choose a saved section in the settings on the right.",
+        "sectionNote": "Shows the published section. Edit it in Admin > Sections; every page that uses it changes."
+      },
+      "cat": {
+        "layout": "Layout",
+        "basic": "Basic",
+        "data": "Market and lottery data"
+      },
+      "root": {
+        "title": "Search title",
+        "description": "Search description",
+        "indexable": "Show in search engines",
+        "category": "Blog category (optional, one short name)",
+        "ogImage": "Share image for link previews (/media/… or https://)"
+      },
+      "w": {
+        "section": "Section",
+        "columns": "Columns",
+        "heading": "Heading",
+        "text": "Text",
+        "image": "Image",
+        "button": "Button",
+        "divider": "Divider",
+        "spacer": "Spacer",
+        "tabs": "Tabs",
+        "accordion": "Accordion",
+        "iconList": "Icon list",
+        "callout": "Callout",
+        "table": "Table",
+        "cardGrid": "Card grid",
+        "gallery": "Gallery",
+        "video": "Video",
+        "counter": "Counter",
+        "progress": "Progress bar",
+        "testimonial": "Quote",
+        "links": "Links",
+        "marketTable": "Market table",
+        "lotteryLatest": "Latest lottery result",
+        "numberFrequency": "Number frequency",
+        "savedSection": "Saved section"
+      },
+      "f": {
+        "background": "Background",
+        "padding": "Inner space",
+        "count": "Columns",
+        "gap": "Space between",
+        "stack": "Stack on phones",
+        "text": "Text",
+        "level": "Level",
+        "align": "Alignment",
+        "muted": "Muted color",
+        "size": "Size",
+        "src": "Image address (/media/… from Admin > Media, or https://)",
+        "alt": "Description for screen readers (required)",
+        "width": "Width",
+        "caption": "Caption (optional)",
+        "label": "Text on the button",
+        "href": "Link (/path or https://)",
+        "style": "Style",
+        "textFormat": "Text (**bold**, *italic*, [link](/path), lines starting with - make a list)",
+        "spaceAround": "Space around",
+        "height": "Height",
+        "tabs": "Tabs",
+        "title": "Title",
+        "questions": "Items",
+        "openFirst": "First item open",
+        "icon": "Icon",
+        "items": "Items",
+        "hrefOptional": "Link (optional)",
+        "tone": "Kind",
+        "rows": "Rows: one per line, cells split by |",
+        "header": "First row is the header",
+        "cards": "Cards",
+        "linkLabel": "Link text",
+        "images": "Images",
+        "videoUrl": "YouTube or Vimeo link",
+        "videoTitle": "Title for screen readers",
+        "value": "Number",
+        "prefix": "Before the number (optional)",
+        "suffix": "After the number (optional)",
+        "counterLabel": "What it counts",
+        "sourceLabel": "Source name (shown under it)",
+        "sourceHref": "Source link (/library or https://)",
+        "progressLabel": "Label",
+        "percent": "Percent (0 to 100)",
+        "quote": "Quote (real words of a real person)",
+        "name": "Name",
+        "role": "Role or company (optional)",
+        "links": "Links",
+        "showTo": "Show to",
+        "titleOptional": "Title (optional)",
+        "marketGroup": "Markets",
+        "game": "Game",
+        "showLinks": "Show links to the game pages"
+      },
+      "bg": {
+        "none": "None",
+        "panel": "Panel",
+        "raised": "Raised panel"
+      },
+      "space": {
+        "s": "Small",
+        "m": "Medium",
+        "l": "Large",
+        "xl": "Extra large"
+      },
+      "align": {
+        "left": "Left",
+        "center": "Center"
+      },
+      "size": {
+        "normal": "Normal",
+        "small": "Small"
+      },
+      "width": {
+        "full": "Full width",
+        "half": "Half width"
+      },
+      "style": {
+        "primary": "Primary",
+        "default": "Default"
+      },
+      "icon": {
+        "check": "Check",
+        "arrow": "Arrow",
+        "dot": "Dot"
+      },
+      "tone": {
+        "info": "Information",
+        "good": "Good news",
+        "warn": "Caution",
+        "bad": "Important"
+      },
+      "statusDraft": "Draft",
+      "statusPublished": "Published",
+      "statusChanged": "Changed since publish",
+      "unsaved": "Unsaved changes",
+      "saved": "Draft saved.",
+      "published": "Published. The page is live.",
+      "restored": "Version restored as the draft.",
+      "versions": "Versions",
+      "previewFirst": "Save the draft to preview it.",
+      "saveDraft": "Save draft",
+      "saving": "Saving…",
+      "publish": "Publish",
+      "readOnlyLocked": "{name} is editing this page. You can look but not change it.",
+      "readOnlyRole": "Your role can look at pages but not change them.",
+      "fromEnglish": "This version starts as a copy of the English page. Translate it, then save.",
+      "language": "Page language",
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "phone": "Phone",
+      "versionsTitle": "Versions",
+      "versionsNone": "Not published yet.",
+      "versionLive": "Live",
+      "versionEarlier": "Earlier",
+      "restore": "Restore as draft",
+      "restoreConfirm": "Replace the current draft with this version? Unsaved changes are lost.",
+      "versionsKept": "The newest {n} published versions are kept (Settings > General > Pages).",
+      "close": "Close",
+      "publishTitle": "Publish \"{title}\" ({lang})?",
+      "blockersTitle": "Fix these first:",
+      "wordingTitle": "Wording the project does not use:",
+      "wordingHelp": "Change it, or confirm it is quoted on purpose (for example in the Terms).",
+      "wordingAccept": "I checked it, publish anyway",
+      "disclaimerOk": "The site footer shows the disclaimer on this page.",
+      "allClear": "No problems found.",
+      "backToEditor": "Back to the editor",
+      "leaveWarning": "You have unsaved changes.",
+      "show": {
+        "all": "Everyone",
+        "visitors": "Visitors only (not signed in)",
+        "members": "Signed-in only",
+        "team": "Team only"
+      },
+      "grp": {
+        "all": "All markets",
+        "energy": "Energy",
+        "grains": "Grains",
+        "inventory": "Inventory",
+        "positioning": "Positioning"
+      },
+      "game": {
+        "sg_toto": "Singapore TOTO",
+        "sg_4d": "Singapore 4D",
+        "th_glo": "Thai Government Lottery",
+        "my_magnum_4d": "Magnum 4D",
+        "my_magnum_mgold": "Magnum mGold",
+        "my_magnum_jackpot_gold": "Magnum 4D Jackpot Gold",
+        "my_magnum_life": "Magnum Life",
+        "my_magnum_powerball": "Magnum Powerball"
+      }
+    },
+    "menus": {
+      "saved": "Menu saved.",
+      "deleted": "Menu item removed.",
+      "err": {
+        "label": "Type a label of at most 60 characters.",
+        "href": "The link must be a path on this site (/markets), #anchor or an https:// address.",
+        "icon": "Choose an icon from the list.",
+        "showTo": "Choose who sees the item.",
+        "full": "A menu holds at most {n} items.",
+        "unknown": "Unknown request."
+      },
+      "added": "Menu item added.",
+      "seeded": "The built-in menu was copied. Edit it below.",
+      "headerArea": "Header area",
+      "footerArea": "Footer area",
+      "show": {
+        "all": "Everyone",
+        "visitors": "Visitors only",
+        "members": "Signed-in only",
+        "team": "Team only"
+      },
+      "icon": {
+        "home": "Home",
+        "chart": "Chart",
+        "book": "Book",
+        "ticket": "Ticket",
+        "none": "No icon",
+        "grid": "Dashboard"
+      },
+      "col": {
+        "labelEn": "Label (English)",
+        "labelTh": "Label (Thai, optional)",
+        "href": "Link",
+        "icon": "Phone icon",
+        "showTo": "Show to",
+        "actions": "Actions"
+      },
+      "save": "Save",
+      "up": "Move up",
+      "down": "Move down",
+      "delete": "Delete",
+      "add": "Add",
+      "title": "Menus",
+      "main": "Main menu",
+      "builtIn": "The site shows the built-in menu: Home, Markets, Data Library and Lottery (Lottery only while its pages are on). Copy it here to change it.",
+      "seed": "Start from the built-in menu",
+      "mainHelp": "Side menu on a computer, tab bar on a phone (the first four items, then Account or Sign in). Settings > General > Site > \"Main menu shows to\" still decides whether visitors see the menu at all. Lottery links hide while the Lottery pages are off.",
+      "footer": "Footer menu",
+      "footerHelp": "Links in a row at the bottom of every public page, above the disclaimer (which always stays).",
+      "areas": "Header and footer areas",
+      "areasHelp": "Build a strip shown on every public page with the page editor: the header area sits above the page, the footer area below it. Publish to show it; an empty area shows nothing.",
+      "editHeader": "Edit the header area",
+      "editFooter": "Edit the footer area"
+    },
+    "posts": {
+      "title": "Blog posts",
+      "viewBlog": "View the blog",
+      "newPost": "New post",
+      "empty": "No posts here yet. Write one with New post.",
+      "new": {
+        "addressHelp": "Small letters, digits and dashes. The post opens at /blog/ and this address.",
+        "heading": "New blog post"
+      }
+    },
+    "media": {
+      "noFile": "Choose a picture to upload.",
+      "uploaded": "Uploaded. Use the address {path} in an Image or Gallery widget.",
+      "bad": "That picture was not found.",
+      "altSaved": "Description saved.",
+      "deleted": "Picture deleted.",
+      "title": "Media",
+      "intro": "Pictures for pages and blog posts. Copy a picture's address into an Image or Gallery widget.",
+      "confirmTitle": "Delete \"{name}\"?",
+      "usedBy": "Used on: {pages}. Those pages will show no picture there.",
+      "notUsed": "No page uses it.",
+      "forever": "This cannot be undone.",
+      "deleteNow": "Delete the picture",
+      "keep": "Keep it",
+      "upload": "Upload a picture",
+      "file": "Picture (PNG, JPEG or SVG, up to {kb} KB)",
+      "alt": "Description for screen readers (alt text)",
+      "uploadButton": "Upload",
+      "empty": "No pictures yet.",
+      "copy": "Copy address",
+      "copied": "Copied",
+      "saveAlt": "Save",
+      "delete": "Delete"
+    },
+    "sections": {
+      "title": "Saved sections",
+      "newSection": "New section",
+      "help": "A saved section is a group of widgets made once and shown on many pages with the Saved section widget. Publishing a section changes it on every page at once. Sections also work as templates: New page and New post can start from one.",
+      "empty": "No saved sections yet. Make one with New section.",
+      "new": {
+        "addressHelp": "Small letters, digits and dashes. A short name for the section; it has no page of its own.",
+        "heading": "New saved section"
+      }
+    },
+    "bin": {
+      "help": "Deleted pages stay here {days} days, then they are removed for good. Restoring brings back every version.",
+      "empty": "The recycle bin is empty.",
+      "deletedOn": "deleted {when} UTC",
+      "restore": "Restore",
+      "sure": "Delete with every version? This cannot be undone.",
+      "purgeNow": "Delete for good",
+      "cancel": "Cancel",
+      "purge": "Delete for good…",
+      "trashLabel": "Move \"{title}\" to the recycle bin",
+      "trash": "Delete",
+      "notFound": "That page was not found.",
+      "trashed": "Moved to the recycle bin. It is off the site; restore it from the Recycle bin tab.",
+      "restored": "Restored, with its versions. If it was published, it is live again.",
+      "purged": "Deleted for good."
     }
   }
 }
