@@ -317,6 +317,68 @@ export const lotteryPickSets = mysqlTable(
   (t) => [index("idx_lottery_pick_target").on(t.gameId, t.targetDate)],
 );
 
+/**
+ * Calls of the Games page for future draws: "Call the Next Draw" (kind next_draw: five numbers) and "Digit Forecast"
+ * (kind digit: calls on the next first prize). One row per member, game, kind and draw. Locked before the cut-off, never edited.
+ */
+export const gameEntries = mysqlTable(
+  "game_entries",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    game: varchar("game", { length: 20 }).notNull(),
+    kind: varchar("kind", { length: 12 }).notNull(),
+    drawDate: date("draw_date", { mode: "string" }).notNull(),
+    calls: varchar("calls", { length: 200 }).notNull(), // space separated
+    lockedAt: datetime("locked_at", { mode: "string" }).notNull(),
+    points: int("points"), // filled by scoring
+    detail: text("detail"), // JSON: which calls hit
+    scoredAt: datetime("scored_at", { mode: "string" }),
+  },
+  (t) => [
+    uniqueIndex("uniq_game_entry").on(t.userId, t.game, t.kind, t.drawDate),
+    index("idx_game_entry_draw").on(t.game, t.drawDate),
+  ],
+);
+
+/** Strategy bots of the Games page. userId 0 holds the two house bots (Random Bot, Data Bot). */
+export const gameBots = mysqlTable(
+  "game_bots",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    game: varchar("game", { length: 20 }).notNull(),
+    name: varchar("name", { length: 40 }).notNull(),
+    strategy: varchar("strategy", { length: 16 }).notNull(),
+    param: varchar("param", { length: 8 }), // birthday bots: DDMM
+    active: int("active").notNull().default(1),
+    createdAt: datetime("created_at", { mode: "string" }).notNull(),
+  },
+  (t) => [index("idx_game_bot_user").on(t.userId, t.game)],
+);
+
+/** Numbers a bot locked for one draw, scored like a member's entry. */
+export const gameBotEntries = mysqlTable(
+  "game_bot_entries",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    botId: int("bot_id").notNull(),
+    drawDate: date("draw_date", { mode: "string" }).notNull(),
+    numbers: varchar("numbers", { length: 200 }).notNull(),
+    lockedAt: datetime("locked_at", { mode: "string" }).notNull(),
+    points: int("points"),
+    scoredAt: datetime("scored_at", { mode: "string" }),
+  },
+  (t) => [uniqueIndex("uniq_game_bot_entry").on(t.botId, t.drawDate), index("idx_game_bot_entry_date").on(t.drawDate)],
+);
+
+/** League name of a member. Nobody appears in a table until they switch showInLeague on. */
+export const gameProfiles = mysqlTable("game_profiles", {
+  userId: int("user_id").primaryKey(),
+  displayName: varchar("display_name", { length: 30 }),
+  showInLeague: int("show_in_league").notNull().default(0),
+});
+
 /** "My numbers" lists of a signed-in customer, one row per list (the same key the browser uses, e.g. predictoq.4d.numbers). Phase A3. */
 export const myNumbers = mysqlTable(
   "my_numbers",

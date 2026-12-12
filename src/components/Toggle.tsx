@@ -7,10 +7,12 @@ type Props = {
   label: string;
   defaultChecked?: boolean;
   disabled?: boolean;
+  /** Called with the new state after each click (for switches that act at once instead of waiting for a form). */
+  onChange?: (on: boolean) => void;
 };
 
 /** Toggle-Slide Button. Posts "1" or "0" under `name` when inside a form. */
-export function Toggle({ name, label, defaultChecked = false, disabled = false }: Props) {
+export function Toggle({ name, label, defaultChecked = false, disabled = false, onChange }: Props) {
   const [on, setOn] = useState(defaultChecked);
   return (
     <>
@@ -21,7 +23,11 @@ export function Toggle({ name, label, defaultChecked = false, disabled = false }
         aria-label={label}
         disabled={disabled}
         className="toggle"
-        onClick={() => setOn((v) => !v)}
+        onClick={() => {
+          const next = !on;
+          setOn(next);
+          onChange?.(next);
+        }}
       />
       <input type="hidden" name={name} value={on ? "1" : "0"} />
     </>

@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.40
+Stable tag: 0.0.42
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,20 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.42 =
+* Prediction games on the Singapore 4D Games page (/lottery/game/sg_4d/play), for signed-in members. Six tabs: Call the next draw, Digit Forecast, Bot Lab, League, My calls, and Practice (the three games of 0.0.40 and 0.0.41, now under Practice; old links such as ?g=spot still open the right game). Points and badges only: no money, no prizes, nothing staked, and every result shows the chance baseline.
+* Call the next draw: lock five different 4-digit numbers before the cut-off. After the official result is stored, each number scores 100 / 50 / 25 / 10 / 5 points for 1st / 2nd / 3rd / Starter / Consolation. The result is shown next to two house bots that locked before the draw too: the Random Bot (five random numbers) and the Data Bot (the five most drawn numbers of the last 300 draws).
+* Digit Forecast: one to four quick calls on the next 1st prize (last digit odd or even, digit total big or small, first digit high or low, one exact digit). Points come from each call's exact odds (2 for a coin flip, 10 for an exact digit), so a call is worth about 1 point on average by luck. No penalty for a wrong call.
+* Strategy Bot Lab: a member builds up to 3 bots from a plain rule (most drawn, never drawn, longest since last drawn, repeat the last draw, mirror the last draw, birthday). Each bot locks five numbers before every draw by itself and a season table ranks them against the house bots. A bot's numbers are visible only to its owner until the draw is scored.
+* League and badges: weekly and season tables (a season is a calendar year). Nobody is listed until they switch it on and type a league name; only that name is shown. Six badges, worked out from stored results (for example, beating the Random Bot three draws in a row).
+* Rules enforced on the server: calls lock before the cut-off (Settings > Lottery > Lottery results > Games cut-off, 18:00 Singapore time by default; Singapore Pools stops sales at 18:00 and draws at 18:30 on Wednesday, Saturday and Sunday), one call per member per game per draw, never edited, refused for any draw whose result is already stored, and scored only from official (verified) draws. New settings: Games cut-off, Bots per member.
+* The daily job (src/lib/daily.ts) scores calls and bots and locks the bots for the next draw (src/lib/lottery/gamesJob.ts), after the results update. Rules are pure and tested in src/lib/lottery/predict.ts; storage in src/lib/lottery/gamesStore.ts (database tests). Toggle-Slide Button gained an optional onChange.
+* MIGRATION 0015_games_predict adds game_entries, game_bots, game_bot_entries and game_profiles. Run it on the live database BEFORE pushing this release (bash .patch-backups/migrate-live.sh).
+
+= 0.0.41 =
+* Lottery Games page: each game has its own tab (Replay my list, Spot the real draw, Birthday finder) in a second tab row under Results, Picks and Games, like the Picks page's game row. The address keeps the tab (/lottery/game/sg_4d/play?g=replay, ?g=spot, ?g=birthday), so a tab can be linked and the back button returns to it; a missing or unknown name opens Replay my list. Only the open game loads: Spot the real draw deals cards only on its own tab. Sign-in returns to the same tab.
+* gameTabFrom and GAME_TABS in src/lib/lottery/play.ts (tested). Replay my list's empty text now points to the Birthday finder tab (English and Thai). No migration.
 
 = 0.0.40 =
 * Lottery Games page for Singapore 4D at /lottery/game/sg_4d/play, with a new "Games" tab next to Results and Picks. Three games, all built on the stored draws, all "for fun, not a prediction", each result next to its chance baseline. Scores and badges only: no tokens, nothing staked.

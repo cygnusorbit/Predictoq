@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { birthdayNumbers, cardFromTiers, parseNumberList, randomCard, replaySummary, spotChancePct, spotRound, type FourDCard } from "@/lib/lottery/play";
+import { GAME_TABS, birthdayNumbers, cardFromTiers, gameTabFrom, parseNumberList, playViewFrom, randomCard, replaySummary, spotChancePct, spotRound, type FourDCard } from "@/lib/lottery/play";
 
 /** Steps through 0..max-1 without repeats for the first 10,000 calls (7919 and 10000 share no factor). */
 const stepper = () => {
@@ -145,5 +145,31 @@ describe("spotRound", () => {
   it("gives the chance baseline", () => {
     expect(spotChancePct()).toBe(25);
     expect(spotChancePct(4)).toBe(20);
+  });
+});
+
+describe("gameTabFrom", () => {
+  it("keeps a known tab", () => {
+    for (const tab of GAME_TABS) expect(gameTabFrom(tab)).toBe(tab);
+  });
+  it("opens the first tab for a missing or unknown name", () => {
+    expect(gameTabFrom(undefined)).toBe("replay");
+    expect(gameTabFrom("SPOT")).toBe("replay");
+    expect(gameTabFrom("<script>")).toBe("replay");
+  });
+});
+
+describe("playViewFrom", () => {
+  it("opens Call the Next Draw by default and for unknown names", () => {
+    expect(playViewFrom(undefined)).toEqual({ top: "next", practice: "replay" });
+    expect(playViewFrom("nonsense", "nonsense")).toEqual({ top: "next", practice: "replay" });
+  });
+  it("opens each calling game", () => {
+    for (const x of ["next", "digit", "bots", "league", "calls"] as const) expect(playViewFrom(x).top).toBe(x);
+  });
+  it("opens a practice game from p, and from an old ?g=spot link", () => {
+    expect(playViewFrom("practice", "spot")).toEqual({ top: "practice", practice: "spot" });
+    expect(playViewFrom("practice")).toEqual({ top: "practice", practice: "replay" });
+    expect(playViewFrom("birthday")).toEqual({ top: "practice", practice: "birthday" });
   });
 });

@@ -416,7 +416,7 @@
         "replay": {
           "title": "Replay my list",
           "help": "Every number in My numbers, checked against the past draws in one go.",
-          "empty": "My numbers is empty. Add numbers with the number search on the Results page, or with Birthday finder below.",
+          "empty": "My numbers is empty. Add numbers with the number search on the Results page, or in the Birthday finder tab.",
           "goSearch": "Open the number search",
           "button": "Replay my list",
           "period": "Years",
@@ -463,6 +463,175 @@
           "full": "My numbers is full (30 numbers).",
           "recent": "Newest prizes",
           "more": "{count} more in the number search."
+        }
+      },
+      "predict": {
+        "tab": {
+          "next": "Call the next draw",
+          "digit": "Digit Forecast",
+          "bots": "Bot Lab",
+          "league": "League",
+          "calls": "My calls",
+          "practice": "Practice"
+        },
+        "intro": "Make your calls before a draw closes. Every call is locked on our server, never edited, and scored only from the official result. Points and badges only: no money, no prizes, and nothing here can raise anyone's chance of winning.",
+        "signInText": "Calling the next draw is for signed-in members, because your calls are saved to your account. Signing in is free with Telegram or Google.",
+        "nextDraw": "Next draw: {date}",
+        "closes": "calls close {time} Singapore time on the draw day",
+        "noOpen": "No draw is open for calls right now. Come back after the next draw.",
+        "noResults": "No scored draws yet. Your result appears here after the official draw is stored.",
+        "won": "won",
+        "waiting": "Waiting for the result",
+        "points": "{n} pts",
+        "nothingWon": "None of your numbers won a prize in this draw.",
+        "you": "You",
+        "randomBot": "Random Bot",
+        "dataBot": "Data Bot",
+        "kind": {
+          "next_draw": "Next draw",
+          "digit": "Digit Forecast"
+        },
+        "error": {
+          "failed": "That did not work. Please try again.",
+          "signin": "Sign in to use this.",
+          "closed": "Calls for this draw are closed.",
+          "already": "You have already locked this one. A locked call cannot be changed.",
+          "invalid": "Those calls are not valid.",
+          "name": "Use 2 to 30 letters or numbers, without links or @ signs.",
+          "limit": "You have reached the bot limit. Delete a bot to make a new one.",
+          "strategy": "Choose a rule for the bot.",
+          "param": "Choose a day and month for the birthday bot.",
+          "bad-game": "This game does not have calling games."
+        },
+        "next": {
+          "title": "Call the next draw",
+          "help": "Choose five different 4-digit numbers before calls close. After the official result is stored, each number scores points for every prize it won. Your result is shown next to two bots that locked their numbers before the draw too.",
+          "points": "Points per prize: {table}. This is a score, not money.",
+          "numberLabel": "Number {n}",
+          "quick": "Quick pick",
+          "lock": "Lock my 5 numbers",
+          "bad": "Enter five different 4-digit numbers.",
+          "locked": "Locked for {date}. It cannot be changed.",
+          "baseline": "By luck alone, five numbers win any prize in about 1 draw in {oneIn}, and score about {expected} points per draw. Most draws score 0.",
+          "latest": "Your latest results",
+          "botNote": "The Random Bot locks five random numbers. The Data Bot locks the five numbers drawn most often in recent draws. Both lock before the draw, like you."
+        },
+        "digitTab": {
+          "title": "Digit Forecast",
+          "help": "Make up to four quick calls on the next 1st prize. A right call scores points, a wrong call scores 0. There is no penalty and no cost.",
+          "lock": "Lock my calls",
+          "none": "Switch on at least one call.",
+          "locked": "Locked for {date}. It cannot be changed.",
+          "baseline": "Each call is priced from its real odds, so by luck alone a call is worth about 1 point on average.",
+          "latest": "Your latest results"
+        },
+        "digit": {
+          "parity": "Last digit",
+          "size": "Digit total",
+          "lead": "First digit",
+          "exact": "One exact digit",
+          "odd": "Odd",
+          "even": "Even",
+          "big": "Big (18 or more)",
+          "small": "Small (17 or less)",
+          "high": "5 to 9",
+          "low": "0 to 4",
+          "position": "Position {n}",
+          "digitLabel": "Digit",
+          "pointsIfRight": "{points} pts if right",
+          "use": "Make this call: {call}",
+          "exactText": "Position {pos} is {digit}",
+          "right": "Right (+{n})",
+          "wrong": "Not this time"
+        },
+        "botsTab": {
+          "title": "Strategy Bot Lab",
+          "help": "Build a bot from a plain rule. It locks five numbers by itself before every draw and is scored like you. The Random Bot is the yardstick: a rule that cannot beat random is only a rule.",
+          "name": "Bot name",
+          "rule": "Rule",
+          "create": "Make bot",
+          "birthday": "Birthday",
+          "day": "Day",
+          "month": "Month",
+          "limit": "You have {max} bots, the most one member can keep. Delete one to make another.",
+          "note": "A bot locks its numbers when the daily job runs, or at once when you make it if a draw is open. You can see a bot's locked numbers; nobody else can before the result.",
+          "season": "Season {year}",
+          "active": "Bot {name} is active",
+          "remove": "Delete",
+          "confirm": "Delete {name} and its history?"
+        },
+        "bots": {
+          "colBot": "Bot",
+          "colRule": "Rule",
+          "colDraws": "Draws",
+          "colPoints": "Points",
+          "colAvg": "Per draw",
+          "colLast": "Latest numbers",
+          "houseTag": "house",
+          "house": {
+            "random": "Random Bot",
+            "most_drawn": "Data Bot"
+          }
+        },
+        "strategy": {
+          "most_drawn": "Most drawn numbers",
+          "least_drawn": "Never-drawn numbers",
+          "longest_gap": "Longest since last drawn",
+          "repeat_last": "Repeat the last draw",
+          "mirror": "Mirror the last draw",
+          "birthday": "Birthday numbers",
+          "random": "Random numbers"
+        },
+        "leagueTab": {
+          "title": "League",
+          "help": "Weekly and season tables of members who chose to be listed. Points come from Call the next draw and Digit Forecast. A season is a calendar year.",
+          "show": "Show me in the League",
+          "name": "League name (2 to 30 characters)",
+          "save": "Save",
+          "saved": "Saved.",
+          "privacy": "Nobody is listed until you switch this on. Only the name you type here is shown, never your account name or email.",
+          "week": "Week of {date}",
+          "weekNone": "This week",
+          "season": "Season {year}"
+        },
+        "league": {
+          "empty": "Nobody is listed yet.",
+          "colName": "Name",
+          "colPoints": "Points",
+          "colCalls": "Calls"
+        },
+        "callsTab": {
+          "title": "My calls",
+          "help": "Every call you locked, with its result. Badges are worked out from these results.",
+          "empty": "You have not locked any calls yet."
+        },
+        "badge": {
+          "earned": "Earned",
+          "locked": "Not yet",
+          "first_call": {
+            "title": "First call",
+            "text": "Get one call scored."
+          },
+          "ten_calls": {
+            "title": "Ten calls",
+            "text": "Get ten calls scored."
+          },
+          "first_hit": {
+            "title": "First prize number",
+            "text": "One of your five numbers wins any prize."
+          },
+          "beat_random_3": {
+            "title": "Beat the Random Bot",
+            "text": "Score more than the Random Bot in three draws in a row."
+          },
+          "digit_streak_5": {
+            "title": "Digit streak",
+            "text": "Make at least one right digit call in five draws in a row."
+          },
+          "clean_sweep": {
+            "title": "Clean sweep",
+            "text": "Get every call right in one Digit Forecast of three or more calls."
+          }
         }
       }
     },
@@ -918,6 +1087,14 @@
       "lottery_gamesReplayMax": {
         "label": "Replay my list limit",
         "help": "How many numbers of My numbers one replay on the Games page checks. My numbers holds up to 30."
+      },
+      "lottery_gamesCutoff": {
+        "label": "Games cut-off",
+        "help": "Singapore time (24-hour, HH:MM) on the draw day after which a call for that draw is refused. Singapore Pools stops sales at 18:00 and draws at 18:30. A draw whose result is already stored is always refused."
+      },
+      "lottery_gamesBots": {
+        "label": "Bots per member",
+        "help": "How many strategy bots one member can keep in the Bot Lab on the Games page."
       }
     },
     "settingsGroup": {

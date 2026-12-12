@@ -2,21 +2,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FourDGames } from "@/components/FourDGames";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
-import { MembersGate } from "@/components/SignInToUse";
+import { BotsTab, CallsTab, DigitTab, LeagueTab, NextTab } from "@/components/PredictTabs";
+import { MembersGate, SignInToUse } from "@/components/SignInToUse";
+import { getCurrentMember } from "@/lib/auth/member";
 import { lockedForViewer } from "@/lib/auth/membersOnly";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasGames, hasPicks } from "@/lib/lottery/countries";
 import { getDrawCount, getDrawRange } from "@/lib/lottery/read";
 import { getSettingValues } from "@/lib/settings";
+import { GAME_TABS, TOP_TABS, playViewFrom, type GameTab, type TopTab } from "@/lib/lottery/play";
 import { getLocale, getT } from "@/lib/t";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ game: string }> };
+type Props = { params: Promise<{ game: string }>; searchParams: Promise<{ g?: string; p?: string }> };
 
-/** Games page of a 4D game: Replay my list, Spot the real draw, Birthday finder. Members only by default (Settings > Members only). */
-export default async function GamesPage({ params }: Props) {
-  const { game } = await params;
+/**
+ * Games page of a 4D game. The calling games (Call the next draw, Digit Forecast, Bot Lab, League, My calls) need a signed-in
+ * member. "Practice" holds Replay my list, Spot the real draw and Birthday finder (members only by default, Settings > Members only).
+ */
+export default async function GamesPage({ params, searchParams }: Props) {
+  const [{ game }, { g, p }] = await Promise.all([params, searchParams]);
   const code = gameFromParam(game);
   if (!code || !hasGames(code)) notFound();
   const [access, t, locale] = await Promise.all([lotteryAccess(), getT(), getLocale()]);
@@ -27,6 +33,11 @@ export default async function GamesPage({ params }: Props) {
   const [range, total, settingValues, locked] = await Promise.all([getDrawRange(code), getDrawCount(code), getSettingValues(), lockedForViewer("members.games")]);
   const country = COUNTRY_OF[code];
   const here = `/lottery/game/${code}/play`;
+  const view = playViewFrom(g, p);
+  const tab: GameTab = view.practice;
+  const topHref = (x: TopTab): string => `${here}?g=${x}`;
+  const tabHref = (x: GameTab): string => `${here}?g=practice&p=${x}`;
+  const member = await getCurrentMember();
   const group = fourDGroup(code);
   const name = t(`app.lottery.games.${code}`);
   const monthName = new Intl.DateTimeFormat(locale === "th" ? "th-TH-u-ca-gregory" : "en-GB", { month: "long", timeZone: "UTC" });
@@ -49,7 +60,19 @@ export default async function GamesPage({ params }: Props) {
         {hasPicks(code) ? <Link href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.tabPicks")}</Link> : null}
         <Link href={here} aria-current="page">{t("app.lottery.tabGames")}</Link>
       </nav>
-      <p className="muted">{t("app.lottery.play.intro")}</p>
+      <nav className="tabs" aria-label={t("app.lottery.tabGames")}>
+        {TOP_TABS.map((x) => (
+          <Link key={x} href={topHref(x)} aria-current={x === view.top ? "page" : undefined}>{t(`app.lottery.predict.tab.${x}`)}</Link>
+        ))}
+      </nav>
+      {view.top === "practice" ? (
+        <nav className="tabs" aria-label={t("app.lottery.predict.tab.practice")}>
+          {GAME_TABS.map((x) => (
+            <Link key={x} href={tabHref(x)} aria-current={x === tab ? "page" : undefined}>{t(`app.lottery.play.${x}.title`)}</Link>
+          ))}
+        </nav>
+      ) : null}
+      <p className="muted">{t(view.top === "practice" ? "app.lottery.play.intro" : "app.lottery.predict.intro")}</p>
       {chanceOne !== undefined ? (
         <section className="notice">
           <strong>{t("app.lottery.chanceTitle")}</strong>
@@ -58,11 +81,26 @@ export default async function GamesPage({ params }: Props) {
         </section>
       ) : null}
 
-      {!range ? (
+      {view.top !== "practice" ? (
+        !range ? (
+          <div className="empty">{t("app.lottery.noDraws")}</div>
+        ) : member === null ? (
+          <SignInToUse t={t} next={topHref(view.top)} what={t("app.lottery.predict.signInText")} />
+        ) : (
+          {
+            next: <NextTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+            digit: <DigitTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+            bots: <BotsTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+            league: <LeagueTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+            calls: <CallsTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+          }[view.top]
+        )
+      ) : !range ? (
         <div className="empty">{t("app.lottery.noDraws")}</div>
       ) : (
-        <MembersGate locked={locked} t={t} next={here}>
+        <MembersGate locked={locked} t={t} next={tabHref(tab)}>
           <FourDGames
+            tab={tab}
             game={code}
             drawHref={`/lottery/game/${code}`}
             minYear={Number(range.from.slice(0, 4))}

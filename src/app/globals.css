@@ -1034,3 +1034,36 @@ select.input, .input { box-sizing: border-box; }
 /* B6: recycle bin */
 form.inline { display: inline; }
 .binrow { flex-wrap: wrap; padding: var(--sp-2) 0; border-bottom: var(--border-width) solid var(--border); }
+
+/* Calling games: Call the next draw, Digit Forecast, Bot Lab, League, My calls */
+.callopen { margin: 0; }
+.callform { align-items: stretch; }
+.callform .btn { min-height: var(--touch); }
+.callnums { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.callinput { width: 6ch; min-width: 88px; min-height: var(--touch); text-align: center; font-size: var(--fs-lg); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+.callnums.chips { gap: var(--sp-2); }
+.callnum { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); font-variant-numeric: tabular-nums; font-size: var(--fs-lg); letter-spacing: 0.08em; }
+.callnum.hit, .callrow.hit { border-color: var(--up); }
+.callmark { color: var(--up); font-size: var(--fs-sm); letter-spacing: 0; }
+.callcard { padding: var(--sp-4); background: var(--surface); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.callhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.callscore { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.calllist { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.callrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.digitrow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto; align-items: center; gap: var(--sp-3) var(--sp-4); padding: var(--sp-3) 0; border-bottom: var(--border-width) solid var(--border); }
+.digittitle { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.digitcontrol { display: inline-flex; }
+.digitpts { white-space: nowrap; }
+@media (max-width: 640px) { .digitrow { grid-template-columns: minmax(0, 1fr); } }
+.seg { display: inline-flex; overflow: hidden; background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.seg button { min-height: var(--touch); padding: 0 var(--sp-4); font: inherit; color: var(--text); background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.seg button + button { border-left: var(--border-width) solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--brand-primary); color: var(--brand-primary-text); }
+.seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.botname { min-height: var(--touch); min-width: 0; flex: 1 1 160px; max-width: 280px; }
+.botcontrols { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.switchrow { display: inline-flex; align-items: center; gap: var(--sp-3); cursor: pointer; }
+.badgegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.badgecard { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-4); background: var(--surface-2); border: var(--border-width) solid var(--border); border-radius: var(--radius); }
+.badgecard:not(.earned) { opacity: 0.7; }
+.badgecard.earned { border-color: var(--up); }

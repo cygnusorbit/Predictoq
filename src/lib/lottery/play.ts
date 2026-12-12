@@ -99,3 +99,23 @@ export function spotRound(real: FourDCard, randomInt: RandomInt, decoys = 3): Sp
 
 /** Chance of picking the real card by luck alone, as a percentage (25 with three decoys). */
 export const spotChancePct = (decoys = 3): number => 100 / (decoys + 1);
+
+/** The Games page tabs, in tab order. The first is the one a plain /play address opens. */
+export const GAME_TABS = ["replay", "spot", "birthday"] as const;
+export type GameTab = (typeof GAME_TABS)[number];
+/** The tab named in ?g=, or the first tab for a missing or unknown name. */
+export const gameTabFrom = (value: string | undefined): GameTab => GAME_TABS.find((x) => x === value) ?? GAME_TABS[0];
+
+/** The Games page: the calling games first, the three practice games under "Practice". */
+export const TOP_TABS = ["next", "digit", "bots", "league", "calls", "practice"] as const;
+export type TopTab = (typeof TOP_TABS)[number];
+
+/**
+ * Reads ?g= and ?p=. An old link such as ?g=spot opens Practice on that game. Anything unknown opens "next".
+ */
+export function playViewFrom(g: string | undefined, p?: string | undefined): { top: TopTab; practice: GameTab } {
+  const top = TOP_TABS.find((x) => x === g);
+  if (top) return { top, practice: gameTabFrom(p) };
+  const old = GAME_TABS.find((x) => x === g);
+  return old ? { top: "practice", practice: old } : { top: "next", practice: gameTabFrom(p) };
+}

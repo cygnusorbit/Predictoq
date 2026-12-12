@@ -5,6 +5,7 @@ import { formatHealthNote } from "@/lib/health";
 import { sendTelegram } from "@/lib/notify";
 import { runCollectors } from "@/lib/runner";
 import { runFreshnessJob } from "@/lib/lottery/freshnessJob";
+import { runGamesJob } from "@/lib/lottery/gamesJob";
 import { runPicksJob } from "@/lib/lottery/picksJob";
 import { runMagnumUpdate } from "@/lib/lottery/magnumUpdate";
 import { runSingaporeUpdate } from "@/lib/lottery/singaporeUpdate";
@@ -48,7 +49,9 @@ export async function runDaily(opts: DailyOptions): Promise<DailyOutcome> {
   const updates = opts.lotteryUpdate
     ? [await runMagnumUpdate(opts.now ?? new Date()), await runThailandUpdate(opts.now ?? new Date()), await runSingaporeUpdate(opts.now ?? new Date())].join("\n")
     : "";
-  const note = [formatHealthNote(results, newFlags, opts.locale ?? "en"), updates, picks].filter((s) => s !== "").join("\n");
+  // After the results update, so a draw stored this morning is scored this morning.
+  const games = opts.lotteryPicks ? await runGamesJob(opts.now ?? new Date()) : "";
+  const note = [formatHealthNote(results, newFlags, opts.locale ?? "en"), updates, picks, games].filter((s) => s !== "").join("\n");
 
   let telegramSent = false;
   if (opts.telegram) {
