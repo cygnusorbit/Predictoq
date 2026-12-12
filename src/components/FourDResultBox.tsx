@@ -13,10 +13,16 @@ type Props = {
   marked?: string[];
   /** "exact" is the number searched for; "order" is the same digits in another order. */
   markKind?: "exact" | "order";
+  /** False shows plain numbers that do not fill a search box (pages without one, such as Games). */
+  pickable?: boolean;
+  /** Smaller starter and consolation numbers, for several cards side by side. */
+  compact?: boolean;
 };
 
 /** One 4D draw as a card: three top prizes in a row, then starter and consolation numbers side by side. */
-export function FourDResultBox({ title, heading, first, second, third, starter, consolation, labels, marked = [], markKind = "exact" }: Props) {
+export function FourDResultBox({ title, heading, first, second, third, starter, consolation, labels, marked = [], markKind = "exact", pickable = true, compact = false }: Props) {
+  const show = (value: string, className?: string) =>
+    pickable ? <PickNumber value={value} className={className} /> : <span className={className}>{value}</span>;
   const hitClass = markKind === "order" ? "hit order" : "hit";
   const isHit = (v: string): boolean => marked.includes(v);
   const top = [
@@ -29,7 +35,7 @@ export function FourDResultBox({ title, heading, first, second, third, starter, 
     { label: labels.consolation, values: consolation },
   ];
   return (
-    <section className="drawbox" aria-label={`${title}, ${heading}`}>
+    <section className={compact ? "drawbox compact" : "drawbox"} aria-label={`${title}, ${heading}`}>
       <header className="drawbox-head">
         <strong>{title}</strong>
         <span className="muted">{heading}</span>
@@ -38,7 +44,7 @@ export function FourDResultBox({ title, heading, first, second, third, starter, 
         {top.map((p) => (
           <div className="prize" key={p.label}>
             <span className="prizelabel">{p.label}</span>
-            <PickNumber value={p.value} className={isHit(p.value) ? `prizenum ${hitClass}` : "prizenum"} />
+            {show(p.value, isHit(p.value) ? `prizenum ${hitClass}` : "prizenum")}
           </div>
         ))}
       </div>
@@ -48,7 +54,7 @@ export function FourDResultBox({ title, heading, first, second, third, starter, 
             <span className="prizelabel">{g.label}</span>
             <ul className="numgrid">
               {g.values.map((v, i) => (
-                <li key={`${v}-${i}`} className={isHit(v) ? hitClass : undefined}><PickNumber value={v} /></li>
+                <li key={`${v}-${i}`} className={isHit(v) ? hitClass : undefined}>{show(v)}</li>
               ))}
             </ul>
           </div>

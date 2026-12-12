@@ -12,7 +12,7 @@ import { HistoryFilter } from "@/components/HistoryFilter";
 import { FrequencyGrid } from "@/components/FrequencyGrid";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
 import { OfficialSource } from "@/components/OfficialSource";
-import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasPicks, isEndedGame, isFourD, isGoldGame, numberGame } from "@/lib/lottery/countries";
+import { CHANCE_ONE_IN, COUNTRY_OF, GAME_SLUG, fourDGroup, gameFromParam, hasGames, hasPicks, isEndedGame, isFourD, isGoldGame, numberGame } from "@/lib/lottery/countries";
 import { gameAccess, lotteryAccess } from "@/lib/lottery/access";
 import { getArchiveCount, getDrawByKey, getDrawCount, getDrawKeyByDate, getDrawList, getDrawRange, getNeighbourKeys, getRecentDraws, getNumberFrequency } from "@/lib/lottery/read";
 import { PAGE_TIERS, defaultSearchPeriod, formatAmount, formatDrawDate, frequencyCells, monthEnd, monthsBefore, parseFind, parsePage, yearsBetween } from "@/lib/lottery/view";
@@ -185,6 +185,7 @@ export default async function GamePage({ params, searchParams }: Props) {
         <Link href={`/lottery/game/${code}`} aria-current="page">{t("app.lottery.tabResults")}</Link>
         {cells ? <a href="#frequency">{t("app.lottery.tabFreq")}</a> : null}
         {hasPicks(code) ? <Link href={`/lottery/picks?game=${GAME_SLUG[code]}`}>{t("app.lottery.tabPicks")}</Link> : null}
+        {hasGames(code) ? <Link href={`/lottery/game/${code}/play`}>{t("app.lottery.tabGames")}</Link> : null}
       </nav>
 
       {!shown ? (

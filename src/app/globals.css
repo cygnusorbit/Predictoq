@@ -306,6 +306,31 @@ table.table { width: 100%; border-collapse: collapse; }
 .prizegroup { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); text-align: center; }
 .prizegroup + .prizegroup { border-left: var(--border-width) solid var(--border); }
 .numgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+/* Compact card (Games page): top three stay large, starter and consolation numbers small. Tokens only. */
+.drawbox.compact .prizes3, .drawbox.compact .prizegroup { padding: var(--sp-3); }
+.drawbox.compact .numgrid { font-size: var(--fs-sm); font-weight: 500; gap: var(--sp-1) var(--sp-2); }
+
+/* Lottery Games page. Tokens only. */
+.gamepanel { text-align: center; }
+.gamepanel > p.muted { margin: 0 0 var(--sp-4); }
+.gamebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-3); }
+.gameresult { text-align: left; }
+.gamenote { font-size: var(--fs-sm); }
+.replaytable td:first-child { min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.replaytable td.zero { color: var(--text-muted); }
+.spotgrid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); text-align: left; }
+.spotcard { display: flex; flex-direction: column; gap: var(--sp-2); }
+.spotcard .btn { min-height: var(--touch); }
+.spotcard.real .drawbox { border-color: var(--up); }
+.spotcard.wrong .drawbox { border-color: var(--down); }
+.spotmark { margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.spotscore { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.bdaycards { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.bdaycard { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border: var(--border-width) solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.bdayhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.bdayhead h3 { margin: 0; font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.bdayhits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); }
+.gamepanel .btn { min-height: var(--touch); }
 
 /* Draw date dropdown. Tokens only. */
 .drawpicker { display: flex; flex-direction: column; gap: var(--sp-1); max-width: 460px; }

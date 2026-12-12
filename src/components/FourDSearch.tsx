@@ -73,7 +73,7 @@ type Result = {
   };
 };
 
-const fill = (template: string, vars: Record<string, string | number>): string =>
+export const fill = (template: string, vars: Record<string, string | number>): string =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(String(v)), template);
 /** Fill a template and wrap every inserted value in a green pill. */
 const rich = (template: string, vars: Record<string, string | number>) =>
@@ -85,14 +85,14 @@ const rich = (template: string, vars: Record<string, string | number>) =>
 
 const STORE_KEY = "predictoq.4d.numbers";
 /** Singapore 4D keeps the original key, so lists saved before Malaysia was added stay. Every other game has its own list. */
-const storeKeyFor = (game: string): string => (game === "sg_4d" ? STORE_KEY : `${STORE_KEY}.${game}`);
-const isFourDigits = (x: string): boolean => /^\d{4}$/.test(x);
-const nf = (n: number): string => n.toLocaleString("en-US");
+export const storeKeyFor = (game: string): string => (game === "sg_4d" ? STORE_KEY : `${STORE_KEY}.${game}`);
+export const isFourDigits = (x: string): boolean => /^\d{4}$/.test(x);
+export const nf = (n: number): string => n.toLocaleString("en-US");
 
 type Span = { minYear: number; maxYear: number; from: string; to: string; months: string[] };
 type Period = { fm: string; fy: string; tm: string; ty: string };
-type Choice = { value: string; text: string };
-const pad = (n: number): string => String(n).padStart(2, "0");
+export type Choice = { value: string; text: string };
+export const pad = (n: number): string => String(n).padStart(2, "0");
 /** First period shown: the default from the page, kept inside the years that have draws. */
 const startRange = (s: Span): Period => {
   const y = Number(s.from.slice(0, 4));
@@ -101,7 +101,7 @@ const startRange = (s: Span): Period => {
 };
 
 /** One native select with its own chevron, so the arrow keeps clear of the edge in every browser. */
-function PickCell({ label, value, options, onChange }: { label: string; value: string; options: Choice[]; onChange: (v: string) => void }) {
+export function PickCell({ label, value, options, onChange }: { label: string; value: string; options: Choice[]; onChange: (v: string) => void }) {
   return (
     <span className="pickcell">
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>

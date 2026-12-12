@@ -108,6 +108,9 @@ export const CHANCE_ONE_IN: Partial<Record<GameCode, number>> = {
 /** Games that draw four-digit numbers: first, second and third prize, one more group, and ten consolation numbers. */
 export const FOUR_D_GAMES: GameCode[] = ["sg_4d", "my_magnum_4d"];
 export const isFourD = (code: GameCode): boolean => FOUR_D_GAMES.includes(code);
+/** 4D games with a Games page (/lottery/game/<code>/play). Add a 4D game here to give it the page. */
+export const PLAY_GAMES: GameCode[] = ["sg_4d"];
+export const hasGames = (code: GameCode): boolean => PLAY_GAMES.includes(code);
 
 /** Singapore calls the group after third prize "starter", Magnum calls it "special". Draws are stored under those names. */
 export const fourDGroup = (code: GameCode): "starter" | "special" => (code === "my_magnum_4d" ? "special" : "starter");

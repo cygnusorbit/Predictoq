@@ -405,7 +405,66 @@
       "archiveBadge": "Archive",
       "drawsSplit": "{official} official + {archive} archive",
       "archiveNote": "{count} older draws come from a third-party archive, not from the official source. They are shown for history and are not official results.",
-      "archiveDrawNote": "This draw comes from the third-party archive, not from the official source."
+      "archiveDrawNote": "This draw comes from the third-party archive, not from the official source.",
+      "tabGames": "Games",
+      "play": {
+        "title": "{game}: games",
+        "intro": "Three ways to explore the past draws. For fun only: nothing here can raise anyone's chance of winning.",
+        "signIn": "Sign in to play this game.",
+        "failed": "The game could not load. Try again.",
+        "note": "Pattern in past draws, not a prediction.",
+        "replay": {
+          "title": "Replay my list",
+          "help": "Every number in My numbers, checked against the past draws in one go.",
+          "empty": "My numbers is empty. Add numbers with the number search on the Results page, or with Birthday finder below.",
+          "goSearch": "Open the number search",
+          "button": "Replay my list",
+          "period": "Years",
+          "periodTo": "to",
+          "fromYear": "From year",
+          "toYear": "To year",
+          "periodBad": "The first year must not be after the last year.",
+          "over": "Only the first {max} numbers of My numbers are checked.",
+          "colNumber": "Number",
+          "colTotal": "Total",
+          "colLast": "Last came up",
+          "never": "Not in these years",
+          "basis": "{draws} draws and {prizes} prize numbers in these years. By chance alone, each number would come up about {expected} times."
+        },
+        "spot": {
+          "title": "Spot the real draw",
+          "help": "One card is a real past draw. The other three are random numbers. Which one is real?",
+          "card": "Card {n}",
+          "hidden": "Real or random?",
+          "random": "Random numbers",
+          "choose": "This one is real",
+          "right": "Right, that was the real draw.",
+          "wrong": "Not this time. The real draw is marked in green.",
+          "realBadge": "Real draw",
+          "yourPick": "Your pick",
+          "open": "See this draw",
+          "next": "Next round",
+          "score": "Score: {right} out of {rounds} rounds ({pct}%).",
+          "chance": "Picking at random finds it {pct}% of the time. Real draws look just like random numbers, because they are random.",
+          "loading": "Dealing the cards…",
+          "retry": "Try again"
+        },
+        "birthday": {
+          "title": "Birthday finder",
+          "help": "Pick a day and a month. The day-month and month-day numbers are checked against every stored draw.",
+          "date": "Birthday",
+          "day": "Day",
+          "month": "Month",
+          "button": "Find my birthday",
+          "pick": "Choose a day and a month.",
+          "badDate": "That day does not exist in that month.",
+          "add": "Add to My numbers",
+          "added": "In My numbers",
+          "full": "My numbers is full (30 numbers).",
+          "recent": "Newest prizes",
+          "more": "{count} more in the number search."
+        }
+      }
     },
     "builder": {
       "preview": "Preview of the draft. Visitors see the published version."
@@ -851,6 +910,14 @@
       "pages_binDays": {
         "label": "Recycle bin keeps",
         "help": "Deleted pages and posts stay in the recycle bin this many days, then they are removed for good with all their versions."
+      },
+      "members_games": {
+        "label": "Lottery games for members only",
+        "help": "Visitors see \"Sign in to use this\" on the lottery Games pages (Replay my list, Spot the real draw, Birthday finder). The games themselves refuse visitors too."
+      },
+      "lottery_gamesReplayMax": {
+        "label": "Replay my list limit",
+        "help": "How many numbers of My numbers one replay on the Games page checks. My numbers holds up to 30."
       }
     },
     "settingsGroup": {

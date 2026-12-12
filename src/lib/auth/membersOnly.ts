@@ -2,7 +2,7 @@ import { getCurrentMember } from "@/lib/auth/member";
 import { getSettingValues } from "@/lib/settings";
 
 /** Members-only switches (Settings > General > Members only). Phase A3. */
-export type MembersOnlyKey = "members.picks" | "members.search";
+export type MembersOnlyKey = "members.picks" | "members.search" | "members.games";
 
 /** True when the switch is on and nobody is signed in, so the feature shows "Sign in to use this" instead. */
 export async function lockedForViewer(key: MembersOnlyKey): Promise<boolean> {

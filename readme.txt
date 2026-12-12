@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.39
+Stable tag: 0.0.40
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,15 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.40 =
+* Lottery Games page for Singapore 4D at /lottery/game/sg_4d/play, with a new "Games" tab next to Results and Picks. Three games, all built on the stored draws, all "for fun, not a prediction", each result next to its chance baseline. Scores and badges only: no tokens, nothing staked.
+* Replay my list: every number in My numbers (the same list as the 4D number search) checked against the draws of the chosen years in one query. One row per number: prizes per tier, total, last draw it came up (link opens that draw with the number marked), and what chance alone gives per number. Route /api/lottery/4d-replay.
+* Spot the real draw: four cards, one a real past draw, three random. Top three prizes large, starter and consolation small. Fake cards copy the real draw's shape (same number of starter and consolation prizes) and never repeat a number; a draw missing a top-three prize is never used. Session score shown against the 25% chance baseline. Route /api/lottery/4d-spot (server-side random, node:crypto).
+* Birthday finder: day and month become DDMM and MMDD (29 Feb allowed, impossible dates refused), each checked with the existing 4D number search: count per tier, newest five prizes, chance line, and "Add to My numbers".
+* Settings: Members only > "Lottery games for members only" (members.games, ON by default: visitors see "Sign in to use this", and both game routes answer 401). Lottery results > "Replay my list limit" (lottery.gamesReplayMax, default 30, 1 to 30). English and Thai text for the page and both settings.
+* Games are switched on per game by PLAY_GAMES in countries.ts (sg_4d only for now; Magnum 4D works by adding its code).
+* Shared code: FourDResultBox has pickable (off on the Games page, so numbers do not try to fill a search box) and compact; FourDSearch exports PickCell, fill, nf, pad, storeKeyFor and isFourDigits for reuse. Game logic is pure and tested in src/lib/lottery/play.ts (20 tests). No migration.
 
 = 0.0.39 =
 * Fix: for a Publisher or Editor, Settings opened the Security page (outside Settings), so their Website tabs could not be reached from the menu. Settings now opens a member's first tab inside Settings (Publisher and Editor: Website > Pages; Analyst: Audit log).
