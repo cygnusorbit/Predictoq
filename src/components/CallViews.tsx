@@ -72,6 +72,28 @@ export function ResultCard({ e, t, drawHref }: { e: EntryView; t: T; drawHref: s
   );
 }
 
+/** A made-up result, clearly labelled, so a new member can see what a scored pick looks like before playing. */
+const EXAMPLE_NUMBERS = ["4821", "0357", "7711", "2090", "9163"];
+export function ExampleResult({ t }: { t: T }) {
+  return (
+    <article className="callcard stack callexample" aria-label={t(`${P}.example.title`)}>
+      <header className="callhead">
+        <strong>{t(`${P}.example.title`)}</strong>
+        <span className="badge">{t(`${P}.example.badge`)}</span>
+        <span className="callscore">{pts(t, 100)}</span>
+      </header>
+      <NumberChips numbers={EXAMPLE_NUMBERS} hits={new Set(["4821"])} t={t} />
+      <p className="muted">4821: {t("app.lottery.tier.first")}</p>
+      <ul className="tiercounts">
+        <li><span className="muted">{t(`${P}.you`)}</span> <strong>{pts(t, 100)}</strong></li>
+        <li><span className="muted">{t(`${P}.randomBot`)}</span> <strong>{pts(t, 0)}</strong></li>
+        <li><span className="muted">{t(`${P}.dataBot`)}</span> <strong>{pts(t, 10)}</strong></li>
+      </ul>
+      <p className="muted gamenote">{t(`${P}.example.text`)}</p>
+    </article>
+  );
+}
+
 export function Badges({ earned, all, t }: { earned: BadgeId[]; all: BadgeId[]; t: T }) {
   return (
     <ul className="badgegrid">
@@ -91,7 +113,7 @@ export function BotScoreboard({ bots, t, mineControls }: { bots: BotView[]; t: T
   const rows = [...bots].sort((a, b) => b.seasonPoints - a.seasonPoints || a.name.localeCompare(b.name));
   return (
     <div className="tablewrap">
-      <table className="table">
+      <table className="table calltable">
         <thead>
           <tr>
             <th scope="col">{t(`${P}.bots.colBot`)}</th>
@@ -117,7 +139,7 @@ export function BotScoreboard({ bots, t, mineControls }: { bots: BotView[]; t: T
               <td className="num">{b.seasonDraws > 0 ? (b.seasonPoints / b.seasonDraws).toFixed(1) : "–"}</td>
               <td>
                 {b.last ? (
-                  <span className="stack">
+                  <span className="calllast">
                     <span className="muted">{formatDrawDate(b.last.date)}</span>
                     <span>{b.last.numbers.join(" ")}</span>
                     <span className="muted">{pts(t, b.last.points)}</span>
@@ -138,7 +160,7 @@ export function LeagueTable({ rows, t }: { rows: LeagueRow[]; t: T }) {
   if (rows.length === 0) return <p className="empty">{t(`${P}.league.empty`)}</p>;
   return (
     <div className="tablewrap">
-      <table className="table">
+      <table className="table calltable">
         <thead>
           <tr>
             <th scope="col" className="num">#</th>

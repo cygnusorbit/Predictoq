@@ -1,4 +1,5 @@
-import { ALL_GAMES, ARCHIVE_GAMES, archiveSettingKey, gameSettingKey } from "@/lib/lottery/countries";
+import { ALL_GAMES, ARCHIVE_GAMES, COUNTRIES, archiveSettingKey, gameSettingKey } from "@/lib/lottery/countries";
+import { DEFAULT_HOME_COUNTRY } from "@/lib/lottery/homeCountry";
 import { COLOR_TOKENS } from "@/lib/theme";
 import { MENU_AUDIENCES } from "@/lib/auth/memberRules";
 
@@ -55,6 +56,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: "modules.library", group: "Market pages", label: "Data Library page", description: "Turns the Data Library page on or off.", kind: "bool", factory: "1" },
   { key: "site.sparklines", group: "Market pages", label: "Sparklines", description: "Shows the small trend line on each row of the Markets page.", kind: "bool", factory: "1" },
   { key: "modules.lottery", group: "Lottery pages", label: "Lottery pages", description: "Turns the Lottery pages on or off. Keep off until the data is loaded.", kind: "bool", factory: "0" },
+  { key: "lottery.homeCountry", group: "Lottery pages", label: "Home page country", description: "The country whose latest draw the home page shows first, for visitors who have not chosen one. A visitor's own choice is remembered in their browser and comes first.", kind: "choice", factory: DEFAULT_HOME_COUNTRY, options: COUNTRIES.map((c) => c.slug) },
   ...ALL_GAMES.map((code): SettingDef => ({
     key: gameSettingKey(code),
     group: "Lottery games",

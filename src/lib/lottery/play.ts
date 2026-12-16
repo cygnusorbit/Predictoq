@@ -106,16 +106,22 @@ export type GameTab = (typeof GAME_TABS)[number];
 /** The tab named in ?g=, or the first tab for a missing or unknown name. */
 export const gameTabFrom = (value: string | undefined): GameTab => GAME_TABS.find((x) => x === value) ?? GAME_TABS[0];
 
-/** The Games page: the calling games first, the three practice games under "Practice". */
-export const TOP_TABS = ["next", "digit", "bots", "league", "calls", "practice"] as const;
+/** The Games page: Play (next draw and bonus picks), Scoreboard (bots, leaderboard, badges), My results, and the three practice games. */
+export const TOP_TABS = ["play", "scoreboard", "results", "practice"] as const;
 export type TopTab = (typeof TOP_TABS)[number];
 
+/** Links from version 0.0.42, when each calling game had its own tab, still open the matching new tab. */
+const LEGACY_TOP: Record<string, TopTab> = { next: "play", digit: "play", bots: "scoreboard", league: "scoreboard", calls: "results" };
+
 /**
- * Reads ?g= and ?p=. An old link such as ?g=spot opens Practice on that game. Anything unknown opens "next".
+ * Reads ?g= and ?p=. An old link such as ?g=spot opens Practice on that game, and ?g=bots opens the Scoreboard.
+ * Anything unknown opens Play.
  */
 export function playViewFrom(g: string | undefined, p?: string | undefined): { top: TopTab; practice: GameTab } {
   const top = TOP_TABS.find((x) => x === g);
   if (top) return { top, practice: gameTabFrom(p) };
+  const legacy = g !== undefined && Object.prototype.hasOwnProperty.call(LEGACY_TOP, g) ? LEGACY_TOP[g] : undefined;
+  if (legacy) return { top: legacy, practice: gameTabFrom(p) };
   const old = GAME_TABS.find((x) => x === g);
-  return old ? { top: "practice", practice: old } : { top: "next", practice: gameTabFrom(p) };
+  return old ? { top: "practice", practice: old } : { top: "play", practice: gameTabFrom(p) };
 }

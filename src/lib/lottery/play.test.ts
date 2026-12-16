@@ -160,12 +160,20 @@ describe("gameTabFrom", () => {
 });
 
 describe("playViewFrom", () => {
-  it("opens Call the Next Draw by default and for unknown names", () => {
-    expect(playViewFrom(undefined)).toEqual({ top: "next", practice: "replay" });
-    expect(playViewFrom("nonsense", "nonsense")).toEqual({ top: "next", practice: "replay" });
+  it("opens Play by default and for unknown names", () => {
+    expect(playViewFrom(undefined)).toEqual({ top: "play", practice: "replay" });
+    expect(playViewFrom("nonsense", "nonsense")).toEqual({ top: "play", practice: "replay" });
+    expect(playViewFrom("constructor").top).toBe("play");
   });
-  it("opens each calling game", () => {
-    for (const x of ["next", "digit", "bots", "league", "calls"] as const) expect(playViewFrom(x).top).toBe(x);
+  it("opens each tab", () => {
+    for (const x of ["play", "scoreboard", "results", "practice"] as const) expect(playViewFrom(x).top).toBe(x);
+  });
+  it("sends the old 0.0.42 tab links to the new tabs", () => {
+    expect(playViewFrom("next").top).toBe("play");
+    expect(playViewFrom("digit").top).toBe("play");
+    expect(playViewFrom("bots").top).toBe("scoreboard");
+    expect(playViewFrom("league").top).toBe("scoreboard");
+    expect(playViewFrom("calls").top).toBe("results");
   });
   it("opens a practice game from p, and from an old ?g=spot link", () => {
     expect(playViewFrom("practice", "spot")).toEqual({ top: "practice", practice: "spot" });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FourDGames } from "@/components/FourDGames";
 import { LotteryOff, LotteryPreview } from "@/components/LotteryNotices";
-import { BotsTab, CallsTab, DigitTab, LeagueTab, NextTab } from "@/components/PredictTabs";
+import { PlayTab, ResultsTab, ScoreboardTab } from "@/components/PredictTabs";
 import { MembersGate, SignInToUse } from "@/components/SignInToUse";
 import { getCurrentMember } from "@/lib/auth/member";
 import { lockedForViewer } from "@/lib/auth/membersOnly";
@@ -18,8 +18,8 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ game: string }>; searchParams: Promise<{ g?: string; p?: string }> };
 
 /**
- * Games page of a 4D game. The calling games (Call the next draw, Digit Forecast, Bot Lab, League, My calls) need a signed-in
- * member. "Practice" holds Replay my list, Spot the real draw and Birthday finder (members only by default, Settings > Members only).
+ * Games page of a 4D game, four tabs. Play (pick 5 numbers and bonus picks), Scoreboard (bots, leaderboard, badges) and My results
+ * need a signed-in member. Practice holds Replay my list, Spot the real draw and Birthday finder (members only by default, Settings > Members only).
  */
 export default async function GamesPage({ params, searchParams }: Props) {
   const [{ game }, { g, p }] = await Promise.all([params, searchParams]);
@@ -42,6 +42,14 @@ export default async function GamesPage({ params, searchParams }: Props) {
   const name = t(`app.lottery.games.${code}`);
   const monthName = new Intl.DateTimeFormat(locale === "th" ? "th-TH-u-ca-gregory" : "en-GB", { month: "long", timeZone: "UTC" });
   const chanceOne = CHANCE_ONE_IN[code];
+  const chanceBox =
+    chanceOne !== undefined ? (
+      <section className="notice">
+        <strong>{t("app.lottery.chanceTitle")}</strong>
+        <div>{t(`app.lottery.chance.${code}`, { n: chanceOne.toLocaleString("en-US") })}</div>
+        <div className="muted">{t("app.lottery.chanceNote")}</div>
+      </section>
+    ) : null;
 
   return (
     <div className="stack">
@@ -72,14 +80,8 @@ export default async function GamesPage({ params, searchParams }: Props) {
           ))}
         </nav>
       ) : null}
-      <p className="muted">{t(view.top === "practice" ? "app.lottery.play.intro" : "app.lottery.predict.intro")}</p>
-      {chanceOne !== undefined ? (
-        <section className="notice">
-          <strong>{t("app.lottery.chanceTitle")}</strong>
-          <div>{t(`app.lottery.chance.${code}`, { n: chanceOne.toLocaleString("en-US") })}</div>
-          <div className="muted">{t("app.lottery.chanceNote")}</div>
-        </section>
-      ) : null}
+      {view.top === "practice" ? <p className="muted">{t("app.lottery.play.intro")}</p> : null}
+      {view.top === "practice" ? chanceBox : null}
 
       {view.top !== "practice" ? (
         !range ? (
@@ -88,11 +90,9 @@ export default async function GamesPage({ params, searchParams }: Props) {
           <SignInToUse t={t} next={topHref(view.top)} what={t("app.lottery.predict.signInText")} />
         ) : (
           {
-            next: <NextTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
-            digit: <DigitTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
-            bots: <BotsTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
-            league: <LeagueTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
-            calls: <CallsTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+            play: <PlayTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`}>{chanceBox}</PlayTab>,
+            scoreboard: <ScoreboardTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
+            results: <ResultsTab code={code} userId={member.id} t={t} locale={locale} drawHref={`/lottery/game/${code}`} />,
           }[view.top]
         )
       ) : !range ? (

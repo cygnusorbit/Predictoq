@@ -1,5 +1,5 @@
 === Predictoq ===
-Stable tag: 0.0.42
+Stable tag: 0.0.44
 Requires: Node.js 22 or newer, MySQL 8
 License: Private, all rights reserved
 Repository: https://github.com/cygnusorbit/Predictoq
@@ -112,6 +112,21 @@ No. It is a forecasting and analytics tool. The lottery module is for fun and al
 The project was renamed from Predictor to Predictoq. The test database and Docker container names were kept to avoid breaking the setup.
 
 == Changelog ==
+
+= 0.0.44 =
+* Home page: a "Latest lottery draw" section above the Markets snapshot, with a country menu (Singapore, Thailand, Malaysia). It shows the latest draw of every shown game of the chosen country. The country is in the address (/?country=sg), so it can be shared; with JavaScript off the menu is a row of links. The section is hidden while Settings > Lottery > Lottery pages is off, and a country whose games are all switched off is not listed.
+* Which country opens: the address first, then the visitor's last choice (cookie pq_country, a functional cookie that holds only a country code, kept one year), then the new setting Settings > Lottery > Lottery pages > Home page country (default Thailand), then the first shown country. The rule is pickHomeCountry in src/lib/lottery/homeCountry.ts (tested). Thai text for the new menu and setting is a draft for review.
+* A game card now says when its newest stored draw is older than the game's normal gap (the same rule as the daily freshness note, assessGame in freshness.ts). It shows on the home page and on the Lottery page. English and Thai.
+* One game card for both pages: src/components/LotteryGameCard.tsx, with its data from getGameCards() in src/lib/lottery/cards.ts. The Lottery page looks the same as before. The menu (src/components/CountryMenu.tsx) reuses the draw picker look (.drawpicker, .combo); two small CSS rules were added to globals.css.
+* No countdown and no "next draw" date: the draw calendars are not verified yet. No database change.
+
+= 0.0.43 =
+* Games page made easier to understand (Singapore 4D): four tabs instead of six. Play (a three-step "How to play" strip, the next draw and whether your numbers are locked, step 1 "Pick 5 numbers", step 2 "Bonus picks" (the old Digit Forecast), your latest results, and a "How scoring works" fold-out with the points table), Scoreboard (Beat the bots, Leaderboard and Badges on one page), My results, and Practice (unchanged). Old links such as ?g=next, ?g=digit, ?g=bots, ?g=league and ?g=calls open the matching new tab.
+* Plain wording in English and Thai: "pick" instead of "call", "Beat the bots" instead of "Bot Lab", "Leaderboard" instead of "League". No countdown timer: the page only states when picks close.
+* Fixed: the Digit Forecast style used the class name digitrow, which the number search already uses, so the number search boxes and buttons on the Results page were laid out wrongly. The row is now forecastrow.
+* Fixed alignment on the Games page: buttons now sit flush left with their forms, the League table's rank column is narrow, the Bot table's last column is compact, and Spot the real draw shows four cards as a 2 by 2 grid.
+* First-time help on the Play tab: a short welcome for members with no picks yet (the Got it button hides it for good in that browser), a clearly labelled example result in the empty Your latest results and My results, and a "what happens next" line after locking numbers. English and Thai.
+* No database change.
 
 = 0.0.42 =
 * Prediction games on the Singapore 4D Games page (/lottery/game/sg_4d/play), for signed-in members. Six tabs: Call the next draw, Digit Forecast, Bot Lab, League, My calls, and Practice (the three games of 0.0.40 and 0.0.41, now under Practice; old links such as ?g=spot still open the right game). Points and badges only: no money, no prizes, nothing staked, and every result shows the chance baseline.

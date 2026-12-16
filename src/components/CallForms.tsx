@@ -139,7 +139,7 @@ export function DigitForm({ game, drawDate, labels }: { game: string; drawDate: 
   const digits: Choice[] = Array.from({ length: 10 }, (_, i) => ({ value: String(i), text: String(i) }));
   const positions: Choice[] = [1, 2, 3, 4].map((n) => ({ value: String(n), text: fill(labels.position, { n: String(n) }) }));
   const row = (k: (typeof kinds)[number], title: string, control: React.ReactNode) => (
-    <div className="digitrow">
+    <div className="forecastrow">
       <span className="digittitle">
         <Toggle name={`use-${k}`} label={fill(labels.use, { call: title })} onChange={(on) => patch(k, { on })} />
         <span>{title}</span>

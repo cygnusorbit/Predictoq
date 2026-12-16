@@ -36,7 +36,9 @@
       "step2": "Every value is stored with the day it describes and the time we learned it, so tests never see future data.",
       "step3": "Patterns are tested on days they have not seen. We show the chance baseline next to every accuracy figure.",
       "researchTitle": "Pattern research status",
-      "research": "The pattern scanner is in testing. Our latest unseen-day test did not support a 90% claim, so no alerts are sent. We show data and context only until a pattern passes the test."
+      "research": "The pattern scanner is in testing. Our latest unseen-day test did not support a 90% claim, so no alerts are sent. We show data and context only until a pattern passes the test.",
+      "latestTitle": "Latest lottery draw",
+      "countryLabel": "Country"
     },
     "markets": {
       "title": "Markets",
@@ -472,14 +474,17 @@
           "bots": "Bot Lab",
           "league": "League",
           "calls": "My calls",
-          "practice": "Practice"
+          "practice": "Practice",
+          "play": "Play",
+          "scoreboard": "Scoreboard",
+          "results": "My results"
         },
         "intro": "Make your calls before a draw closes. Every call is locked on our server, never edited, and scored only from the official result. Points and badges only: no money, no prizes, and nothing here can raise anyone's chance of winning.",
         "signInText": "Calling the next draw is for signed-in members, because your calls are saved to your account. Signing in is free with Telegram or Google.",
         "nextDraw": "Next draw: {date}",
-        "closes": "calls close {time} Singapore time on the draw day",
-        "noOpen": "No draw is open for calls right now. Come back after the next draw.",
-        "noResults": "No scored draws yet. Your result appears here after the official draw is stored.",
+        "closes": "Picks close {time} Singapore time on the draw day",
+        "noOpen": "No draw is open for picks right now. Come back after the next draw.",
+        "noResults": "No results yet. Your points appear here after the official draw is stored.",
         "won": "won",
         "waiting": "Waiting for the result",
         "points": "{n} pts",
@@ -489,19 +494,19 @@
         "dataBot": "Data Bot",
         "kind": {
           "next_draw": "Next draw",
-          "digit": "Digit Forecast"
+          "digit": "Bonus picks"
         },
         "error": {
           "failed": "That did not work. Please try again.",
           "signin": "Sign in to use this.",
-          "closed": "Calls for this draw are closed.",
-          "already": "You have already locked this one. A locked call cannot be changed.",
-          "invalid": "Those calls are not valid.",
+          "closed": "Picks for this draw are closed.",
+          "already": "You have already locked this one. A locked pick cannot be changed.",
+          "invalid": "Those picks are not valid.",
           "name": "Use 2 to 30 letters or numbers, without links or @ signs.",
           "limit": "You have reached the bot limit. Delete a bot to make a new one.",
           "strategy": "Choose a rule for the bot.",
           "param": "Choose a day and month for the birthday bot.",
-          "bad-game": "This game does not have calling games."
+          "bad-game": "This game is not available here."
         },
         "next": {
           "title": "Call the next draw",
@@ -519,10 +524,10 @@
         "digitTab": {
           "title": "Digit Forecast",
           "help": "Make up to four quick calls on the next 1st prize. A right call scores points, a wrong call scores 0. There is no penalty and no cost.",
-          "lock": "Lock my calls",
-          "none": "Switch on at least one call.",
+          "lock": "Lock my bonus picks",
+          "none": "Switch on at least one pick.",
           "locked": "Locked for {date}. It cannot be changed.",
-          "baseline": "Each call is priced from its real odds, so by luck alone a call is worth about 1 point on average.",
+          "baseline": "Each pick is priced from its real odds, so by luck alone a pick is worth about 1 point on average.",
           "latest": "Your latest results"
         },
         "digit": {
@@ -539,14 +544,14 @@
           "position": "Position {n}",
           "digitLabel": "Digit",
           "pointsIfRight": "{points} pts if right",
-          "use": "Make this call: {call}",
+          "use": "Pick this: {call}",
           "exactText": "Position {pos} is {digit}",
           "right": "Right (+{n})",
           "wrong": "Not this time"
         },
         "botsTab": {
-          "title": "Strategy Bot Lab",
-          "help": "Build a bot from a plain rule. It locks five numbers by itself before every draw and is scored like you. The Random Bot is the yardstick: a rule that cannot beat random is only a rule.",
+          "title": "Beat the bots",
+          "help": "Build a bot from a plain rule, such as most drawn numbers. It picks five numbers by itself before every draw and is scored like you. Can your rule beat the Random Bot?",
           "name": "Bot name",
           "rule": "Rule",
           "create": "Make bot",
@@ -583,9 +588,9 @@
           "random": "Random numbers"
         },
         "leagueTab": {
-          "title": "League",
-          "help": "Weekly and season tables of members who chose to be listed. Points come from Call the next draw and Digit Forecast. A season is a calendar year.",
-          "show": "Show me in the League",
+          "title": "Leaderboard",
+          "help": "Weekly and yearly tables of members who chose to be listed. Points come from your picks. The yearly table is called a season.",
+          "show": "Show me on the leaderboard",
           "name": "League name (2 to 30 characters)",
           "save": "Save",
           "saved": "Saved.",
@@ -598,26 +603,26 @@
           "empty": "Nobody is listed yet.",
           "colName": "Name",
           "colPoints": "Points",
-          "colCalls": "Calls"
+          "colCalls": "Picks"
         },
         "callsTab": {
-          "title": "My calls",
-          "help": "Every call you locked, with its result. Badges are worked out from these results.",
-          "empty": "You have not locked any calls yet."
+          "title": "My results",
+          "help": "Every pick you locked, with its result.",
+          "empty": "You have not locked any picks yet. Go to Play, pick five numbers and lock them. Your result appears here after the draw."
         },
         "badge": {
           "earned": "Earned",
           "locked": "Not yet",
           "first_call": {
-            "title": "First call",
-            "text": "Get one call scored."
+            "title": "First scored pick",
+            "text": "Get one pick scored."
           },
           "ten_calls": {
-            "title": "Ten calls",
-            "text": "Get ten calls scored."
+            "title": "Ten scored picks",
+            "text": "Get ten picks scored."
           },
           "first_hit": {
-            "title": "First prize number",
+            "title": "First winning number",
             "text": "One of your five numbers wins any prize."
           },
           "beat_random_3": {
@@ -625,15 +630,65 @@
             "text": "Score more than the Random Bot in three draws in a row."
           },
           "digit_streak_5": {
-            "title": "Digit streak",
-            "text": "Make at least one right digit call in five draws in a row."
+            "title": "Bonus streak",
+            "text": "Make at least one right bonus pick in five draws in a row."
           },
           "clean_sweep": {
             "title": "Clean sweep",
-            "text": "Get every call right in one Digit Forecast of three or more calls."
+            "text": "Get every bonus pick right in one go, with three or more picks."
           }
+        },
+        "how": {
+          "title": "How to play",
+          "step1": {
+            "title": "Pick 5 numbers",
+            "text": "Choose five different 4-digit numbers for the next draw, or tap Quick pick."
+          },
+          "step2": {
+            "title": "We lock them",
+            "text": "Your pick is saved before the draw closes and cannot be changed. That keeps it fair."
+          },
+          "step3": {
+            "title": "Check your points",
+            "text": "After the official draw, every number scores points for each prize it wins. Points only, no money."
+          }
+        },
+        "status": {
+          "open": "Not locked yet",
+          "locked": "Numbers locked"
+        },
+        "step1": {
+          "title": "1. Pick 5 numbers",
+          "help": "Type five different 4-digit numbers, or tap Quick pick and we choose for you. Then press the lock button.",
+          "next": "Done. After the official draw is stored, your points appear in Your latest results and in My results."
+        },
+        "step2": {
+          "title": "2. Bonus picks (optional)",
+          "help": "Quick guesses about the 1st prize number, such as odd or even. Switch on the ones you want, then lock them. A right guess scores points, a wrong one scores 0."
+        },
+        "scoring": {
+          "title": "How scoring works",
+          "points": "Each number scores points for every prize it wins in the official draw:",
+          "bots": "Two bots play too: the Random Bot picks five random numbers and the Data Bot picks the five numbers drawn most often lately. Both lock before the draw, so you can see whether you beat them.",
+          "fair": "Everything is points and badges only: no money and no prizes. The draw is random, so no pick improves anyone's chance of winning."
+        },
+        "scoreboard": {
+          "intro": "See how you compare. Build bots that pick numbers for you, check the leaderboard and collect badges."
+        },
+        "badgesTitle": "Badges",
+        "badgesHelp": "Earned from your results.",
+        "guide": {
+          "title": "Welcome! Your first game takes about a minute.",
+          "text": "Pick five numbers below and lock them. Come back after the draw to see your points. Bonus picks and bots are optional extras for later.",
+          "dismiss": "Got it"
+        },
+        "example": {
+          "title": "What a result looks like",
+          "badge": "Example",
+          "text": "This is an example, not your result. Here five picks were locked and 4821 won first prize, so it scored 100 points. After each draw you see how the Random Bot and Data Bot did with their numbers."
         }
-      }
+      },
+      "staleNote": "The newest draw stored here is {days} days old, so a newer result may not be loaded yet. Check the official source."
     },
     "builder": {
       "preview": "Preview of the draft. Visitors see the published version."
@@ -1095,6 +1150,15 @@
       "lottery_gamesBots": {
         "label": "Bots per member",
         "help": "How many strategy bots one member can keep in the Bot Lab on the Games page."
+      },
+      "lottery_homeCountry": {
+        "label": "Home page country",
+        "help": "The country whose latest draw the home page shows first, for visitors who have not chosen one. A visitor's own choice is remembered in their browser and comes first.",
+        "options": {
+          "sg": "Singapore",
+          "th": "Thailand",
+          "my": "Malaysia"
+        }
       }
     },
     "settingsGroup": {

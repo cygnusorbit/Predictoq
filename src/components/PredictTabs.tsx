@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { BotControls, BotForm, DigitForm, LeagueForm, NextDrawForm, type ErrorLabels } from "@/components/CallForms";
-import { Badges, BotScoreboard, LeagueTable, NumberChips, ResultCard } from "@/components/CallViews";
+import { Badges, BotScoreboard, ExampleResult, LeagueTable, NumberChips, ResultCard } from "@/components/CallViews";
+import { FirstTimeGuide } from "@/components/FirstTimeGuide";
 import { getBadges, getBotLab, getLeague, getMyCalls, getProfile, loadCutoff } from "@/lib/lottery/gamesStore";
 import { BADGE_IDS, BOT_STRATEGIES, TIER_POINTS, anyPrizeOneIn, expectedPointsPerNumber, NUMBERS_PER_ENTRY, parseCutoff } from "@/lib/lottery/predict";
 import { formatDrawDate } from "@/lib/lottery/view";
@@ -24,33 +26,72 @@ const Heading = ({ t, id }: { t: T; id: string }) => (
   </>
 );
 
-/** The draw taking calls now, and when calls close. */
-async function OpenLine({ t, date }: { t: T; date: string }) {
-  return (
-    <p className="callopen">
-      <strong>{t(`${P}.nextDraw`, { date: formatDrawDate(date) })}</strong>
-      <span className="muted"> · {t(`${P}.closes`, { time: await cutoffText() })}</span>
-    </p>
-  );
-}
+/** Three plain steps: what a new player does, and when the points arrive. */
+const HowSteps = ({ t }: { t: T }) => (
+  <ol className="howsteps">
+    {[1, 2, 3].map((n) => (
+      <li key={n} className="howstep">
+        <span className="hownum" aria-hidden="true">{n}</span>
+        <strong>{t(`${P}.how.step${n}.title`)}</strong>
+        <span className="muted">{t(`${P}.how.step${n}.text`)}</span>
+      </li>
+    ))}
+  </ol>
+);
 
-/** Call the Next Draw: lock five numbers, see the result next to the two house bots. */
-export async function NextTab({ code, userId, t, drawHref }: Props) {
-  const { open, entries } = await getMyCalls(userId, code, new Date());
-  const results = entries.filter((e) => e.kind === "next_draw").slice(0, 5);
-  const points = `1st ${TIER_POINTS.first} · 2nd ${TIER_POINTS.second} · 3rd ${TIER_POINTS.third} · ${t("app.lottery.tier.starter")} ${TIER_POINTS.starter} · ${t("app.lottery.tier.consolation")} ${TIER_POINTS.consolation}`;
+/** Fold-out with the points table, the bots and the chance baseline (passed in as children). */
+const ScoringHelp = ({ t, children }: { t: T; children?: ReactNode }) => (
+  <details className="howscore">
+    <summary>{t(`${P}.scoring.title`)}</summary>
+    <div className="stack">
+      <p>{t(`${P}.scoring.points`)}</p>
+      <ul className="calllist">
+        {(["first", "second", "third", "starter", "consolation"] as const).map((k) => (
+          <li key={k} className="callrow">
+            <span>{t(`app.lottery.tier.${k}`)}</span>
+            <strong>{t(`${P}.points`, { n: TIER_POINTS[k] ?? 0 })}</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="muted">{t(`${P}.scoring.bots`)}</p>
+      <p className="muted">{t(`${P}.scoring.fair`)}</p>
+      {children}
+    </div>
+  </details>
+);
+
+/**
+ * Play: one page with everything a new player needs. How it works, the next draw and whether you are in,
+ * step 1 (five numbers), step 2 (optional bonus picks), your latest results, and the scoring help.
+ */
+export async function PlayTab({ code, userId, t, drawHref, children }: Props & { children?: ReactNode }) {
+  const { open, entries, all } = await getMyCalls(userId, code, new Date());
+  const latest = entries.slice(0, 3);
+  const cutoff = await cutoffText();
+  const lockedNumbers = open?.next !== undefined && open.next !== null;
   return (
     <>
+      {all.length === 0 ? <FirstTimeGuide title={t(`${P}.guide.title`)} text={t(`${P}.guide.text`)} dismiss={t(`${P}.guide.dismiss`)} /> : null}
       <section className="panel stack">
-        <Heading t={t} id="next" />
-        <p className="muted">{t(`${P}.next.points`, { table: points })}</p>
-        {open ? (
-          <>
-            <OpenLine t={t} date={open.date} />
+        <div className="titlerow">
+          <h2>{open ? t(`${P}.nextDraw`, { date: formatDrawDate(open.date) }) : t(`${P}.how.title`)}</h2>
+          {open ? <span className={lockedNumbers ? "badge good" : "badge"}>{t(`${P}.status.${lockedNumbers ? "locked" : "open"}`)}</span> : null}
+        </div>
+        {open ? <p className="muted callopen">{t(`${P}.closes`, { time: cutoff })}</p> : <p className="empty">{t(`${P}.noOpen`)}</p>}
+        <h3>{t(`${P}.how.title`)}</h3>
+        <HowSteps t={t} />
+      </section>
+
+      {open ? (
+        <>
+          <section className="panel stack" aria-labelledby="play-step1">
+            <h2 id="play-step1">{t(`${P}.step1.title`)}</h2>
+            <p className="muted">{t(`${P}.step1.help`)}</p>
             {open.next ? (
               <>
                 <p role="status" className="notice good">{t(`${P}.next.locked`, { date: formatDrawDate(open.date) })}</p>
                 <NumberChips numbers={open.next.calls} t={t} />
+                <p className="muted">{t(`${P}.step1.next`)}</p>
               </>
             ) : (
               <NextDrawForm
@@ -59,32 +100,12 @@ export async function NextTab({ code, userId, t, drawHref }: Props) {
                 labels={{ numberLabel: t(`${P}.next.numberLabel`, { n: "{n}" }), quick: t(`${P}.next.quick`), lock: t(`${P}.next.lock`), bad: t(`${P}.next.bad`), errors: errorLabels(t) }}
               />
             )}
-          </>
-        ) : (
-          <p className="empty">{t(`${P}.noOpen`)}</p>
-        )}
-        <p className="muted gamenote">{t(`${P}.next.baseline`, { oneIn: anyPrizeOneIn(NUMBERS_PER_ENTRY), expected: (expectedPointsPerNumber() * NUMBERS_PER_ENTRY).toFixed(2) })}</p>
-      </section>
-      <section className="stack">
-        <h2>{t(`${P}.next.latest`)}</h2>
-        {results.length === 0 ? <p className="empty">{t(`${P}.noResults`)}</p> : results.map((e) => <ResultCard key={e.id} e={e} t={t} drawHref={drawHref} />)}
-        {results.length > 0 ? <p className="muted gamenote">{t(`${P}.next.botNote`)}</p> : null}
-      </section>
-    </>
-  );
-}
+            <p className="muted gamenote">{t(`${P}.next.baseline`, { oneIn: anyPrizeOneIn(NUMBERS_PER_ENTRY), expected: (expectedPointsPerNumber() * NUMBERS_PER_ENTRY).toFixed(2) })}</p>
+          </section>
 
-/** Digit Forecast: quick calls on the next first prize. */
-export async function DigitTab({ code, userId, t, drawHref }: Props) {
-  const { open, entries } = await getMyCalls(userId, code, new Date());
-  const results = entries.filter((e) => e.kind === "digit").slice(0, 5);
-  return (
-    <>
-      <section className="panel stack">
-        <Heading t={t} id="digitTab" />
-        {open ? (
-          <>
-            <OpenLine t={t} date={open.date} />
+          <section className="panel stack" aria-labelledby="play-step2">
+            <h2 id="play-step2">{t(`${P}.step2.title`)}</h2>
+            <p className="muted">{t(`${P}.step2.help`)}</p>
             {open.digit ? (
               <>
                 <p role="status" className="notice good">{t(`${P}.digitTab.locked`, { date: formatDrawDate(open.date) })}</p>
@@ -102,16 +123,23 @@ export async function DigitTab({ code, userId, t, drawHref }: Props) {
                 }}
               />
             )}
-          </>
-        ) : (
-          <p className="empty">{t(`${P}.noOpen`)}</p>
-        )}
-        <p className="muted gamenote">{t(`${P}.digitTab.baseline`)}</p>
-      </section>
+            <p className="muted gamenote">{t(`${P}.digitTab.baseline`)}</p>
+          </section>
+        </>
+      ) : null}
+
       <section className="stack">
-        <h2>{t(`${P}.digitTab.latest`)}</h2>
-        {results.length === 0 ? <p className="empty">{t(`${P}.noResults`)}</p> : results.map((e) => <ResultCard key={e.id} e={e} t={t} drawHref={drawHref} />)}
+        <h2>{t(`${P}.next.latest`)}</h2>
+        {latest.length === 0 ? (
+          <>
+            <p className="empty">{t(`${P}.noResults`)}</p>
+            <ExampleResult t={t} />
+          </>
+        ) : latest.map((e) => <ResultCard key={e.id} e={e} t={t} drawHref={drawHref} />)}
+        {latest.length > 0 ? <p className="muted gamenote">{t(`${P}.next.botNote`)}</p> : null}
       </section>
+
+      <ScoringHelp t={t}>{children}</ScoringHelp>
     </>
   );
 }
@@ -178,17 +206,38 @@ export async function LeagueTab({ code, userId, t }: Props) {
   );
 }
 
-/** My calls: every call with its result, and the badges. */
-export async function CallsTab({ code, userId, t, drawHref }: Props) {
-  const [{ all: entries }, earned] = await Promise.all([getMyCalls(userId, code, new Date(), 40), getBadges(userId, code)]);
+/** Scoreboard: beat the bots, the leaderboard and your badges, one page under three headings. */
+export async function ScoreboardTab(props: Props) {
+  const earned = await getBadges(props.userId, props.code);
+  return (
+    <>
+      <p className="muted">{props.t(`${P}.scoreboard.intro`)}</p>
+      <BotsTab {...props} />
+      <LeagueTab {...props} />
+      <section className="panel stack">
+        <h2>{props.t(`${P}.badgesTitle`)}</h2>
+        <p className="muted">{props.t(`${P}.badgesHelp`)}</p>
+        <Badges earned={earned} all={BADGE_IDS} t={props.t} />
+      </section>
+    </>
+  );
+}
+
+/** My results: every pick you locked, with its result. */
+export async function ResultsTab({ code, userId, t, drawHref }: Props) {
+  const { all: entries } = await getMyCalls(userId, code, new Date(), 40);
   return (
     <>
       <section className="panel stack">
         <Heading t={t} id="callsTab" />
-        <Badges earned={earned} all={BADGE_IDS} t={t} />
       </section>
       <section className="stack">
-        {entries.length === 0 ? <p className="empty">{t(`${P}.callsTab.empty`)}</p> : entries.map((e) => <ResultCard key={e.id} e={e} t={t} drawHref={drawHref} />)}
+        {entries.length === 0 ? (
+          <>
+            <p className="empty">{t(`${P}.callsTab.empty`)}</p>
+            <ExampleResult t={t} />
+          </>
+        ) : entries.map((e) => <ResultCard key={e.id} e={e} t={t} drawHref={drawHref} />)}
       </section>
     </>
   );
